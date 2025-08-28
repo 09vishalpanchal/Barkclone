@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import DynamicQuoteForm from "@/components/dynamic-quote-form";
+import DynamicQuoteForm from "@/components/dynamic-quote-form-v2";
 
 interface SearchSuggestion {
   id: string;

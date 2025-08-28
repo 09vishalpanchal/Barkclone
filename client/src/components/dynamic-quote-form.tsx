@@ -92,8 +92,18 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
 
   const form = useForm({
     resolver: zodResolver(currentSchema),
-    defaultValues: isContactStep ? contactData : {}
+    defaultValues: isContactStep ? contactData : {},
+    mode: "onChange" // Enable real-time validation
   });
+
+  // Reset form when step changes
+  useEffect(() => {
+    if (isContactStep) {
+      form.reset(contactData);
+    } else {
+      form.reset();
+    }
+  }, [currentStep, isContactStep, contactData, form]);
 
   // Submit lead mutation
   const submitLeadMutation = useMutation({
@@ -126,16 +136,49 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
     },
   });
 
+  // Save incomplete lead data
+  const saveIncompleteLeadMutation = useMutation({
+    mutationFn: async (data: any) => {
+      return apiRequest("/api/leads/incomplete", {
+        method: "POST",
+        body: JSON.stringify({
+          categoryId,
+          formData: data.formData,
+          contactInfo: data.contactInfo,
+          currentStep,
+          status: "incomplete",
+          priority: "low"
+        }),
+      });
+    },
+  });
+
   const handleNext = () => {
     form.handleSubmit((data) => {
       if (isContactStep) {
         // Final submission
-        setContactData(data);
-        submitLeadMutation.mutate(data);
+        const finalContactData = { ...contactData, ...data };
+        setContactData(finalContactData);
+        submitLeadMutation.mutate({
+          categoryId,
+          formData,
+          contactInfo: finalContactData,
+          status: "new",
+          priority: "medium"
+        });
       } else {
         // Save current step data and move to next
-        setFormData(prev => ({ ...prev, ...data }));
+        const updatedFormData = { ...formData, ...data };
+        setFormData(updatedFormData);
+        
+        // Save incomplete lead data
+        saveIncompleteLeadMutation.mutate({
+          formData: updatedFormData,
+          contactInfo: contactData
+        });
+        
         setCurrentStep(prev => prev + 1);
+        form.reset(); // Reset form for next step
       }
     })();
   };
@@ -282,10 +325,13 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
     );
   }
 
+  // Check if current step is valid
+  const isCurrentStepValid = form.formState.isValid;
+
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="w-full max-h-[70vh] overflow-hidden">
       {/* Progress Bar */}
-      <div className="mb-8">
+      <div className="mb-6">
         <div className="flex items-center justify-between mb-2">
           <span className="text-sm font-medium text-gray-700">
             Step {currentStep + 1} of {totalSteps}
@@ -303,12 +349,13 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
       </div>
 
       {/* Form Content */}
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
-        <h3 className="text-xl font-semibold mb-6 text-center">
+      <div className="bg-white rounded-lg border border-gray-200 p-4">
+        <h3 className="text-lg font-semibold mb-4 text-center">
           {isContactStep ? "Contact Information" : `${categoryName} Details`}
         </h3>
 
-        <form className="space-y-6">
+        <div className="max-h-[40vh] overflow-y-auto">
+          <form className="space-y-4">
           {isContactStep ? (
             // Contact information fields
             <div className="space-y-4">
@@ -375,10 +422,20 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
             // Dynamic form fields based on category
             currentStepFields.map(renderField)
           )}
-        </form>
+          </form>
+        </div>
+
+        {/* Validation Message */}
+        {!isCurrentStepValid && Object.keys(form.formState.errors).length > 0 && (
+          <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-md">
+            <p className="text-sm text-red-600">
+              Please fill in all required fields to continue.
+            </p>
+          </div>
+        )}
 
         {/* Navigation Buttons */}
-        <div className="flex justify-between mt-8">
+        <div className="flex justify-between mt-6">
           <Button
             type="button"
             variant="outline"
@@ -394,7 +451,7 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
           <Button
             type="button"
             onClick={handleNext}
-            disabled={submitLeadMutation.isPending}
+            disabled={submitLeadMutation.isPending || !isCurrentStepValid}
             className="flex items-center space-x-2"
             data-testid="button-next"
           >

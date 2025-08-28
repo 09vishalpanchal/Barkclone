@@ -465,6 +465,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Save incomplete lead data
+  app.post("/api/leads/incomplete", async (req, res) => {
+    try {
+      const lead = await storage.createLead({
+        ...req.body,
+        status: "incomplete"
+      });
+      res.json(lead);
+    } catch (error) {
+      console.error("Error creating incomplete lead:", error);
+      res.status(500).json({ message: "Failed to save progress" });
+    }
+  });
+
   app.get("/api/admin/leads", async (req, res) => {
     try {
       const leads = await storage.getLeads();
