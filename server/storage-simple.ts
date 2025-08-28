@@ -1240,7 +1240,7 @@ export class SimpleStorage {
 
   // Countries
   async getCountries(): Promise<Country[]> {
-    return Array.from(this.countries.values()).filter(c => c.isActive);
+    return Array.from(this.countries.values());
   }
 
   async getCountry(id: string): Promise<Country | undefined> {
@@ -1273,7 +1273,7 @@ export class SimpleStorage {
 
   // Cities
   async getCities(countryId?: string): Promise<City[]> {
-    let cities = Array.from(this.cities.values()).filter(c => c.isActive);
+    let cities = Array.from(this.cities.values());
     if (countryId) {
       cities = cities.filter(c => c.countryId === countryId);
     }
@@ -1310,7 +1310,7 @@ export class SimpleStorage {
 
   // Localities
   async getLocalities(cityId?: string): Promise<Locality[]> {
-    let localities = Array.from(this.localities.values()).filter(l => l.isActive);
+    let localities = Array.from(this.localities.values());
     if (cityId) {
       localities = localities.filter(l => l.cityId === cityId);
     }
@@ -1348,7 +1348,7 @@ export class SimpleStorage {
   // Service Categories
   async getServiceCategories(): Promise<ServiceCategory[]> {
     return Array.from(this.serviceCategories.values())
-      .filter(c => c.isActive)
+
       .sort((a, b) => {
         if (a.sortOrder !== b.sortOrder) return (a.sortOrder || 0) - (b.sortOrder || 0);
         return a.name.localeCompare(b.name);
