@@ -1545,6 +1545,8 @@ export default function AdminFinal() {
               setEditingItem(null);
             }}
             countries={countries}
+            cities={cities}
+            categories={categories}
           />
         </DialogContent>
       </Dialog>
@@ -1798,13 +1800,17 @@ function ItemForm({
   editingItem, 
   onSave, 
   onCancel, 
-  countries 
+  countries,
+  cities,
+  categories
 }: { 
   viewState: ViewState;
   editingItem: any;
   onSave: (data: any) => void; 
   onCancel: () => void;
   countries: Country[];
+  cities: City[];
+  categories: ServiceCategory[];
 }) {
   const [formData, setFormData] = useState(editingItem || {});
 
