@@ -1,0 +1,936 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { 
+  Plus, Edit, Trash2, MapPin, Settings, ArrowLeft, ChevronRight, 
+  BarChart3, User, LogOut, Lock, Home, Menu, X 
+} from "lucide-react";
+import type { 
+  ServiceCategory, 
+  Country, 
+  City, 
+  Locality
+} from "@shared/schema";
+
+type ViewState = 
+  | { type: 'dashboard' }
+  | { type: 'countries' }
+  | { type: 'cities'; countryId: string; countryName: string }
+  | { type: 'localities'; cityId: string; cityName: string }
+  | { type: 'parent-categories' }
+  | { type: 'child-categories'; parentId: string; parentName: string };
+
+const sidebarItems = [
+  { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
+  { id: 'locations', label: 'Locations', icon: MapPin },
+  { id: 'categories', label: 'Categories', icon: Settings },
+];
+
+export default function AdminFinal() {
+  const [viewState, setViewState] = useState<ViewState>({ type: 'dashboard' });
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [editingItem, setEditingItem] = useState<any>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Fetch data
+  const { data: countries = [] } = useQuery<Country[]>({
+    queryKey: ["/api/admin/countries"],
+  });
+
+  const { data: cities = [] } = useQuery<City[]>({
+    queryKey: ["/api/admin/cities"],
+  });
+
+  const { data: localities = [] } = useQuery<Locality[]>({
+    queryKey: ["/api/admin/localities"],
+  });
+
+  const { data: categories = [] } = useQuery<ServiceCategory[]>({
+    queryKey: ["/api/categories"],
+  });
+
+  // Mutations (same as before)
+  const createCountryMutation = useMutation({
+    mutationFn: async (data: any) => {
+      return await apiRequest("/api/admin/countries", {
+        method: "POST",
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/countries"] });
+      toast({ title: "Country added successfully" });
+      setShowAddDialog(false);
+    },
+  });
+
+  const updateCountryMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: any }) => {
+      return await apiRequest(`/api/admin/countries/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/countries"] });
+      toast({ title: "Country updated successfully" });
+      setEditingItem(null);
+    },
+  });
+
+  const deleteCountryMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return await apiRequest(`/api/admin/countries/${id}`, {
+        method: "DELETE",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/countries"] });
+      toast({ title: "Country deleted successfully" });
+    },
+  });
+
+  const createCityMutation = useMutation({
+    mutationFn: async (data: any) => {
+      return await apiRequest("/api/admin/cities", {
+        method: "POST",
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/cities"] });
+      toast({ title: "City added successfully" });
+      setShowAddDialog(false);
+    },
+  });
+
+  const updateCityMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: any }) => {
+      return await apiRequest(`/api/admin/cities/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/cities"] });
+      toast({ title: "City updated successfully" });
+      setEditingItem(null);
+    },
+  });
+
+  const deleteCityMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return await apiRequest(`/api/admin/cities/${id}`, {
+        method: "DELETE",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/cities"] });
+      toast({ title: "City deleted successfully" });
+    },
+  });
+
+  const createLocalityMutation = useMutation({
+    mutationFn: async (data: any) => {
+      return await apiRequest("/api/admin/localities", {
+        method: "POST",
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/localities"] });
+      toast({ title: "Locality added successfully" });
+      setShowAddDialog(false);
+    },
+  });
+
+  const createCategoryMutation = useMutation({
+    mutationFn: async (data: any) => {
+      return await apiRequest("/api/admin/categories", {
+        method: "POST",
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      toast({ title: "Category added successfully" });
+      setShowAddDialog(false);
+    },
+  });
+
+  const updateCategoryMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: any }) => {
+      return await apiRequest(`/api/admin/categories/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      toast({ title: "Category updated successfully" });
+      setEditingItem(null);
+    },
+  });
+
+  const deleteCategoryMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return await apiRequest(`/api/admin/categories/${id}`, {
+        method: "DELETE",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      toast({ title: "Category deleted successfully" });
+    },
+  });
+
+  // Handle operations
+  const handleSave = (data: any) => {
+    if (editingItem) {
+      // Update existing
+      switch (viewState.type) {
+        case 'countries':
+          updateCountryMutation.mutate({ id: editingItem.id, data });
+          break;
+        case 'cities':
+          updateCityMutation.mutate({ id: editingItem.id, data });
+          break;
+        case 'parent-categories':
+        case 'child-categories':
+          updateCategoryMutation.mutate({ id: editingItem.id, data });
+          break;
+      }
+    } else {
+      // Create new
+      switch (viewState.type) {
+        case 'countries':
+          createCountryMutation.mutate(data);
+          break;
+        case 'cities':
+          createCityMutation.mutate({ ...data, countryId: viewState.countryId });
+          break;
+        case 'localities':
+          createLocalityMutation.mutate({ ...data, cityId: viewState.cityId });
+          break;
+        case 'parent-categories':
+          createCategoryMutation.mutate({ ...data, parentId: null, level: 0 });
+          break;
+        case 'child-categories':
+          createCategoryMutation.mutate({ ...data, parentId: viewState.parentId, level: 1 });
+          break;
+      }
+    }
+  };
+
+  const handleDelete = (id: string) => {
+    if (!confirm('Are you sure you want to delete this item?')) return;
+    
+    switch (viewState.type) {
+      case 'countries':
+        deleteCountryMutation.mutate(id);
+        break;
+      case 'cities':
+        deleteCityMutation.mutate(id);
+        break;
+      case 'parent-categories':
+      case 'child-categories':
+        deleteCategoryMutation.mutate(id);
+        break;
+    }
+  };
+
+  const handleMenuClick = (menuId: string) => {
+    switch (menuId) {
+      case 'dashboard':
+        setViewState({ type: 'dashboard' });
+        break;
+      case 'locations':
+        setViewState({ type: 'countries' });
+        break;
+      case 'categories':
+        setViewState({ type: 'parent-categories' });
+        break;
+    }
+  };
+
+  // Render Admin Header
+  const renderAdminHeader = () => (
+    <div className="bg-white border-b border-gray-200 px-6 py-4">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center space-x-4">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            className="lg:hidden"
+          >
+            {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </Button>
+          
+          <div className="flex items-center space-x-3">
+            <div className="w-8 h-8 bg-purple-600 rounded-lg flex items-center justify-center">
+              <span className="text-white font-bold text-sm">B</span>
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-gray-900">BarkClone Admin</h1>
+              <p className="text-xs text-gray-500">Management Dashboard</p>
+            </div>
+          </div>
+        </div>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="flex items-center space-x-2">
+              <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
+                <User className="w-4 h-4" />
+              </div>
+              <span className="hidden md:block">Admin User</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuItem>
+              <User className="w-4 h-4 mr-2" />
+              Edit Profile
+            </DropdownMenuItem>
+            <DropdownMenuItem>
+              <Lock className="w-4 h-4 mr-2" />
+              Change Password
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem className="text-red-600">
+              <LogOut className="w-4 h-4 mr-2" />
+              Logout
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </div>
+  );
+
+  // Render Sidebar
+  const renderSidebar = () => (
+    <div className={`bg-gray-900 text-white transition-all duration-300 ${
+      sidebarOpen ? 'w-64' : 'w-16'
+    } lg:w-64`}>
+      <div className="p-6">
+        <nav className="space-y-2">
+          {sidebarItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = 
+              (item.id === 'dashboard' && viewState.type === 'dashboard') ||
+              (item.id === 'locations' && ['countries', 'cities', 'localities'].includes(viewState.type)) ||
+              (item.id === 'categories' && ['parent-categories', 'child-categories'].includes(viewState.type));
+            
+            return (
+              <button
+                key={item.id}
+                onClick={() => handleMenuClick(item.id)}
+                className={`w-full flex items-center px-3 py-3 text-left rounded-lg transition-colors ${
+                  isActive
+                    ? "bg-purple-600 text-white"
+                    : "text-gray-300 hover:bg-gray-800 hover:text-white"
+                }`}
+                data-testid={`nav-${item.id}`}
+              >
+                <Icon className="w-5 h-5 mr-3 flex-shrink-0" />
+                <span className={`${sidebarOpen ? 'block' : 'hidden'} lg:block`}>
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+    </div>
+  );
+
+  // Render Dashboard
+  const renderDashboard = () => (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
+        <Button variant="outline" onClick={() => window.location.href = '/'}>
+          <Home className="w-4 h-4 mr-2" />
+          View Site
+        </Button>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-gray-600">Countries</CardTitle>
+            <MapPin className="h-4 w-4 text-blue-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-gray-900">{countries.length}</div>
+            <p className="text-xs text-gray-500 mt-1">Active markets</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-gray-600">Cities</CardTitle>
+            <MapPin className="h-4 w-4 text-green-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-gray-900">{cities.length}</div>
+            <p className="text-xs text-gray-500 mt-1">Service locations</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-gray-600">Categories</CardTitle>
+            <Settings className="h-4 w-4 text-purple-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-gray-900">{categories.length}</div>
+            <p className="text-xs text-gray-500 mt-1">Service types</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-gray-600">Localities</CardTitle>
+            <MapPin className="h-4 w-4 text-orange-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-gray-900">{localities.length}</div>
+            <p className="text-xs text-gray-500 mt-1">Local areas</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Quick Actions */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <Card className="cursor-pointer hover:shadow-lg transition-shadow" 
+              onClick={() => setViewState({ type: 'countries' })}>
+          <CardHeader>
+            <CardTitle className="flex items-center text-lg">
+              <MapPin className="w-5 h-5 mr-3 text-blue-600" />
+              Manage Locations
+              <ChevronRight className="w-4 h-4 ml-auto" />
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-gray-600">Add and manage countries, cities, and localities</p>
+          </CardContent>
+        </Card>
+
+        <Card className="cursor-pointer hover:shadow-lg transition-shadow" 
+              onClick={() => setViewState({ type: 'parent-categories' })}>
+          <CardHeader>
+            <CardTitle className="flex items-center text-lg">
+              <Settings className="w-5 h-5 mr-3 text-purple-600" />
+              Manage Categories
+              <ChevronRight className="w-4 h-4 ml-auto" />
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-gray-600">Organize service categories and subcategories</p>
+          </CardContent>
+        </Card>
+
+        <Card className="cursor-pointer hover:shadow-lg transition-shadow">
+          <CardHeader>
+            <CardTitle className="flex items-center text-lg">
+              <BarChart3 className="w-5 h-5 mr-3 text-green-600" />
+              View Analytics
+              <ChevronRight className="w-4 h-4 ml-auto" />
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-gray-600">Monitor platform performance and usage</p>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+
+  // Render Countries (same as before but with breadcrumb)
+  const renderCountries = () => (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <nav className="flex items-center space-x-2 text-sm text-gray-500 mb-2">
+            <button onClick={() => setViewState({ type: 'dashboard' })} className="hover:text-purple-600">
+              Dashboard
+            </button>
+            <span>/</span>
+            <span className="text-gray-900">Locations</span>
+          </nav>
+          <h1 className="text-2xl font-bold text-gray-900">Countries</h1>
+        </div>
+        <Button onClick={() => setShowAddDialog(true)}>
+          <Plus className="w-4 h-4 mr-2" />
+          Add Country
+        </Button>
+      </div>
+
+      <Card>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Country Name</TableHead>
+                <TableHead>Code</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {countries.map((country) => (
+                <TableRow key={country.id}>
+                  <TableCell className="font-medium">{country.name}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline">{country.code.toUpperCase()}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={country.isActive ? "default" : "secondary"}>
+                      {country.isActive ? "Active" : "Inactive"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex space-x-2">
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        onClick={() => setViewState({ type: 'cities', countryId: country.id, countryName: country.name })}
+                      >
+                        Manage Cities
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="ghost"
+                        onClick={() => setEditingItem(country)}
+                      >
+                        <Edit className="w-4 h-4" />
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="ghost"
+                        onClick={() => handleDelete(country.id)}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  // Similar render functions for cities, localities, categories (with breadcrumbs)
+  const renderCities = () => {
+    const countryId = viewState.type === 'cities' ? viewState.countryId : '';
+    const countryName = viewState.type === 'cities' ? viewState.countryName : '';
+    const countryCities = cities.filter(city => city.countryId === countryId);
+
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <nav className="flex items-center space-x-2 text-sm text-gray-500 mb-2">
+              <button onClick={() => setViewState({ type: 'dashboard' })} className="hover:text-purple-600">
+                Dashboard
+              </button>
+              <span>/</span>
+              <button onClick={() => setViewState({ type: 'countries' })} className="hover:text-purple-600">
+                Countries
+              </button>
+              <span>/</span>
+              <span className="text-gray-900">Cities in {countryName}</span>
+            </nav>
+            <h1 className="text-2xl font-bold text-gray-900">Cities in {countryName}</h1>
+          </div>
+          <Button onClick={() => setShowAddDialog(true)}>
+            <Plus className="w-4 h-4 mr-2" />
+            Add City
+          </Button>
+        </div>
+
+        <Card>
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>City Name</TableHead>
+                  <TableHead>Slug</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {countryCities.map((city) => (
+                  <TableRow key={city.id}>
+                    <TableCell className="font-medium">{city.name}</TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{city.slug}</Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={city.isActive ? "default" : "secondary"}>
+                        {city.isActive ? "Active" : "Inactive"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex space-x-2">
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => setViewState({ type: 'localities', cityId: city.id, cityName: city.name })}
+                        >
+                          Manage Localities
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="ghost"
+                          onClick={() => setEditingItem(city)}
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="ghost"
+                          onClick={() => handleDelete(city.id)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  };
+
+  const renderParentCategories = () => {
+    const parentCategories = categories.filter(c => c.level === 0);
+
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <nav className="flex items-center space-x-2 text-sm text-gray-500 mb-2">
+              <button onClick={() => setViewState({ type: 'dashboard' })} className="hover:text-purple-600">
+                Dashboard
+              </button>
+              <span>/</span>
+              <span className="text-gray-900">Categories</span>
+            </nav>
+            <h1 className="text-2xl font-bold text-gray-900">Parent Categories</h1>
+          </div>
+          <Button onClick={() => setShowAddDialog(true)}>
+            <Plus className="w-4 h-4 mr-2" />
+            Add Parent Category
+          </Button>
+        </div>
+
+        <Card>
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Category Name</TableHead>
+                  <TableHead>Slug</TableHead>
+                  <TableHead>Sort Order</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {parentCategories.map((category) => (
+                  <TableRow key={category.id}>
+                    <TableCell className="font-medium">{category.name}</TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{category.slug}</Badge>
+                    </TableCell>
+                    <TableCell>{category.sortOrder}</TableCell>
+                    <TableCell>
+                      <Badge variant={category.isActive ? "default" : "secondary"}>
+                        {category.isActive ? "Active" : "Inactive"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex space-x-2">
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => setViewState({ type: 'child-categories', parentId: category.id, parentName: category.name })}
+                        >
+                          Manage Children
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="ghost"
+                          onClick={() => setEditingItem(category)}
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="ghost"
+                          onClick={() => handleDelete(category.id)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  };
+
+  const renderContent = () => {
+    switch (viewState.type) {
+      case 'dashboard':
+        return renderDashboard();
+      case 'countries':
+        return renderCountries();
+      case 'cities':
+        return renderCities();
+      case 'parent-categories':
+        return renderParentCategories();
+      default:
+        return renderDashboard();
+    }
+  };
+
+  return (
+    <div className="h-screen bg-gray-100 flex flex-col">
+      {/* Admin Header */}
+      {renderAdminHeader()}
+      
+      <div className="flex flex-1 overflow-hidden">
+        {/* Sidebar */}
+        {renderSidebar()}
+        
+        {/* Main Content */}
+        <div className="flex-1 overflow-auto">
+          <div className="p-8">
+            {renderContent()}
+          </div>
+        </div>
+      </div>
+
+      {/* Add/Edit Dialog */}
+      <Dialog open={showAddDialog || !!editingItem} onOpenChange={() => {
+        setShowAddDialog(false);
+        setEditingItem(null);
+      }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {editingItem ? 'Edit' : 'Add New'} {
+                viewState.type === 'countries' ? 'Country' :
+                viewState.type === 'cities' ? 'City' :
+                viewState.type === 'localities' ? 'Locality' :
+                viewState.type === 'parent-categories' ? 'Parent Category' :
+                viewState.type === 'child-categories' ? 'Child Category' : 'Item'
+              }
+            </DialogTitle>
+          </DialogHeader>
+          <ItemForm 
+            viewState={viewState}
+            editingItem={editingItem}
+            onSave={handleSave}
+            onCancel={() => {
+              setShowAddDialog(false);
+              setEditingItem(null);
+            }}
+            countries={countries}
+          />
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+// Form Component (same as before)
+function ItemForm({ 
+  viewState, 
+  editingItem, 
+  onSave, 
+  onCancel, 
+  countries 
+}: { 
+  viewState: ViewState;
+  editingItem: any;
+  onSave: (data: any) => void; 
+  onCancel: () => void;
+  countries: Country[];
+}) {
+  const [formData, setFormData] = useState(editingItem || {});
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSave(formData);
+  };
+
+  const renderFormFields = () => {
+    switch (viewState.type) {
+      case 'countries':
+        return (
+          <>
+            <div>
+              <Label htmlFor="name">Country Name</Label>
+              <Input
+                id="name"
+                value={formData.name || ''}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder="United States"
+                required
+              />
+            </div>
+            <div>
+              <Label htmlFor="code">Country Code</Label>
+              <Input
+                id="code"
+                value={formData.code || ''}
+                onChange={(e) => setFormData({ ...formData, code: e.target.value.toLowerCase() })}
+                placeholder="us"
+                required
+              />
+            </div>
+            <div className="flex items-center space-x-2">
+              <Switch
+                id="isActive"
+                checked={formData.isActive ?? true}
+                onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked })}
+              />
+              <Label htmlFor="isActive">Active</Label>
+            </div>
+          </>
+        );
+      case 'cities':
+        return (
+          <>
+            <div>
+              <Label htmlFor="name">City Name</Label>
+              <Input
+                id="name"
+                value={formData.name || ''}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder="New York"
+                required
+              />
+            </div>
+            <div>
+              <Label htmlFor="slug">URL Slug</Label>
+              <Input
+                id="slug"
+                value={formData.slug || ''}
+                onChange={(e) => setFormData({ ...formData, slug: e.target.value.toLowerCase().replace(/\s+/g, '-') })}
+                placeholder="new-york"
+                required
+              />
+            </div>
+            <div className="flex items-center space-x-2">
+              <Switch
+                id="isActive"
+                checked={formData.isActive ?? true}
+                onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked })}
+              />
+              <Label htmlFor="isActive">Active</Label>
+            </div>
+          </>
+        );
+      case 'parent-categories':
+      case 'child-categories':
+        return (
+          <>
+            <div>
+              <Label htmlFor="name">Category Name</Label>
+              <Input
+                id="name"
+                value={formData.name || ''}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder="Accounting"
+                required
+              />
+            </div>
+            <div>
+              <Label htmlFor="slug">URL Slug</Label>
+              <Input
+                id="slug"
+                value={formData.slug || ''}
+                onChange={(e) => setFormData({ ...formData, slug: e.target.value.toLowerCase().replace(/\s+/g, '-') })}
+                placeholder="accounting"
+                required
+              />
+            </div>
+            <div>
+              <Label htmlFor="description">Description</Label>
+              <Textarea
+                id="description"
+                value={formData.description || ''}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                placeholder="Professional accounting services"
+              />
+            </div>
+            <div>
+              <Label htmlFor="sortOrder">Sort Order</Label>
+              <Input
+                id="sortOrder"
+                type="number"
+                value={formData.sortOrder || 1}
+                onChange={(e) => setFormData({ ...formData, sortOrder: parseInt(e.target.value) })}
+                placeholder="1"
+              />
+            </div>
+            <div className="flex items-center space-x-2">
+              <Switch
+                id="isActive"
+                checked={formData.isActive ?? true}
+                onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked })}
+              />
+              <Label htmlFor="isActive">Active</Label>
+            </div>
+          </>
+        );
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {renderFormFields()}
+      <div className="flex justify-end space-x-2 pt-4">
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit">
+          {editingItem ? 'Update' : 'Save'}
+        </Button>
+      </div>
+    </form>
+  );
+}
