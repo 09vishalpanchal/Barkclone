@@ -79,6 +79,7 @@ export default function AdminFinal() {
   const [contactLeadSearchTerm, setContactLeadSearchTerm] = useState("");
   const [contactLeadStatusFilter, setContactLeadStatusFilter] = useState("all");
   const [selectedContactLead, setSelectedContactLead] = useState<any>(null);
+  const [viewingLead, setViewingLead] = useState<any>(null);
   const [leadFormDialog, setLeadFormDialog] = useState<{
     open: boolean;
     categoryId: string;
@@ -126,6 +127,10 @@ export default function AdminFinal() {
 
   const { data: professionals = [] } = useQuery<Professional[]>({
     queryKey: ["/api/admin/professionals"],
+  });
+
+  const { data: leads = [] } = useQuery<any[]>({
+    queryKey: ["/api/leads"],
   });
 
   const { data: contactLeads = [] } = useQuery({
@@ -1164,246 +1169,253 @@ export default function AdminFinal() {
   };
 
   const renderLeads = () => {
-    const paginatedLeads = getPaginatedLeads();
-    const totalPages = getTotalPages();
-    const totalLeads = getSortedAndFilteredLeads().length;
+    const categoryId = viewState.type === 'leads' ? viewState.categoryId : undefined;
+    const categoryName = viewState.type === 'leads' ? viewState.categoryName : undefined;
+    
+    // Filter leads by category if specified
+    const filteredLeads = categoryId 
+      ? leads.filter(lead => lead.categoryId === categoryId)
+      : leads;
     
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Popup Leads Management</h1>
-            <p className="text-gray-600">Manage service quote requests from popup forms</p>
+            <nav className="flex items-center space-x-2 text-sm text-gray-500 mb-2">
+              <button onClick={() => setViewState({ type: 'dashboard' })} className="hover:text-purple-600">
+                Dashboard
+              </button>
+              <span>/</span>
+              <span className="text-gray-900">Popup Leads</span>
+              {categoryName && (
+                <>
+                  <span>/</span>
+                  <span className="text-gray-900">{categoryName}</span>
+                </>
+              )}
+            </nav>
+            <h1 className="text-2xl font-bold text-gray-900">
+              {categoryName ? `${categoryName} Leads` : 'All Popup Leads'}
+            </h1>
+            <p className="text-sm text-gray-600 mt-1">
+              {filteredLeads.length} {filteredLeads.length === 1 ? 'lead' : 'leads'} found
+            </p>
+          </div>
+          <div className="flex space-x-2">
+            <Select value={categoryId || 'all'} onValueChange={(value) => {
+              if (value === 'all') {
+                setViewState({ type: 'leads' });
+              } else {
+                const category = categories.find(c => c.id === value);
+                setViewState({ 
+                  type: 'leads', 
+                  categoryId: value, 
+                  categoryName: category?.name || 'Unknown' 
+                });
+              }
+            }}>
+              <SelectTrigger className="w-[200px]">
+                <SelectValue placeholder="Filter by category" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Categories</SelectItem>
+                {categories.map((category) => (
+                  <SelectItem key={category.id} value={category.id}>
+                    {category.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
-        {/* Quick Stats - Top Section */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 bg-green-100 rounded-lg">
-                  <TrendingUp className="w-6 h-6 text-green-600" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">Today's Leads</p>
-                  <p className="text-2xl font-bold text-gray-900">12</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <Clock className="w-6 h-6 text-blue-600" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">This Week</p>
-                  <p className="text-2xl font-bold text-gray-900">48</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 bg-purple-100 rounded-lg">
-                  <Users className="w-6 h-6 text-purple-600" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">This Month</p>
-                  <p className="text-2xl font-bold text-gray-900">156</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 bg-orange-100 rounded-lg">
-                  <BarChart3 className="w-6 h-6 text-orange-600" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">Total Leads</p>
-                  <p className="text-2xl font-bold text-gray-900">{mockLeads.length}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Filters and Leads Table */}
         <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle>Leads ({totalLeads})</CardTitle>
-              <div className="flex items-center space-x-3">
-                <div className="flex items-center space-x-2">
-                  <Filter className="w-4 h-4 text-gray-500" />
-                  <Select value={selectedCategory} onValueChange={(value) => {
-                    setSelectedCategory(value);
-                    setCurrentPage(1);
-                  }}>
-                    <SelectTrigger className="w-48">
-                      <SelectValue placeholder="Filter by category" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Categories</SelectItem>
-                      {categories.map((category) => (
-                        <SelectItem key={category.id} value={category.id}>
-                          {category.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            </div>
-          </CardHeader>
           <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>
-                    <Button 
-                      variant="ghost" 
-                      className="h-auto p-0 font-semibold hover:bg-transparent"
-                      onClick={() => handleSort('name')}
-                    >
-                      Customer
-                      {sortBy === 'name' && (
-                        sortOrder === 'asc' ? <ArrowUp className="ml-2 h-4 w-4" /> : <ArrowDown className="ml-2 h-4 w-4" />
-                      )}
-                      {sortBy !== 'name' && <ArrowUpDown className="ml-2 h-4 w-4 text-gray-400" />}
-                    </Button>
-                  </TableHead>
-                  <TableHead>
-                    <Button 
-                      variant="ghost" 
-                      className="h-auto p-0 font-semibold hover:bg-transparent"
-                      onClick={() => handleSort('category')}
-                    >
-                      Category
-                      {sortBy === 'category' && (
-                        sortOrder === 'asc' ? <ArrowUp className="ml-2 h-4 w-4" /> : <ArrowDown className="ml-2 h-4 w-4" />
-                      )}
-                      {sortBy !== 'category' && <ArrowUpDown className="ml-2 h-4 w-4 text-gray-400" />}
-                    </Button>
-                  </TableHead>
-                  <TableHead>Budget</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>
-                    <Button 
-                      variant="ghost" 
-                      className="h-auto p-0 font-semibold hover:bg-transparent"
-                      onClick={() => handleSort('date')}
-                    >
-                      Date
-                      {sortBy === 'date' && (
-                        sortOrder === 'asc' ? <ArrowUp className="ml-2 h-4 w-4" /> : <ArrowDown className="ml-2 h-4 w-4" />
-                      )}
-                      {sortBy !== 'date' && <ArrowUpDown className="ml-2 h-4 w-4 text-gray-400" />}
-                    </Button>
-                  </TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {paginatedLeads.map((lead) => (
-                  <TableRow key={lead.id}>
-                    <TableCell>
-                      <div>
-                        <div className="font-medium">{lead.customerName}</div>
-                        <div className="text-sm text-gray-500">{lead.email}</div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline">{lead.categoryName}</Badge>
-                    </TableCell>
-                    <TableCell>{lead.budget}</TableCell>
-                    <TableCell>
-                      <Badge 
-                        variant={
-                          lead.status === 'new' ? 'secondary' :
-                          lead.status === 'contacted' ? 'outline' : 'default'
-                        }
-                      >
-                        {lead.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-sm text-gray-500">
-                      {new Date(lead.createdAt).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex space-x-2">
-                        <Button size="sm" variant="outline">
-                          <MessageSquare className="w-4 h-4" />
-                        </Button>
-                        <Button size="sm" variant="outline">
-                          <Mail className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
+            {filteredLeads.length > 0 ? (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Service</TableHead>
+                    <TableHead>Customer</TableHead>
+                    <TableHead>Contact</TableHead>
+                    <TableHead>Location</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Actions</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between px-6 py-4 border-t">
-                <div className="text-sm text-gray-500">
-                  Showing {((currentPage - 1) * 20) + 1} to {Math.min(currentPage * 20, totalLeads)} of {totalLeads} results
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                    disabled={currentPage === 1}
-                  >
-                    Previous
-                  </Button>
-                  
-                  {Array.from({ length: totalPages }, (_, i) => i + 1)
-                    .filter(page => 
-                      page === 1 || 
-                      page === totalPages || 
-                      (page >= currentPage - 1 && page <= currentPage + 1)
-                    )
-                    .map((page, index, array) => (
-                      <div key={page}>
-                        {index > 0 && array[index - 1] !== page - 1 && (
-                          <span className="px-2 text-gray-400">...</span>
-                        )}
-                        <Button
-                          variant={currentPage === page ? "default" : "outline"}
-                          size="sm"
-                          onClick={() => setCurrentPage(page)}
-                        >
-                          {page}
-                        </Button>
-                      </div>
-                    ))}
-                  
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                    disabled={currentPage === totalPages}
-                  >
-                    Next
-                  </Button>
-                </div>
+                </TableHeader>
+                <TableBody>
+                  {filteredLeads.map((lead) => {
+                    const category = categories.find(c => c.id === lead.categoryId);
+                    return (
+                      <TableRow key={lead.id}>
+                        <TableCell className="font-medium">
+                          <div>
+                            <p className="font-semibold text-sm">{category?.name || 'Unknown'}</p>
+                            <p className="text-xs text-gray-500">ID: {lead.id.slice(0, 8)}...</p>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div>
+                            <p className="font-medium text-sm">{lead.customerName || 'N/A'}</p>
+                            <p className="text-xs text-gray-500">{lead.customerEmail || 'No email'}</p>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div>
+                            <p className="text-sm">{lead.customerPhone || 'N/A'}</p>
+                            <p className="text-xs text-gray-500">{lead.customerEmail || 'N/A'}</p>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div>
+                            <p className="text-sm">{lead.location || 'Not specified'}</p>
+                            <p className="text-xs text-gray-500">{lead.postcode || ''}</p>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={lead.status === 'completed' ? 'default' : lead.status === 'incomplete' ? 'secondary' : 'outline'}>
+                            {lead.status || 'pending'}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <p className="text-sm">{lead.createdAt ? new Date(lead.createdAt).toLocaleDateString() : 'N/A'}</p>
+                          <p className="text-xs text-gray-500">{lead.createdAt ? new Date(lead.createdAt).toLocaleTimeString() : ''}</p>
+                        </TableCell>
+                        <TableCell>
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            onClick={() => setViewingLead(lead)}
+                            data-testid={`button-view-lead-${lead.id}`}
+                          >
+                            <Eye className="w-4 h-4 mr-1" />
+                            View
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            ) : (
+              <div className="text-center py-8 text-gray-500">
+                <FileText className="w-12 h-12 mx-auto mb-4 text-gray-400" />
+                <p className="text-lg font-medium">No leads found</p>
+                <p className="text-sm">
+                  {categoryName ? `No leads submitted for ${categoryName} yet.` : 'No leads submitted yet.'}
+                </p>
               </div>
             )}
           </CardContent>
         </Card>
       </div>
+    );
+  };
+
+  // Lead Detail Popup Component
+  const renderLeadDetailPopup = () => {
+    if (!viewingLead) return null;
+    
+    const category = categories.find(c => c.id === viewingLead.categoryId);
+    
+    return (
+      <Dialog open={!!viewingLead} onOpenChange={() => setViewingLead(null)}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center space-x-2">
+              <FileText className="w-5 h-5" />
+              <span>Lead Details - {category?.name || 'Unknown Service'}</span>
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Customer Information */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Customer Information</h3>
+              <div className="space-y-3">
+                <div>
+                  <label className="text-sm font-medium text-gray-600">Full Name</label>
+                  <p className="text-sm text-gray-900">{viewingLead.customerName || 'N/A'}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-600">Email</label>
+                  <p className="text-sm text-gray-900">{viewingLead.customerEmail || 'N/A'}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-600">Phone</label>
+                  <p className="text-sm text-gray-900">{viewingLead.customerPhone || 'N/A'}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-600">Location</label>
+                  <p className="text-sm text-gray-900">{viewingLead.location || 'Not specified'}</p>
+                </div>
+                {viewingLead.postcode && (
+                  <div>
+                    <label className="text-sm font-medium text-gray-600">Postcode</label>
+                    <p className="text-sm text-gray-900">{viewingLead.postcode}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+            
+            {/* Lead Details */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Lead Details</h3>
+              <div className="space-y-3">
+                <div>
+                  <label className="text-sm font-medium text-gray-600">Service Category</label>
+                  <p className="text-sm text-gray-900">{category?.name || 'Unknown'}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-600">Status</label>
+                  <Badge variant={viewingLead.status === 'completed' ? 'default' : viewingLead.status === 'incomplete' ? 'secondary' : 'outline'}>
+                    {viewingLead.status || 'pending'}
+                  </Badge>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-600">Lead ID</label>
+                  <p className="text-sm text-gray-900 font-mono">{viewingLead.id}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-600">Submitted Date</label>
+                  <p className="text-sm text-gray-900">
+                    {viewingLead.createdAt ? new Date(viewingLead.createdAt).toLocaleString() : 'N/A'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          {/* Form Responses */}
+          {viewingLead.formData && Object.keys(viewingLead.formData).length > 0 && (
+            <div className="mt-6">
+              <h3 className="text-lg font-semibold text-gray-900 border-b pb-2 mb-4">Form Responses</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {Object.entries(viewingLead.formData).map(([key, value]) => (
+                  <div key={key} className="space-y-1">
+                    <label className="text-sm font-medium text-gray-600 capitalize">
+                      {key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}
+                    </label>
+                    <p className="text-sm text-gray-900 bg-gray-50 p-2 rounded border">
+                      {Array.isArray(value) ? value.join(', ') : value || 'N/A'}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          
+          <div className="flex justify-end space-x-3 pt-4 border-t">
+            <Button variant="outline" onClick={() => setViewingLead(null)}>
+              Close
+            </Button>
+            <Button>
+              Contact Customer
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     );
   };
 
@@ -2229,6 +2241,9 @@ export default function AdminFinal() {
           </div>
         </div>
       </div>
+
+      {/* Lead Detail Popup */}
+      {renderLeadDetailPopup()}
 
       {/* Add/Edit Dialog */}
       <Dialog open={showAddDialog || !!editingItem} onOpenChange={() => {
