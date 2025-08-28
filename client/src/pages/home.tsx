@@ -1,13 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
-import HeroSection from "@/components/hero-section";
+import AutocompleteSearch from "@/components/autocomplete-search";
 import ServiceCategories from "@/components/service-categories";
 import ProfessionalCard from "@/components/professional-card";
 import TestimonialCard from "@/components/testimonial-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Users, Handshake, Globe } from "lucide-react";
+import { Users, Handshake, Globe, Search, CheckCircle } from "lucide-react";
+import { Link } from "wouter";
 import type { ProfessionalWithDetails } from "@shared/schema";
 
 export default function Home() {
@@ -66,9 +66,44 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar />
-      
-      <HeroSection />
+      {/* Hero Section with Search */}
+      <section className="hero-gradient py-16 md:py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
+              Find the best <span className="text-primary">professionals</span> in the US
+            </h1>
+            <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+              Get free quotes within minutes from verified professionals for any project, large or small
+            </p>
+            
+            {/* Search Bar */}
+            <div className="max-w-2xl mx-auto mb-8">
+              <AutocompleteSearch className="w-full" />
+            </div>
+            
+            <p className="text-sm text-gray-500 mb-8">
+              Popular: <span className="text-primary">House Cleaning</span>, <span className="text-primary">Web Design</span>, <span className="text-primary">Personal Trainers</span>
+            </p>
+            
+            {/* Trust Indicators */}
+            <div className="flex flex-wrap justify-center items-center gap-8 text-sm text-gray-500">
+              <div className="flex items-center">
+                <CheckCircle className="w-4 h-4 mr-2 text-green-500" />
+                Free quotes
+              </div>
+              <div className="flex items-center">
+                <CheckCircle className="w-4 h-4 mr-2 text-green-500" />
+                Verified professionals
+              </div>
+              <div className="flex items-center">
+                <CheckCircle className="w-4 h-4 mr-2 text-green-500" />
+                No obligation
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
       
       {/* Popular Services */}
       <section className="py-12 bg-muted/30">
@@ -80,18 +115,22 @@ export default function Home() {
           
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {popularServices.map((service, index) => (
-              <div 
-                key={index} 
-                className="service-card-hover bg-card rounded-lg p-4 text-center cursor-pointer shadow-sm"
-                data-testid={`card-popular-service-${service.name.toLowerCase().replace(/\s+/g, '-')}`}
+              <Link
+                key={index}
+                href={`/services/${service.name.toLowerCase().replace(/\s+/g, '-')}`}
               >
-                <img 
-                  src={service.image}
-                  alt={service.name} 
-                  className="w-full h-24 object-cover rounded-md mb-3"
-                />
-                <h3 className="font-medium text-foreground text-sm">{service.name}</h3>
-              </div>
+                <div 
+                  className="service-card bg-card rounded-lg p-4 text-center cursor-pointer shadow-sm"
+                  data-testid={`card-popular-service-${service.name.toLowerCase().replace(/\s+/g, '-')}`}
+                >
+                  <img 
+                    src={service.image}
+                    alt={service.name} 
+                    className="w-full h-24 object-cover rounded-md mb-3"
+                  />
+                  <h3 className="font-medium text-foreground text-sm">{service.name}</h3>
+                </div>
+              </Link>
             ))}
           </div>
         </div>
