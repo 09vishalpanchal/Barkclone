@@ -17,7 +17,8 @@ import { apiRequest } from "@/lib/queryClient";
 import { 
   Plus, Edit, Trash2, MapPin, Settings, ArrowLeft, ChevronRight, 
   BarChart3, User, LogOut, Lock, Home, Menu, X, FileText, ChevronDown, ChevronUp,
-  Users, Bell, CreditCard, Filter, TrendingUp, Clock, MessageSquare, Mail, Smartphone 
+  Users, Bell, CreditCard, Filter, TrendingUp, Clock, MessageSquare, Mail, Smartphone,
+  ArrowUpDown, ArrowUp, ArrowDown 
 } from "lucide-react";
 import type { 
   ServiceCategory, 
@@ -83,6 +84,9 @@ export default function AdminFinal() {
   const [expandedField, setExpandedField] = useState<string | null>(null);
   const [expandedDropdown, setExpandedDropdown] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [sortBy, setSortBy] = useState<'date' | 'name' | 'category'>('date');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -1012,45 +1016,94 @@ export default function AdminFinal() {
     );
   };
 
-  // Mock lead data for demonstration
+  // Mock lead data for demonstration (expanded to 25 leads)
   const mockLeads = [
     { id: '1', categoryId: 'health', categoryName: 'Health & Wellness', customerName: 'John Doe', email: 'john@example.com', phone: '+1234567890', status: 'new', createdAt: '2025-01-15T10:30:00Z', budget: '$500-1000' },
     { id: '2', categoryId: 'home', categoryName: 'Home Improvement', customerName: 'Jane Smith', email: 'jane@example.com', phone: '+0987654321', status: 'contacted', createdAt: '2025-01-15T09:15:00Z', budget: '$1000-2000' },
     { id: '3', categoryId: 'business', categoryName: 'Business Services', customerName: 'Mike Johnson', email: 'mike@example.com', phone: '+1122334455', status: 'qualified', createdAt: '2025-01-14T16:45:00Z', budget: '$2000+' },
     { id: '4', categoryId: 'health', categoryName: 'Health & Wellness', customerName: 'Sarah Wilson', email: 'sarah@example.com', phone: '+5566778899', status: 'new', createdAt: '2025-01-14T14:20:00Z', budget: '$300-500' },
-    { id: '5', categoryId: 'education', categoryName: 'Education & Training', customerName: 'David Brown', email: 'david@example.com', phone: '+9988776655', status: 'contacted', createdAt: '2025-01-13T11:10:00Z', budget: '$200-500' }
+    { id: '5', categoryId: 'education', categoryName: 'Education & Training', customerName: 'David Brown', email: 'david@example.com', phone: '+9988776655', status: 'contacted', createdAt: '2025-01-13T11:10:00Z', budget: '$200-500' },
+    { id: '6', categoryId: 'health', categoryName: 'Health & Wellness', customerName: 'Emily Davis', email: 'emily@example.com', phone: '+1111222233', status: 'qualified', createdAt: '2025-01-13T08:00:00Z', budget: '$800-1200' },
+    { id: '7', categoryId: 'home', categoryName: 'Home Improvement', customerName: 'Robert Miller', email: 'robert@example.com', phone: '+2222333344', status: 'new', createdAt: '2025-01-12T15:30:00Z', budget: '$1500-3000' },
+    { id: '8', categoryId: 'business', categoryName: 'Business Services', customerName: 'Lisa Garcia', email: 'lisa@example.com', phone: '+3333444455', status: 'contacted', createdAt: '2025-01-12T12:00:00Z', budget: '$3000+' },
+    { id: '9', categoryId: 'education', categoryName: 'Education & Training', customerName: 'Tom Anderson', email: 'tom@example.com', phone: '+4444555566', status: 'new', createdAt: '2025-01-11T17:45:00Z', budget: '$400-600' },
+    { id: '10', categoryId: 'health', categoryName: 'Health & Wellness', customerName: 'Maria Lopez', email: 'maria@example.com', phone: '+5555666677', status: 'qualified', createdAt: '2025-01-11T10:20:00Z', budget: '$600-900' },
+    { id: '11', categoryId: 'home', categoryName: 'Home Improvement', customerName: 'James Taylor', email: 'james@example.com', phone: '+6666777788', status: 'contacted', createdAt: '2025-01-10T14:15:00Z', budget: '$2000-4000' },
+    { id: '12', categoryId: 'business', categoryName: 'Business Services', customerName: 'Anna White', email: 'anna@example.com', phone: '+7777888899', status: 'new', createdAt: '2025-01-10T11:30:00Z', budget: '$1200-2000' },
+    { id: '13', categoryId: 'education', categoryName: 'Education & Training', customerName: 'Chris Martin', email: 'chris@example.com', phone: '+8888999900', status: 'contacted', createdAt: '2025-01-09T16:00:00Z', budget: '$300-500' },
+    { id: '14', categoryId: 'health', categoryName: 'Health & Wellness', customerName: 'Sandra Lee', email: 'sandra@example.com', phone: '+9999000011', status: 'qualified', createdAt: '2025-01-09T09:45:00Z', budget: '$700-1100' },
+    { id: '15', categoryId: 'home', categoryName: 'Home Improvement', customerName: 'Kevin Clark', email: 'kevin@example.com', phone: '+1010111122', status: 'new', createdAt: '2025-01-08T13:20:00Z', budget: '$1800-3500' },
+    { id: '16', categoryId: 'business', categoryName: 'Business Services', customerName: 'Rachel Green', email: 'rachel@example.com', phone: '+1111222233', status: 'contacted', createdAt: '2025-01-08T08:10:00Z', budget: '$2500+' },
+    { id: '17', categoryId: 'education', categoryName: 'Education & Training', customerName: 'Paul Walker', email: 'paul@example.com', phone: '+1212333444', status: 'qualified', createdAt: '2025-01-07T15:50:00Z', budget: '$450-700' },
+    { id: '18', categoryId: 'health', categoryName: 'Health & Wellness', customerName: 'Michelle Turner', email: 'michelle@example.com', phone: '+1313444555', status: 'new', createdAt: '2025-01-07T12:40:00Z', budget: '$550-850' },
+    { id: '19', categoryId: 'home', categoryName: 'Home Improvement', customerName: 'Daniel Harris', email: 'daniel@example.com', phone: '+1414555666', status: 'contacted', createdAt: '2025-01-06T17:25:00Z', budget: '$2200-4500' },
+    { id: '20', categoryId: 'business', categoryName: 'Business Services', customerName: 'Jennifer Adams', email: 'jennifer@example.com', phone: '+1515666777', status: 'qualified', createdAt: '2025-01-06T10:15:00Z', budget: '$1800-3000' },
+    { id: '21', categoryId: 'education', categoryName: 'Education & Training', customerName: 'Mark Rodriguez', email: 'mark@example.com', phone: '+1616777888', status: 'new', createdAt: '2025-01-05T14:35:00Z', budget: '$350-550' },
+    { id: '22', categoryId: 'health', categoryName: 'Health & Wellness', customerName: 'Laura King', email: 'laura@example.com', phone: '+1717888999', status: 'contacted', createdAt: '2025-01-05T11:05:00Z', budget: '$650-1000' },
+    { id: '23', categoryId: 'home', categoryName: 'Home Improvement', customerName: 'Steven Moore', email: 'steven@example.com', phone: '+1818999000', status: 'qualified', createdAt: '2025-01-04T16:20:00Z', budget: '$3000-5000' },
+    { id: '24', categoryId: 'business', categoryName: 'Business Services', customerName: 'Amanda Scott', email: 'amanda@example.com', phone: '+1919000111', status: 'new', createdAt: '2025-01-04T09:30:00Z', budget: '$2000-3500' },
+    { id: '25', categoryId: 'education', categoryName: 'Education & Training', customerName: 'Brian Hall', email: 'brian@example.com', phone: '+2020111222', status: 'contacted', createdAt: '2025-01-03T13:55:00Z', budget: '$400-650' }
   ];
 
-  const getLeadsByCategory = () => {
-    if (selectedCategory === 'all') {
-      return mockLeads;
-    }
-    return mockLeads.filter(lead => lead.categoryId === selectedCategory);
+  const getSortedAndFilteredLeads = () => {
+    let filteredLeads = selectedCategory === 'all' 
+      ? mockLeads 
+      : mockLeads.filter(lead => lead.categoryId === selectedCategory);
+
+    // Sort leads
+    filteredLeads = filteredLeads.sort((a, b) => {
+      let aValue, bValue;
+      
+      switch (sortBy) {
+        case 'name':
+          aValue = a.customerName.toLowerCase();
+          bValue = b.customerName.toLowerCase();
+          break;
+        case 'category':
+          aValue = a.categoryName.toLowerCase();
+          bValue = b.categoryName.toLowerCase();
+          break;
+        case 'date':
+        default:
+          aValue = new Date(a.createdAt).getTime();
+          bValue = new Date(b.createdAt).getTime();
+          break;
+      }
+      
+      if (sortOrder === 'asc') {
+        return aValue > bValue ? 1 : -1;
+      } else {
+        return aValue < bValue ? 1 : -1;
+      }
+    });
+
+    return filteredLeads;
   };
 
-  const getCategoryStats = () => {
-    const stats = mockLeads.reduce((acc, lead) => {
-      if (!acc[lead.categoryId]) {
-        acc[lead.categoryId] = {
-          categoryName: lead.categoryName,
-          count: 0,
-          new: 0,
-          contacted: 0,
-          qualified: 0
-        };
-      }
-      acc[lead.categoryId].count++;
-      acc[lead.categoryId][lead.status]++;
-      return acc;
-    }, {} as Record<string, any>);
-    
-    return Object.entries(stats).map(([id, data]) => ({ id, ...data }));
+  const getPaginatedLeads = () => {
+    const sortedLeads = getSortedAndFilteredLeads();
+    const startIndex = (currentPage - 1) * 20;
+    return sortedLeads.slice(startIndex, startIndex + 20);
+  };
+
+  const getTotalPages = () => {
+    return Math.ceil(getSortedAndFilteredLeads().length / 20);
+  };
+
+  const handleSort = (column: 'date' | 'name' | 'category') => {
+    if (sortBy === column) {
+      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortBy(column);
+      setSortOrder('desc');
+    }
+    setCurrentPage(1);
   };
 
   const renderLeads = () => {
-    const categoryStats = getCategoryStats();
-    const filteredLeads = getLeadsByCategory();
-    const recentLeads = mockLeads.slice(0, 5);
+    const paginatedLeads = getPaginatedLeads();
+    const totalPages = getTotalPages();
+    const totalLeads = getSortedAndFilteredLeads().length;
     
     return (
       <div className="space-y-6">
@@ -1059,157 +1112,234 @@ export default function AdminFinal() {
             <h1 className="text-2xl font-bold text-gray-900">Leads Management</h1>
             <p className="text-gray-600">Manage customer leads and inquiries</p>
           </div>
-          <div className="flex items-center space-x-3">
-            <div className="flex items-center space-x-2">
-              <Filter className="w-4 h-4 text-gray-500" />
-              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="w-48">
-                  <SelectValue placeholder="Filter by category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
-                  {categories.map((category) => (
-                    <SelectItem key={category.id} value={category.id}>
-                      {category.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
         </div>
 
-        {/* Category Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {categoryStats.map((stat) => (
-            <Card key={stat.id} className="hover:shadow-md transition-shadow">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-medium text-gray-600">{stat.categoryName}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-2xl font-bold">{stat.count}</span>
-                  <Users className="w-6 h-6 text-blue-500" />
-                </div>
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-500">New</span>
-                    <Badge variant="secondary">{stat.new}</Badge>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-500">Contacted</span>
-                    <Badge variant="outline">{stat.contacted}</Badge>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-500">Qualified</span>
-                    <Badge variant="default">{stat.qualified}</Badge>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        {/* Recent Leads Widget */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <Card className="lg:col-span-2">
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <TrendingUp className="w-5 h-5 mr-2 text-green-500" />
-                Recent Leads ({filteredLeads.length})
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Customer</TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Budget</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredLeads.map((lead) => (
-                    <TableRow key={lead.id}>
-                      <TableCell>
-                        <div>
-                          <div className="font-medium">{lead.customerName}</div>
-                          <div className="text-sm text-gray-500">{lead.email}</div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{lead.categoryName}</Badge>
-                      </TableCell>
-                      <TableCell>{lead.budget}</TableCell>
-                      <TableCell>
-                        <Badge 
-                          variant={
-                            lead.status === 'new' ? 'secondary' :
-                            lead.status === 'contacted' ? 'outline' : 'default'
-                          }
-                        >
-                          {lead.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-sm text-gray-500">
-                        {new Date(lead.createdAt).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex space-x-2">
-                          <Button size="sm" variant="outline">
-                            <MessageSquare className="w-4 h-4" />
-                          </Button>
-                          <Button size="sm" variant="outline">
-                            <Mail className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-
+        {/* Quick Stats - Top Section */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Clock className="w-5 h-5 mr-2 text-blue-500" />
-                Quick Stats
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-3">
-                <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
-                  <span className="text-sm font-medium text-green-800">Today's Leads</span>
-                  <span className="text-lg font-bold text-green-600">12</span>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-green-100 rounded-lg">
+                  <TrendingUp className="w-6 h-6 text-green-600" />
                 </div>
-                <div className="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
-                  <span className="text-sm font-medium text-blue-800">This Week</span>
-                  <span className="text-lg font-bold text-blue-600">48</span>
-                </div>
-                <div className="flex justify-between items-center p-3 bg-purple-50 rounded-lg">
-                  <span className="text-sm font-medium text-purple-800">This Month</span>
-                  <span className="text-lg font-bold text-purple-600">156</span>
+                <div>
+                  <p className="text-sm text-gray-600">Today's Leads</p>
+                  <p className="text-2xl font-bold text-gray-900">12</p>
                 </div>
               </div>
-              <div className="pt-3 border-t">
-                <h4 className="text-sm font-medium text-gray-700 mb-2">Top Categories</h4>
-                <div className="space-y-2">
-                  {categoryStats.slice(0, 3).map((stat) => (
-                    <div key={stat.id} className="flex justify-between text-sm">
-                      <span className="text-gray-600 truncate">{stat.categoryName}</span>
-                      <span className="font-medium">{stat.count}</span>
-                    </div>
-                  ))}
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-blue-100 rounded-lg">
+                  <Clock className="w-6 h-6 text-blue-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">This Week</p>
+                  <p className="text-2xl font-bold text-gray-900">48</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-purple-100 rounded-lg">
+                  <Users className="w-6 h-6 text-purple-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">This Month</p>
+                  <p className="text-2xl font-bold text-gray-900">156</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-orange-100 rounded-lg">
+                  <BarChart3 className="w-6 h-6 text-orange-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">Total Leads</p>
+                  <p className="text-2xl font-bold text-gray-900">{mockLeads.length}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
         </div>
+
+        {/* Filters and Leads Table */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle>Leads ({totalLeads})</CardTitle>
+              <div className="flex items-center space-x-3">
+                <div className="flex items-center space-x-2">
+                  <Filter className="w-4 h-4 text-gray-500" />
+                  <Select value={selectedCategory} onValueChange={(value) => {
+                    setSelectedCategory(value);
+                    setCurrentPage(1);
+                  }}>
+                    <SelectTrigger className="w-48">
+                      <SelectValue placeholder="Filter by category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Categories</SelectItem>
+                      {categories.map((category) => (
+                        <SelectItem key={category.id} value={category.id}>
+                          {category.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>
+                    <Button 
+                      variant="ghost" 
+                      className="h-auto p-0 font-semibold hover:bg-transparent"
+                      onClick={() => handleSort('name')}
+                    >
+                      Customer
+                      {sortBy === 'name' && (
+                        sortOrder === 'asc' ? <ArrowUp className="ml-2 h-4 w-4" /> : <ArrowDown className="ml-2 h-4 w-4" />
+                      )}
+                      {sortBy !== 'name' && <ArrowUpDown className="ml-2 h-4 w-4 text-gray-400" />}
+                    </Button>
+                  </TableHead>
+                  <TableHead>
+                    <Button 
+                      variant="ghost" 
+                      className="h-auto p-0 font-semibold hover:bg-transparent"
+                      onClick={() => handleSort('category')}
+                    >
+                      Category
+                      {sortBy === 'category' && (
+                        sortOrder === 'asc' ? <ArrowUp className="ml-2 h-4 w-4" /> : <ArrowDown className="ml-2 h-4 w-4" />
+                      )}
+                      {sortBy !== 'category' && <ArrowUpDown className="ml-2 h-4 w-4 text-gray-400" />}
+                    </Button>
+                  </TableHead>
+                  <TableHead>Budget</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>
+                    <Button 
+                      variant="ghost" 
+                      className="h-auto p-0 font-semibold hover:bg-transparent"
+                      onClick={() => handleSort('date')}
+                    >
+                      Date
+                      {sortBy === 'date' && (
+                        sortOrder === 'asc' ? <ArrowUp className="ml-2 h-4 w-4" /> : <ArrowDown className="ml-2 h-4 w-4" />
+                      )}
+                      {sortBy !== 'date' && <ArrowUpDown className="ml-2 h-4 w-4 text-gray-400" />}
+                    </Button>
+                  </TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {paginatedLeads.map((lead) => (
+                  <TableRow key={lead.id}>
+                    <TableCell>
+                      <div>
+                        <div className="font-medium">{lead.customerName}</div>
+                        <div className="text-sm text-gray-500">{lead.email}</div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{lead.categoryName}</Badge>
+                    </TableCell>
+                    <TableCell>{lead.budget}</TableCell>
+                    <TableCell>
+                      <Badge 
+                        variant={
+                          lead.status === 'new' ? 'secondary' :
+                          lead.status === 'contacted' ? 'outline' : 'default'
+                        }
+                      >
+                        {lead.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-sm text-gray-500">
+                      {new Date(lead.createdAt).toLocaleDateString()}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex space-x-2">
+                        <Button size="sm" variant="outline">
+                          <MessageSquare className="w-4 h-4" />
+                        </Button>
+                        <Button size="sm" variant="outline">
+                          <Mail className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+            
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between px-6 py-4 border-t">
+                <div className="text-sm text-gray-500">
+                  Showing {((currentPage - 1) * 20) + 1} to {Math.min(currentPage * 20, totalLeads)} of {totalLeads} results
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                    disabled={currentPage === 1}
+                  >
+                    Previous
+                  </Button>
+                  
+                  {Array.from({ length: totalPages }, (_, i) => i + 1)
+                    .filter(page => 
+                      page === 1 || 
+                      page === totalPages || 
+                      (page >= currentPage - 1 && page <= currentPage + 1)
+                    )
+                    .map((page, index, array) => (
+                      <div key={page}>
+                        {index > 0 && array[index - 1] !== page - 1 && (
+                          <span className="px-2 text-gray-400">...</span>
+                        )}
+                        <Button
+                          variant={currentPage === page ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => setCurrentPage(page)}
+                        >
+                          {page}
+                        </Button>
+                      </div>
+                    ))}
+                  
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+                    disabled={currentPage === totalPages}
+                  >
+                    Next
+                  </Button>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </div>
     );
   };
