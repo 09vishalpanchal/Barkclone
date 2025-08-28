@@ -739,7 +739,7 @@ export default function AdminFinal() {
 
         <Card>
           <CardContent className="p-0">
-            <Table>
+            <Table key={countryCities.length}>
               <TableHeader>
                 <TableRow>
                   <TableHead>City Name</TableHead>
@@ -750,7 +750,7 @@ export default function AdminFinal() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {countryCities.map((city) => {
+                {countryCities.length > 0 && countryCities.map((city) => {
                   const localityCount = localities.filter(locality => locality.cityId === city.id).length;
                   return (
                     <TableRow key={city.id}>
@@ -828,7 +828,7 @@ export default function AdminFinal() {
 
         <Card>
           <CardContent className="p-0">
-            <Table>
+            <Table key={parentCategories.length}>
               <TableHeader>
                 <TableRow>
                   <TableHead>Category Name</TableHead>
@@ -840,7 +840,7 @@ export default function AdminFinal() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {parentCategories.map((category) => {
+                {parentCategories.length > 0 && parentCategories.map((category) => {
                   const childCount = categories.filter(c => c.parentId === category.id).length;
                   return (
                     <TableRow key={category.id}>
@@ -933,7 +933,7 @@ export default function AdminFinal() {
 
         <Card>
           <CardContent className="p-0">
-            <Table>
+            <Table key={childCategories.length}>
               <TableHeader>
                 <TableRow>
                   <TableHead>Category Name</TableHead>
@@ -944,7 +944,7 @@ export default function AdminFinal() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {childCategories.map((category) => (
+                {childCategories.length > 0 && childCategories.map((category) => (
                   <TableRow key={category.id}>
                     <TableCell className="font-medium">{category.name}</TableCell>
                     <TableCell>
@@ -1477,6 +1477,89 @@ export default function AdminFinal() {
     </div>
   );
 
+  const renderLocalities = () => {
+    const cityId = viewState.type === 'localities' ? viewState.cityId : '';
+    const cityName = viewState.type === 'localities' ? viewState.cityName : '';
+    const cityLocalities = localities.filter(locality => locality.cityId === cityId);
+
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <nav className="flex items-center space-x-2 text-sm text-gray-500 mb-2">
+              <button onClick={() => setViewState({ type: 'dashboard' })} className="hover:text-purple-600">
+                Dashboard
+              </button>
+              <span>/</span>
+              <button onClick={() => setViewState({ type: 'countries' })} className="hover:text-purple-600">
+                Countries
+              </button>
+              <span>/</span>
+              <button onClick={() => setViewState({ type: 'cities', countryId: '', countryName: '' })} className="hover:text-purple-600">
+                Cities
+              </button>
+              <span>/</span>
+              <span className="text-gray-900">Localities in {cityName}</span>
+            </nav>
+            <h1 className="text-2xl font-bold text-gray-900">Localities in {cityName}</h1>
+          </div>
+          <Button onClick={() => setShowAddDialog(true)}>
+            <Plus className="w-4 h-4 mr-2" />
+            Add Locality
+          </Button>
+        </div>
+
+        <Card>
+          <CardContent className="p-0">
+            <Table key={cityLocalities.length}>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Locality Name</TableHead>
+                  <TableHead>Slug</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {cityLocalities.length > 0 && cityLocalities.map((locality) => (
+                  <TableRow key={locality.id}>
+                    <TableCell className="font-medium">{locality.name}</TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{locality.slug}</Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={locality.isActive ? "default" : "secondary"}>
+                        {locality.isActive ? "Active" : "Inactive"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex space-x-2">
+                        <Button 
+                          size="sm" 
+                          variant="ghost"
+                          onClick={() => setEditingItem(locality)}
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="ghost"
+                          onClick={() => handleDelete(locality.id)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  };
+
   const renderContent = () => {
     switch (viewState.type) {
       case 'dashboard':
@@ -1485,6 +1568,8 @@ export default function AdminFinal() {
         return renderCountries();
       case 'cities':
         return renderCities();
+      case 'localities':
+        return renderLocalities();
       case 'parent-categories':
         return renderParentCategories();
       case 'child-categories':
