@@ -69,7 +69,7 @@ export class SimpleStorage {
     this.countries.set(ukId, {
       id: ukId,
       name: "United Kingdom",
-      code: "gb",
+      code: "uk",
       isActive: true,
       createdAt: new Date()
     });
@@ -1267,7 +1267,7 @@ export class SimpleStorage {
     const flags: Record<string, string> = {
       'us': '🇺🇸',
       'ca': '🇨🇦', 
-      'gb': '🇬🇧',
+      'uk': '🇬🇧',
       'in': '🇮🇳',
       'au': '🇦🇺'
     };
