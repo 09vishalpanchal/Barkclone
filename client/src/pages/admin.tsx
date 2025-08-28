@@ -29,12 +29,14 @@ import {
   Eye,
   AlertCircle,
   MessageSquare,
-  UserCheck
+  UserCheck,
+  FileText
 } from "lucide-react";
 import type { Country, City, Locality, ServiceCategory, Professional } from "@shared/schema";
 
 const sidebarItems = [
   { id: "overview", label: "Overview", icon: BarChart3 },
+  { id: "leads", label: "Leads", icon: FileText },
   { id: "contact-leads", label: "Contact Leads", icon: MessageSquare },
   { id: "professionals", label: "Professionals", icon: UserCheck },
   { id: "countries", label: "Countries", icon: Globe },
@@ -42,6 +44,217 @@ const sidebarItems = [
   { id: "localities", label: "Localities", icon: Building2 },
   { id: "categories", label: "Categories", icon: Settings },
 ];
+
+// Leads Section Component (for popup quote requests)
+function LeadsSection() {
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const { toast } = useToast();
+  
+  const { data: leads = [], isLoading } = useQuery({
+    queryKey: ["/api/admin/leads"],
+  });
+
+  const { data: categories = [] } = useQuery({
+    queryKey: ["/api/categories"],
+  });
+
+  const updateStatusMutation = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      return await apiRequest("PATCH", `/api/admin/leads/${id}/status`, { status });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/leads"] });
+      toast({
+        title: "Success",
+        description: "Lead status updated successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update lead status",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const filteredLeads = leads.filter((lead: any) => {
+    const matchesStatus = statusFilter === "all" || lead.status === statusFilter;
+    const matchesCategory = categoryFilter === "all" || lead.categoryId === categoryFilter;
+    return matchesStatus && matchesCategory;
+  });
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-gray-900">Service Leads</h2>
+        <p className="text-gray-600">Manage service quote requests and popup form submissions</p>
+      </div>
+
+      <div className="flex items-center space-x-4">
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-48">
+            <SelectValue placeholder="Filter by status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Status</SelectItem>
+            <SelectItem value="incomplete">Incomplete</SelectItem>
+            <SelectItem value="pending">Pending</SelectItem>
+            <SelectItem value="contacted">Contacted</SelectItem>
+            <SelectItem value="closed">Closed</SelectItem>
+          </SelectContent>
+        </Select>
+        
+        <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+          <SelectTrigger className="w-48">
+            <SelectValue placeholder="Filter by category" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Categories</SelectItem>
+            {categories.map((category: any) => (
+              <SelectItem key={category.id} value={category.id}>
+                {category.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <Card>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Customer</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Phone</TableHead>
+                <TableHead>Service</TableHead>
+                <TableHead>Location</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="text-center">Loading...</TableCell>
+                </TableRow>
+              ) : filteredLeads.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="text-center">No leads found</TableCell>
+                </TableRow>
+              ) : (
+                filteredLeads.map((lead: any) => {
+                  const category = categories.find((cat: any) => cat.id === lead.categoryId);
+                  return (
+                    <TableRow key={lead.id}>
+                      <TableCell className="font-medium">{lead.customerName}</TableCell>
+                      <TableCell>{lead.email}</TableCell>
+                      <TableCell>{lead.phone || 'N/A'}</TableCell>
+                      <TableCell>{category?.name || 'Unknown'}</TableCell>
+                      <TableCell>{lead.location}</TableCell>
+                      <TableCell>
+                        <Badge 
+                          variant={
+                            lead.status === "pending" ? "default" : 
+                            lead.status === "contacted" ? "secondary" : 
+                            lead.status === "incomplete" ? "outline" :
+                            "destructive"
+                          }
+                        >
+                          {lead.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        {lead.createdAt ? new Date(lead.createdAt).toLocaleDateString() : 'N/A'}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex space-x-2">
+                          <Dialog>
+                            <DialogTrigger asChild>
+                              <Button variant="outline" size="sm">
+                                <Eye className="w-4 h-4" />
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent className="max-w-2xl">
+                              <DialogHeader>
+                                <DialogTitle>Lead Details</DialogTitle>
+                              </DialogHeader>
+                              <div className="space-y-4">
+                                <div className="grid grid-cols-2 gap-4">
+                                  <div>
+                                    <Label>Customer Name</Label>
+                                    <p className="font-medium">{lead.customerName}</p>
+                                  </div>
+                                  <div>
+                                    <Label>Email</Label>
+                                    <p className="font-medium">{lead.email}</p>
+                                  </div>
+                                  <div>
+                                    <Label>Phone</Label>
+                                    <p className="font-medium">{lead.phone || 'N/A'}</p>
+                                  </div>
+                                  <div>
+                                    <Label>Service Category</Label>
+                                    <p className="font-medium">{category?.name || 'Unknown'}</p>
+                                  </div>
+                                  <div>
+                                    <Label>Location</Label>
+                                    <p className="font-medium">{lead.location}</p>
+                                  </div>
+                                  <div>
+                                    <Label>Status</Label>
+                                    <p className="font-medium">{lead.status}</p>
+                                  </div>
+                                </div>
+                                
+                                {lead.projectDetails && (
+                                  <div>
+                                    <Label>Project Details</Label>
+                                    <div className="bg-gray-50 p-3 rounded-md">
+                                      <pre className="whitespace-pre-wrap text-sm">
+                                        {JSON.stringify(lead.projectDetails, null, 2)}
+                                      </pre>
+                                    </div>
+                                  </div>
+                                )}
+                                
+                                <div className="flex space-x-2">
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => updateStatusMutation.mutate({ id: lead.id, status: "contacted" })}
+                                    disabled={updateStatusMutation.isPending}
+                                  >
+                                    Mark Contacted
+                                  </Button>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => updateStatusMutation.mutate({ id: lead.id, status: "closed" })}
+                                    disabled={updateStatusMutation.isPending}
+                                  >
+                                    Mark Closed
+                                  </Button>
+                                </div>
+                              </div>
+                            </DialogContent>
+                          </Dialog>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
 
 // Contact Leads Section Component
 function ContactLeadsSection() {
@@ -441,6 +654,7 @@ export default function AdminPanel() {
         {/* Content Area */}
         <div className="flex-1 overflow-auto p-6">
           {activeSection === "overview" && <OverviewSection />}
+          {activeSection === "leads" && <LeadsSection />}
           {activeSection === "contact-leads" && <ContactLeadsSection />}
           {activeSection === "professionals" && <ProfessionalsSection />}
           {activeSection === "countries" && (
@@ -528,6 +742,8 @@ function getSectionDescription(section: string) {
   switch (section) {
     case "overview":
       return "Platform statistics and quick actions";
+    case "leads":
+      return "Manage service quote requests and popup form submissions";
     case "contact-leads":
       return "Manage contact form submissions and customer inquiries";
     case "professionals":

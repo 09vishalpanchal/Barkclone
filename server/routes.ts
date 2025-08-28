@@ -569,6 +569,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin - Update lead status
+  app.patch('/api/admin/leads/:id/status', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { status } = req.body;
+      const lead = await storage.updateLead(id, { status });
+      res.json(lead);
+    } catch (error) {
+      console.error('Error updating lead status:', error);
+      res.status(500).json({ message: 'Failed to update lead status' });
+    }
+  });
+
   app.get("/api/admin/leads/category/:categoryId", async (req, res) => {
     try {
       const leads = await storage.getLeadsByCategory(req.params.categoryId);
