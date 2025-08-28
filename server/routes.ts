@@ -569,6 +569,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin - Get leads for popup forms
+  app.get('/api/admin/leads', async (req, res) => {
+    try {
+      const leads = await storage.getLeads();
+      res.json(leads);
+    } catch (error) {
+      console.error('Error fetching leads:', error);
+      res.status(500).json({ message: 'Failed to fetch leads' });
+    }
+  });
+
   // Admin - Update lead status
   app.patch('/api/admin/leads/:id/status', async (req, res) => {
     try {

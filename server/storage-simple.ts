@@ -41,6 +41,7 @@ export class SimpleStorage {
   constructor() {
     this.initializeData();
     this.seedFormFields();
+    this.seedProfessionals();
   }
 
   private initializeData() {
@@ -475,6 +476,221 @@ export class SimpleStorage {
 
     // Initialize comprehensive service categories with forms
     this.initializeServiceCategories();
+  }
+
+  private seedProfessionals() {
+    // Get some city and category IDs for reference
+    const cities = Array.from(this.cities.values());
+    const categories = Array.from(this.serviceCategories.values());
+    
+    const newYork = cities.find(c => c.name === "New York");
+    const london = cities.find(c => c.name === "London");
+    const toronto = cities.find(c => c.name === "Toronto");
+    const sydney = cities.find(c => c.name === "Sydney");
+    const losAngeles = cities.find(c => c.name === "Los Angeles");
+    
+    const plumbingCategory = categories.find(c => c.name === "Plumbing");
+    const accountingCategory = categories.find(c => c.name === "Accounting");
+    const electricalCategory = categories.find(c => c.name === "Electrical");
+    const cleaningCategory = categories.find(c => c.name === "Cleaning");
+    const homeImprovementCategory = categories.find(c => c.name === "Home Improvement");
+
+    // Create sample users and professionals
+    const professionals = [
+      {
+        user: {
+          firstName: "John",
+          lastName: "Smith",
+          email: "john.smith@example.com",
+          phone: "+1-555-0101"
+        },
+        professional: {
+          businessName: "Smith Plumbing Services",
+          bio: "Licensed plumber with 15+ years of experience. Specializing in residential and commercial plumbing repairs, installations, and emergency services.",
+          hourlyRate: 85,
+          experienceYears: 15,
+          isVerified: true,
+          rating: 4.8,
+          reviewCount: 127,
+          phone: "+1-555-0101",
+          location: newYork?.name || "New York",
+          serviceCategory: plumbingCategory?.name || "Plumbing",
+          serviceAreas: ["Manhattan", "Brooklyn", "Queens"]
+        }
+      },
+      {
+        user: {
+          firstName: "Sarah",
+          lastName: "Johnson",
+          email: "sarah.johnson@example.com",
+          phone: "+1-555-0102"
+        },
+        professional: {
+          businessName: "Johnson Accounting & Tax",
+          bio: "Certified Public Accountant providing comprehensive accounting services for small businesses and individuals. Expert in tax preparation and bookkeeping.",
+          hourlyRate: 120,
+          experienceYears: 12,
+          isVerified: true,
+          rating: 4.9,
+          reviewCount: 89,
+          phone: "+1-555-0102",
+          location: newYork?.name || "New York",
+          serviceCategory: accountingCategory?.name || "Accounting",
+          serviceAreas: ["Manhattan", "Bronx", "Staten Island"]
+        }
+      },
+      {
+        user: {
+          firstName: "Michael",
+          lastName: "Thompson",
+          email: "mike.thompson@example.com",
+          phone: "+44-7700-900123"
+        },
+        professional: {
+          businessName: "Thompson Electrical Solutions",
+          bio: "Qualified electrician serving London and surrounding areas. NICEIC registered. Domestic and commercial electrical installations and repairs.",
+          hourlyRate: 75,
+          experienceYears: 18,
+          isVerified: true,
+          rating: 4.7,
+          reviewCount: 156,
+          phone: "+44-7700-900123",
+          location: london?.name || "London",
+          serviceCategory: electricalCategory?.name || "Electrical",
+          serviceAreas: ["Central London", "West London", "South London"]
+        }
+      },
+      {
+        user: {
+          firstName: "Emily",
+          lastName: "Davis",
+          email: "emily.davis@example.com",
+          phone: "+1-416-555-0103"
+        },
+        professional: {
+          businessName: "Sparkle Clean Services",
+          bio: "Professional cleaning services for homes and offices. Eco-friendly products and reliable service. Fully insured and bonded.",
+          hourlyRate: 45,
+          experienceYears: 8,
+          isVerified: true,
+          rating: 4.6,
+          reviewCount: 203,
+          phone: "+1-416-555-0103",
+          location: toronto?.name || "Toronto",
+          serviceCategory: cleaningCategory?.name || "Cleaning",
+          serviceAreas: ["Downtown Toronto", "North York", "Scarborough"]
+        }
+      },
+      {
+        user: {
+          firstName: "David",
+          lastName: "Wilson",
+          email: "david.wilson@example.com",
+          phone: "+61-2-9555-0104"
+        },
+        professional: {
+          businessName: "Wilson Home Renovations",
+          bio: "Complete home renovation and construction services. From kitchen remodels to full house extensions. Licensed builder with 20+ years experience.",
+          hourlyRate: 95,
+          experienceYears: 22,
+          isVerified: true,
+          rating: 4.9,
+          reviewCount: 78,
+          phone: "+61-2-9555-0104",
+          location: sydney?.name || "Sydney",
+          serviceCategory: homeImprovementCategory?.name || "Home Improvement",
+          serviceAreas: ["Sydney CBD", "Eastern Suburbs", "North Shore"]
+        }
+      },
+      {
+        user: {
+          firstName: "Lisa",
+          lastName: "Rodriguez",
+          email: "lisa.rodriguez@example.com",
+          phone: "+1-323-555-0105"
+        },
+        professional: {
+          businessName: "Rodriguez Electrical & Lighting",
+          bio: "Residential and commercial electrical contractor. Specializing in smart home installations, LED lighting, and electrical panel upgrades.",
+          hourlyRate: 90,
+          experienceYears: 14,
+          isVerified: true,
+          rating: 4.8,
+          reviewCount: 112,
+          phone: "+1-323-555-0105",
+          location: losAngeles?.name || "Los Angeles",
+          serviceCategory: electricalCategory?.name || "Electrical",
+          serviceAreas: ["Hollywood", "Beverly Hills", "West Hollywood"]
+        }
+      },
+      {
+        user: {
+          firstName: "Robert",
+          lastName: "Brown",
+          email: "robert.brown@example.com",
+          phone: "+44-7700-900124"
+        },
+        professional: {
+          businessName: "Brown's Professional Cleaning",
+          bio: "Award-winning cleaning service with over 10 years in London. Domestic and commercial cleaning with attention to detail.",
+          hourlyRate: 35,
+          experienceYears: 11,
+          isVerified: false,
+          rating: 4.5,
+          reviewCount: 87,
+          phone: "+44-7700-900124",
+          location: london?.name || "London",
+          serviceCategory: cleaningCategory?.name || "Cleaning",
+          serviceAreas: ["North London", "East London", "Central London"]
+        }
+      },
+      {
+        user: {
+          firstName: "Jennifer",
+          lastName: "Garcia",
+          email: "jennifer.garcia@example.com",
+          phone: "+1-416-555-0106"
+        },
+        professional: {
+          businessName: "Garcia Financial Services",
+          bio: "Personal and business accounting services. Tax preparation, bookkeeping, and financial consulting for small to medium businesses.",
+          hourlyRate: 110,
+          experienceYears: 16,
+          isVerified: true,
+          rating: 4.7,
+          reviewCount: 94,
+          phone: "+1-416-555-0106",
+          location: toronto?.name || "Toronto",
+          serviceCategory: accountingCategory?.name || "Accounting",
+          serviceAreas: ["Downtown Toronto", "Etobicoke", "Mississauga"]
+        }
+      }
+    ];
+
+    // Create users and professionals
+    professionals.forEach(profData => {
+      const userId = randomUUID();
+      const professionalId = randomUUID();
+      
+      // Create user
+      const user: User = {
+        id: userId,
+        ...profData.user,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+      this.users.set(userId, user);
+      
+      // Create professional
+      const professional: Professional = {
+        id: professionalId,
+        userId: userId,
+        ...profData.professional,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+      this.professionals.set(professionalId, professional);
+    });
   }
 
   private initializeServiceCategories() {
@@ -1449,20 +1665,23 @@ export class SimpleStorage {
   }
 
   async getProfessionals(filters?: { serviceCategory?: string; location?: string; limit?: number }): Promise<ProfessionalWithDetails[]> {
-    let professionals = Array.from(this.professionals.values()).filter(p => p.isActive);
+    let professionals = Array.from(this.professionals.values());
     
     if (filters?.limit) {
       professionals = professionals.slice(0, filters.limit);
     }
 
-    return professionals.map(p => ({
-      ...p,
-      user: {} as User,
-      avgRating: 4.5,
-      reviewCount: 12,
-      serviceCategories: [],
-      location: "Sample Location"
-    }));
+    return professionals.map(p => {
+      const user = this.users.get(p.userId);
+      return {
+        ...p,
+        user: user || {} as User,
+        avgRating: p.rating || 4.5,
+        reviewCount: p.reviewCount || 0,
+        serviceCategories: [],
+        location: p.location || "Unknown"
+      };
+    });
   }
 
   async getProfessionalsByCategoryAndCountry(categorySlug: string, countryCode: string, limit?: number): Promise<any[]> {
