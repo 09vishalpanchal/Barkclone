@@ -268,6 +268,17 @@ export default function AdminFinal() {
     }
   };
 
+  const handleManageLeadForm = (categoryId: string, categoryName: string) => {
+    toast({
+      title: "Lead Form Manager",
+      description: `Opening lead form builder for "${categoryName}". Category ID: ${categoryId}`,
+    });
+    
+    // Here you can add navigation to lead form builder or open a modal
+    // For now, just showing a toast notification with category details
+    console.log(`Managing lead form for category: ${categoryName} (ID: ${categoryId})`);
+  };
+
   // Render Admin Header
   const renderAdminHeader = () => (
     <div className="bg-white border-b border-gray-200 px-6 py-4">
@@ -711,6 +722,14 @@ export default function AdminFinal() {
                         </Button>
                         <Button 
                           size="sm" 
+                          variant="outline"
+                          className="bg-green-50 text-green-700 hover:bg-green-100"
+                          onClick={() => handleManageLeadForm(category.id, category.name)}
+                        >
+                          Manage Lead Form
+                        </Button>
+                        <Button 
+                          size="sm" 
                           variant="ghost"
                           onClick={() => setEditingItem(category)}
                         >
@@ -736,6 +755,95 @@ export default function AdminFinal() {
     );
   };
 
+  const renderChildCategories = () => {
+    if (viewState.type !== 'child-categories') return null;
+    const childCategories = categories.filter(c => c.parentId === viewState.parentId && c.level === 1);
+
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <nav className="flex items-center space-x-2 text-sm text-gray-500 mb-2">
+              <button onClick={() => setViewState({ type: 'dashboard' })} className="hover:text-purple-600">
+                Dashboard
+              </button>
+              <span>/</span>
+              <button onClick={() => setViewState({ type: 'parent-categories' })} className="hover:text-purple-600">
+                Categories
+              </button>
+              <span>/</span>
+              <span className="text-gray-900">{viewState.parentName} - Child Categories</span>
+            </nav>
+            <h1 className="text-2xl font-bold text-gray-900">Child Categories</h1>
+            <p className="text-gray-600">Managing subcategories for: {viewState.parentName}</p>
+          </div>
+          <Button onClick={() => setShowAddDialog(true)}>
+            <Plus className="w-4 h-4 mr-2" />
+            Add Child Category
+          </Button>
+        </div>
+
+        <Card>
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Category Name</TableHead>
+                  <TableHead>Slug</TableHead>
+                  <TableHead>Sort Order</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {childCategories.map((category) => (
+                  <TableRow key={category.id}>
+                    <TableCell className="font-medium">{category.name}</TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{category.slug}</Badge>
+                    </TableCell>
+                    <TableCell>{category.sortOrder}</TableCell>
+                    <TableCell>
+                      <Badge variant={category.isActive ? "default" : "secondary"}>
+                        {category.isActive ? "Active" : "Inactive"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex space-x-2">
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          className="bg-green-50 text-green-700 hover:bg-green-100"
+                          onClick={() => handleManageLeadForm(category.id, category.name)}
+                        >
+                          Manage Lead Form
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="ghost"
+                          onClick={() => setEditingItem(category)}
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="ghost"
+                          onClick={() => handleDelete(category.id)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  };
+
   const renderContent = () => {
     switch (viewState.type) {
       case 'dashboard':
@@ -746,6 +854,8 @@ export default function AdminFinal() {
         return renderCities();
       case 'parent-categories':
         return renderParentCategories();
+      case 'child-categories':
+        return renderChildCategories();
       default:
         return renderDashboard();
     }
