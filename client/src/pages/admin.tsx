@@ -108,35 +108,8 @@ export default function AdminPanel() {
         {/* Content Area */}
         <div className="flex-1 overflow-auto p-6">
           {activeSection === "overview" && <OverviewSection />}
-          {activeSection === "countries" && (
-            <DataSection
-              type="countries"
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              sortField={sortField}
-              setSortField={setSortField}
-              sortOrder={sortOrder}
-              setSortOrder={setSortOrder}
-              filterStatus={filterStatus}
-              setFilterStatus={setFilterStatus}
-            />
-          )}
-          {activeSection === "cities" && (
-            <DataSection
-              type="cities"
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              sortField={sortField}
-              setSortField={setSortField}
-              sortOrder={sortOrder}
-              setSortOrder={setSortOrder}
-              filterStatus={filterStatus}
-              setFilterStatus={setFilterStatus}
-            />
-          )}
-          {activeSection === "localities" && (
-            <DataSection
-              type="localities"
+          {activeSection === "locations" && (
+            <LocationsSection
               searchTerm={searchTerm}
               setSearchTerm={setSearchTerm}
               sortField={sortField}
@@ -206,12 +179,8 @@ function getSectionDescription(section: string) {
   switch (section) {
     case "overview":
       return "Platform statistics and quick actions";
-    case "countries":
-      return "Manage countries and regions";
-    case "cities":
-      return "Manage cities within countries";
-    case "localities":
-      return "Manage localities within cities";
+    case "locations":
+      return "Manage countries, cities, and localities with relationships";
     case "categories":
       return "Manage service categories and subcategories";
     case "professionals":
@@ -325,6 +294,564 @@ function OverviewSection() {
         </Card>
       </div>
     </div>
+  );
+}
+
+interface LocationsSectionProps {
+  searchTerm: string;
+  setSearchTerm: (term: string) => void;
+  sortField: string;
+  setSortField: (field: string) => void;
+  sortOrder: "asc" | "desc";
+  setSortOrder: (order: "asc" | "desc") => void;
+  filterStatus: "all" | "active" | "inactive";
+  setFilterStatus: (status: "all" | "active" | "inactive") => void;
+}
+
+function LocationsSection({
+  searchTerm,
+  setSearchTerm,
+  sortField,
+  setSortField,
+  sortOrder,
+  setSortOrder,
+  filterStatus,
+  setFilterStatus,
+}: LocationsSectionProps) {
+  const [activeLocationTab, setActiveLocationTab] = useState("countries");
+  const [selectedCountry, setSelectedCountry] = useState<string>("");
+  const [selectedCity, setSelectedCity] = useState<string>("");
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const { toast } = useToast();
+
+  // Fetch all location data
+  const { data: countries = [], isLoading: countriesLoading } = useQuery<Country[]>({
+    queryKey: ["/api/admin/countries"],
+  });
+
+  const { data: cities = [], isLoading: citiesLoading } = useQuery<City[]>({
+    queryKey: ["/api/admin/cities"],
+  });
+
+  const { data: localities = [], isLoading: localitiesLoading } = useQuery<Locality[]>({
+    queryKey: ["/api/admin/localities"],
+  });
+
+  // Filter cities by selected country
+  const filteredCities = useMemo(() => {
+    if (!selectedCountry) return cities;
+    return cities.filter(city => city.countryId === selectedCountry);
+  }, [cities, selectedCountry]);
+
+  // Filter localities by selected city
+  const filteredLocalities = useMemo(() => {
+    if (!selectedCity) return localities;
+    return localities.filter(locality => locality.cityId === selectedCity);
+  }, [localities, selectedCity]);
+
+  // Get current data based on active tab
+  const getCurrentData = () => {
+    switch (activeLocationTab) {
+      case "countries":
+        return countries;
+      case "cities":
+        return selectedCountry ? filteredCities : cities;
+      case "localities":
+        return selectedCity ? filteredLocalities : localities;
+      default:
+        return [];
+    }
+  };
+
+  // Filter and sort current data
+  const filteredAndSortedData = useMemo(() => {
+    let filtered = getCurrentData();
+
+    // Search filter
+    if (searchTerm) {
+      filtered = filtered.filter((item: any) =>
+        item.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.code?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.slug?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    // Status filter
+    if (filterStatus !== "all" && "isActive" in (filtered[0] || {})) {
+      const isActive = filterStatus === "active";
+      filtered = filtered.filter((item: any) => item.isActive === isActive);
+    }
+
+    // Sort
+    filtered.sort((a: any, b: any) => {
+      const aValue = a[sortField] || "";
+      const bValue = b[sortField] || "";
+      const comparison = aValue.toString().localeCompare(bValue.toString());
+      return sortOrder === "asc" ? comparison : -comparison;
+    });
+
+    return filtered;
+  }, [getCurrentData(), searchTerm, filterStatus, sortField, sortOrder]);
+
+  const handleAddItem = (formData: any) => {
+    const mutation = useMutation({
+      mutationFn: async (data: any) => {
+        let endpoint = "";
+        let payload = { ...data };
+
+        switch (activeLocationTab) {
+          case "countries":
+            endpoint = "/api/admin/countries";
+            break;
+          case "cities":
+            endpoint = "/api/admin/cities";
+            if (selectedCountry) payload.countryId = selectedCountry;
+            break;
+          case "localities":
+            endpoint = "/api/admin/localities";
+            if (selectedCity) payload.cityId = selectedCity;
+            break;
+        }
+
+        return await apiRequest("POST", endpoint, payload);
+      },
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["/api/admin/countries"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/admin/cities"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/admin/localities"] });
+        toast({
+          title: "Success",
+          description: `${activeLocationTab.slice(0, -1)} created successfully`,
+        });
+        setIsAddDialogOpen(false);
+      },
+      onError: () => {
+        toast({
+          title: "Error",
+          description: `Failed to create ${activeLocationTab.slice(0, -1)}`,
+          variant: "destructive",
+        });
+      },
+    });
+    mutation.mutate(formData);
+  };
+
+  const isLoading = countriesLoading || citiesLoading || localitiesLoading;
+
+  return (
+    <div data-testid="locations-section">
+      {/* Header */}
+      <div className="mb-6">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900">Locations Management</h2>
+            <p className="text-gray-500 mt-1">
+              Manage countries, cities, and localities with proper relationships
+            </p>
+          </div>
+          <Button
+            onClick={() => {
+              const mutation = useMutation({
+                mutationFn: async () => await apiRequest("POST", "/api/reseed", {}),
+                onSuccess: () => {
+                  queryClient.invalidateQueries();
+                  toast({ title: "Success", description: "Data seeded successfully" });
+                },
+                onError: () => {
+                  toast({ title: "Error", description: "Failed to seed data", variant: "destructive" });
+                },
+              });
+              mutation.mutate();
+            }}
+            variant="outline"
+            data-testid="button-seed-data"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Seed Data
+          </Button>
+        </div>
+
+        {/* Location Type Tabs */}
+        <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg mb-4">
+          {[
+            { id: "countries", label: "Countries", icon: Globe },
+            { id: "cities", label: "Cities", icon: MapPin },
+            { id: "localities", label: "Localities", icon: Building2 },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveLocationTab(tab.id)}
+                className={`flex items-center px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                  activeLocationTab === tab.id
+                    ? "bg-white text-purple-700 shadow-sm"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+                data-testid={`tab-${tab.id}`}
+              >
+                <Icon className="w-4 h-4 mr-2" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Relationship Filters */}
+        <div className="flex space-x-4 mb-4">
+          {(activeLocationTab === "cities" || activeLocationTab === "localities") && (
+            <Select value={selectedCountry} onValueChange={setSelectedCountry}>
+              <SelectTrigger className="w-48" data-testid="select-country">
+                <SelectValue placeholder="Filter by Country" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">All Countries</SelectItem>
+                {countries.map((country) => (
+                  <SelectItem key={country.id} value={country.id}>
+                    {country.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+
+          {activeLocationTab === "localities" && selectedCountry && (
+            <Select value={selectedCity} onValueChange={setSelectedCity}>
+              <SelectTrigger className="w-48" data-testid="select-city">
+                <SelectValue placeholder="Filter by City" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">All Cities</SelectItem>
+                {filteredCities.map((city) => (
+                  <SelectItem key={city.id} value={city.id}>
+                    {city.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </div>
+      </div>
+
+      {/* Filters and Search */}
+      <div className="flex flex-col sm:flex-row gap-4 mb-6">
+        <div className="flex-1">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <Input
+              placeholder={`Search ${activeLocationTab}...`}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10"
+              data-testid={`search-${activeLocationTab}`}
+            />
+          </div>
+        </div>
+
+        <Select value={sortField} onValueChange={setSortField}>
+          <SelectTrigger className="w-40" data-testid={`sort-field-${activeLocationTab}`}>
+            <SelectValue placeholder="Sort by" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="name">Name</SelectItem>
+            <SelectItem value="createdAt">Created</SelectItem>
+            {activeLocationTab === "countries" && <SelectItem value="code">Code</SelectItem>}
+            {(activeLocationTab === "cities" || activeLocationTab === "localities") && (
+              <SelectItem value="slug">Slug</SelectItem>
+            )}
+          </SelectContent>
+        </Select>
+
+        <Button
+          variant="outline"
+          onClick={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
+          data-testid={`sort-order-${activeLocationTab}`}
+        >
+          {sortOrder === "asc" ? "↑" : "↓"}
+        </Button>
+
+        <Select value={filterStatus} onValueChange={(value: any) => setFilterStatus(value)}>
+          <SelectTrigger className="w-32" data-testid={`filter-status-${activeLocationTab}`}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All</SelectItem>
+            <SelectItem value="active">Active</SelectItem>
+            <SelectItem value="inactive">Inactive</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+          <DialogTrigger asChild>
+            <Button data-testid={`add-${activeLocationTab}-button`}>
+              <Plus className="w-4 h-4 mr-2" />
+              Add {activeLocationTab.slice(0, -1)}
+            </Button>
+          </DialogTrigger>
+          <DialogContent data-testid={`add-${activeLocationTab}-dialog`}>
+            <DialogHeader>
+              <DialogTitle>Add New {activeLocationTab.slice(0, -1)}</DialogTitle>
+              <DialogDescription>
+                Create a new {activeLocationTab.slice(0, -1)} for your platform.
+              </DialogDescription>
+            </DialogHeader>
+            <LocationAddForm
+              type={activeLocationTab}
+              countries={countries}
+              cities={filteredCities}
+              selectedCountry={selectedCountry}
+              selectedCity={selectedCity}
+              onSubmit={handleAddItem}
+              onClose={() => setIsAddDialogOpen(false)}
+            />
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* Data Table */}
+      <Card data-testid={`${activeLocationTab}-table-card`}>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                {activeLocationTab === "countries" && <TableHead>Code</TableHead>}
+                {(activeLocationTab === "cities" || activeLocationTab === "localities") && (
+                  <TableHead>Slug</TableHead>
+                )}
+                <TableHead>Parent</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Created</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-center py-8">
+                    Loading...
+                  </TableCell>
+                </TableRow>
+              ) : filteredAndSortedData.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-center py-8">
+                    No {activeLocationTab} found
+                  </TableCell>
+                </TableRow>
+              ) : (
+                filteredAndSortedData.map((item: any) => (
+                  <TableRow key={item.id} data-testid={`${activeLocationTab}-row-${item.id}`}>
+                    <TableCell className="font-medium" data-testid={`name-${item.id}`}>
+                      {item.name}
+                    </TableCell>
+                    {activeLocationTab === "countries" && (
+                      <TableCell data-testid={`code-${item.id}`}>{item.code}</TableCell>
+                    )}
+                    {(activeLocationTab === "cities" || activeLocationTab === "localities") && (
+                      <TableCell data-testid={`slug-${item.id}`}>
+                        {item.slug || "N/A"}
+                      </TableCell>
+                    )}
+                    <TableCell data-testid={`parent-${item.id}`}>
+                      {getParentName(item, activeLocationTab, countries, cities)}
+                    </TableCell>
+                    <TableCell data-testid={`status-${item.id}`}>
+                      <Badge variant={item.isActive ? "default" : "secondary"}>
+                        {item.isActive ? "Active" : "Inactive"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell data-testid={`created-${item.id}`}>
+                      {new Date(item.createdAt).toLocaleDateString()}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex space-x-2">
+                        <Button size="sm" variant="outline" data-testid={`edit-${item.id}`}>
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button size="sm" variant="outline" data-testid={`delete-${item.id}`}>
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function getParentName(
+  item: any,
+  type: string,
+  countries: Country[],
+  cities: City[]
+): string {
+  switch (type) {
+    case "countries":
+      return "—";
+    case "cities":
+      const country = countries.find(c => c.id === item.countryId);
+      return country ? country.name : "N/A";
+    case "localities":
+      const city = cities.find(c => c.id === item.cityId);
+      return city ? city.name : "N/A";
+    default:
+      return "N/A";
+  }
+}
+
+interface LocationAddFormProps {
+  type: string;
+  countries: Country[];
+  cities: City[];
+  selectedCountry?: string;
+  selectedCity?: string;
+  onSubmit: (data: any) => void;
+  onClose: () => void;
+}
+
+function LocationAddForm({
+  type,
+  countries,
+  cities,
+  selectedCountry,
+  selectedCity,
+  onSubmit,
+  onClose,
+}: LocationAddFormProps) {
+  const [formData, setFormData] = useState<any>({
+    countryId: selectedCountry || "",
+    cityId: selectedCity || "",
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSubmit(formData);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4" data-testid={`${type}-form`}>
+      <div>
+        <Label htmlFor="name">Name</Label>
+        <Input
+          id="name"
+          value={formData.name || ""}
+          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+          required
+          data-testid="input-name"
+        />
+      </div>
+
+      {type === "countries" && (
+        <div>
+          <Label htmlFor="code">Country Code</Label>
+          <Input
+            id="code"
+            value={formData.code || ""}
+            onChange={(e) => setFormData({ ...formData, code: e.target.value })}
+            placeholder="US, UK, GB, etc."
+            required
+            data-testid="input-code"
+          />
+        </div>
+      )}
+
+      {(type === "cities" || type === "localities") && (
+        <div>
+          <Label htmlFor="slug">Slug</Label>
+          <Input
+            id="slug"
+            value={formData.slug || ""}
+            onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
+            placeholder="url-friendly-name"
+            required
+            data-testid="input-slug"
+          />
+        </div>
+      )}
+
+      {type === "cities" && (
+        <div>
+          <Label htmlFor="countryId">Country</Label>
+          <Select
+            value={formData.countryId}
+            onValueChange={(value) => setFormData({ ...formData, countryId: value })}
+          >
+            <SelectTrigger data-testid="select-country-form">
+              <SelectValue placeholder="Select a country" />
+            </SelectTrigger>
+            <SelectContent>
+              {countries.map((country) => (
+                <SelectItem key={country.id} value={country.id}>
+                  {country.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+
+      {type === "localities" && (
+        <>
+          <div>
+            <Label htmlFor="countryId">Country</Label>
+            <Select
+              value={formData.countryId}
+              onValueChange={(value) => {
+                setFormData({ ...formData, countryId: value, cityId: "" });
+              }}
+            >
+              <SelectTrigger data-testid="select-country-form">
+                <SelectValue placeholder="Select a country" />
+              </SelectTrigger>
+              <SelectContent>
+                {countries.map((country) => (
+                  <SelectItem key={country.id} value={country.id}>
+                    {country.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {formData.countryId && (
+            <div>
+              <Label htmlFor="cityId">City</Label>
+              <Select
+                value={formData.cityId}
+                onValueChange={(value) => setFormData({ ...formData, cityId: value })}
+              >
+                <SelectTrigger data-testid="select-city-form">
+                  <SelectValue placeholder="Select a city" />
+                </SelectTrigger>
+                <SelectContent>
+                  {cities
+                    .filter(city => city.countryId === formData.countryId)
+                    .map((city) => (
+                      <SelectItem key={city.id} value={city.id}>
+                        {city.name}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+        </>
+      )}
+
+      <div className="flex justify-end space-x-2">
+        <Button type="button" variant="outline" onClick={onClose} data-testid="button-cancel">
+          Cancel
+        </Button>
+        <Button type="submit" data-testid="button-submit">
+          Create
+        </Button>
+      </div>
+    </form>
   );
 }
 
