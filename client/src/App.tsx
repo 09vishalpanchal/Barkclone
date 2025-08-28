@@ -32,7 +32,7 @@ function Router() {
     <div className="min-h-screen bg-gray-50">
       <Switch>
         {/* Admin Panel - No Header */}
-        <Route path="/admin" component={AdminPanel} />
+        <Route path="/admin" component={AdminFinal} />
         
         {/* All other routes with Header */}
         <Route path="/" component={() => (

@@ -24,7 +24,8 @@ import type {
   ServiceCategory, 
   Country, 
   City, 
-  Locality
+  Locality,
+  Professional
 } from "@shared/schema";
 
 type ViewState = 
@@ -35,6 +36,7 @@ type ViewState =
   | { type: 'parent-categories' }
   | { type: 'child-categories'; parentId: string; parentName: string }
   | { type: 'leads'; categoryId?: string; categoryName?: string }
+  | { type: 'professionals' }
   | { type: 'site-settings' }
   | { type: 'notification-settings' }
   | { type: 'payment-settings' };
@@ -44,6 +46,7 @@ const sidebarItems = [
   { id: 'locations', label: 'Locations', icon: MapPin },
   { id: 'categories', label: 'Categories', icon: Settings },
   { id: 'leads', label: 'Leads', icon: User },
+  { id: 'professionals', label: 'Professionals', icon: Users },
   { 
     id: 'settings', 
     label: 'Settings', 
@@ -105,6 +108,10 @@ export default function AdminFinal() {
 
   const { data: categories = [] } = useQuery<ServiceCategory[]>({
     queryKey: ["/api/categories"],
+  });
+
+  const { data: professionals = [] } = useQuery<Professional[]>({
+    queryKey: ["/api/admin/professionals"],
   });
 
   // Mutations (same as before)
@@ -286,6 +293,9 @@ export default function AdminFinal() {
         break;
       case 'leads':
         setViewState({ type: 'leads' });
+        break;
+      case 'professionals':
+        setViewState({ type: 'professionals' });
         break;
       case 'site-settings':
         setViewState({ type: 'site-settings' });
@@ -1320,6 +1330,254 @@ export default function AdminFinal() {
     );
   };
 
+  const renderProfessionals = () => {
+    const [searchTerm, setSearchTerm] = useState("");
+    const [verificationFilter, setVerificationFilter] = useState("all");
+    const [selectedProfessional, setSelectedProfessional] = useState<Professional | null>(null);
+    
+    const filteredProfessionals = professionals.filter((prof: Professional) => {
+      const matchesSearch = prof.businessName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           prof.serviceCategory.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           prof.location.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesVerification = verificationFilter === "all" || 
+                                 (verificationFilter === "verified" && prof.isVerified) ||
+                                 (verificationFilter === "unverified" && !prof.isVerified);
+      return matchesSearch && matchesVerification;
+    });
+
+    const verifiedCount = professionals.filter((p: Professional) => p.isVerified).length;
+    const avgRating = professionals.length > 0 
+      ? (professionals.reduce((sum: number, p: Professional) => sum + (p.rating || 0), 0) / professionals.length).toFixed(1)
+      : "0.0";
+
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Professionals Management</h1>
+            <p className="text-gray-600">Manage service professionals and their profiles</p>
+          </div>
+        </div>
+
+        {/* Quick Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-blue-100 rounded-lg">
+                  <Users className="w-6 h-6 text-blue-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">Total Professionals</p>
+                  <p className="text-2xl font-bold text-gray-900">{professionals.length}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-green-100 rounded-lg">
+                  <UserCheck className="w-6 h-6 text-green-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">Verified</p>
+                  <p className="text-2xl font-bold text-gray-900">{verifiedCount}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-yellow-100 rounded-lg">
+                  <BarChart3 className="w-6 h-6 text-yellow-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">Avg Rating</p>
+                  <p className="text-2xl font-bold text-gray-900">{avgRating}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-purple-100 rounded-lg">
+                  <MapPin className="w-6 h-6 text-purple-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">Locations</p>
+                  <p className="text-2xl font-bold text-gray-900">{new Set(professionals.map((p: Professional) => p.location)).size}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Filters and Table */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle>Professionals ({filteredProfessionals.length})</CardTitle>
+              <div className="flex items-center space-x-3">
+                <div className="flex items-center space-x-2">
+                  <Search className="w-4 h-4 text-gray-500" />
+                  <Input
+                    placeholder="Search professionals..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-64"
+                  />
+                </div>
+                <Select value={verificationFilter} onValueChange={setVerificationFilter}>
+                  <SelectTrigger className="w-48">
+                    <SelectValue placeholder="Filter by status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Status</SelectItem>
+                    <SelectItem value="verified">Verified</SelectItem>
+                    <SelectItem value="unverified">Unverified</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Professional</TableHead>
+                  <TableHead>Business</TableHead>
+                  <TableHead>Category</TableHead>
+                  <TableHead>Location</TableHead>
+                  <TableHead>Rating</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredProfessionals.map((professional: Professional) => (
+                  <TableRow key={professional.id}>
+                    <TableCell>
+                      <div className="flex items-center space-x-3">
+                        <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center">
+                          <User className="w-5 h-5 text-gray-600" />
+                        </div>
+                        <div>
+                          <p className="font-medium text-gray-900">{professional.businessName}</p>
+                          <p className="text-sm text-gray-500">{professional.phone}</p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div>
+                        <p className="font-medium">{professional.businessName}</p>
+                        <p className="text-sm text-gray-500">${professional.hourlyRate}/hr</p>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{professional.serviceCategory}</Badge>
+                    </TableCell>
+                    <TableCell>{professional.location}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center space-x-1">
+                        <span className="font-medium">{professional.rating}</span>
+                        <span className="text-sm text-gray-500">({professional.reviewCount})</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {professional.isVerified ? (
+                        <Badge className="bg-green-100 text-green-800">Verified</Badge>
+                      ) : (
+                        <Badge variant="outline" className="border-orange-200 text-orange-800">Unverified</Badge>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setSelectedProfessional(professional)}
+                      >
+                        <Eye className="w-4 h-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+
+        {/* Professional Details Dialog */}
+        <Dialog open={!!selectedProfessional} onOpenChange={() => setSelectedProfessional(null)}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>{selectedProfessional?.businessName}</DialogTitle>
+            </DialogHeader>
+            {selectedProfessional && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>Business Name</Label>
+                    <p className="font-medium">{selectedProfessional.businessName}</p>
+                  </div>
+                  <div>
+                    <Label>Service Category</Label>
+                    <p className="font-medium">{selectedProfessional.serviceCategory}</p>
+                  </div>
+                  <div>
+                    <Label>Location</Label>
+                    <p className="font-medium">{selectedProfessional.location}</p>
+                  </div>
+                  <div>
+                    <Label>Phone</Label>
+                    <p className="font-medium">{selectedProfessional.phone}</p>
+                  </div>
+                  <div>
+                    <Label>Hourly Rate</Label>
+                    <p className="font-medium">${selectedProfessional.hourlyRate}/hr</p>
+                  </div>
+                  <div>
+                    <Label>Experience</Label>
+                    <p className="font-medium">{selectedProfessional.experienceYears} years</p>
+                  </div>
+                  <div>
+                    <Label>Rating</Label>
+                    <p className="font-medium">{selectedProfessional.rating} ({selectedProfessional.reviewCount} reviews)</p>
+                  </div>
+                  <div>
+                    <Label>Status</Label>
+                    <p className="font-medium">
+                      {selectedProfessional.isVerified ? "Verified" : "Unverified"}
+                    </p>
+                  </div>
+                </div>
+                
+                <div>
+                  <Label>Bio</Label>
+                  <p className="text-gray-700 mt-1">{selectedProfessional.bio}</p>
+                </div>
+                
+                <div>
+                  <Label>Service Areas</Label>
+                  <div className="flex flex-wrap gap-2 mt-1">
+                    {selectedProfessional.serviceAreas?.map((area, index) => (
+                      <Badge key={index} variant="outline">{area}</Badge>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+      </div>
+    );
+  };
+
   const renderSiteSettings = () => (
     <div className="space-y-6">
       <div>
@@ -1576,6 +1834,8 @@ export default function AdminFinal() {
         return renderChildCategories();
       case 'leads':
         return renderLeads();
+      case 'professionals':
+        return renderProfessionals();
       case 'site-settings':
         return renderSiteSettings();
       case 'notification-settings':
