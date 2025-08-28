@@ -1668,10 +1668,6 @@ export class SimpleStorage {
     return this.professionals.delete(id);
   }
 
-  async deleteProfessional(id: string): Promise<boolean> {
-    return this.professionals.delete(id);
-  }
-
   async getProfessionals(filters?: { serviceCategory?: string; location?: string; limit?: number }): Promise<ProfessionalWithDetails[]> {
     let professionals = Array.from(this.professionals.values());
     
