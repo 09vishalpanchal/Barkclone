@@ -157,16 +157,9 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
         )}
       </div>
 
-      <Dialog open={showQuoteForm} onOpenChange={(open) => {
-        // Only allow closing via the close button, not outside click
-        if (!open && showQuoteForm) {
-          return;
-        }
-        setShowQuoteForm(open);
-      }}>
+      <Dialog open={showQuoteForm} onOpenChange={setShowQuoteForm}>
         <DialogContent 
-          className="max-w-2xl max-h-[90vh] overflow-y-auto search-popup" 
-          onInteractOutside={(e) => e.preventDefault()}
+          className="max-w-2xl max-h-[90vh] overflow-y-auto search-popup"
         >
           <DialogHeader>
             <DialogTitle className="text-2xl font-semibold">
