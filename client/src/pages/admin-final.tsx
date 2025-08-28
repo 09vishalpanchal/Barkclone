@@ -16,7 +16,8 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { 
   Plus, Edit, Trash2, MapPin, Settings, ArrowLeft, ChevronRight, 
-  BarChart3, User, LogOut, Lock, Home, Menu, X, FileText, ChevronDown, ChevronUp 
+  BarChart3, User, LogOut, Lock, Home, Menu, X, FileText, ChevronDown, ChevronUp,
+  Users, Bell, CreditCard, Filter, TrendingUp, Clock, MessageSquare, Mail, Smartphone 
 } from "lucide-react";
 import type { 
   ServiceCategory, 
@@ -31,12 +32,28 @@ type ViewState =
   | { type: 'cities'; countryId: string; countryName: string }
   | { type: 'localities'; cityId: string; cityName: string }
   | { type: 'parent-categories' }
-  | { type: 'child-categories'; parentId: string; parentName: string };
+  | { type: 'child-categories'; parentId: string; parentName: string }
+  | { type: 'leads'; categoryId?: string; categoryName?: string }
+  | { type: 'site-settings' }
+  | { type: 'notification-settings' }
+  | { type: 'payment-settings' };
 
 const sidebarItems = [
   { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
   { id: 'locations', label: 'Locations', icon: MapPin },
   { id: 'categories', label: 'Categories', icon: Settings },
+  { id: 'leads', label: 'Leads', icon: User },
+  { 
+    id: 'settings', 
+    label: 'Settings', 
+    icon: Settings,
+    isDropdown: true,
+    children: [
+      { id: 'site-settings', label: 'Site Settings', icon: Settings },
+      { id: 'notification-settings', label: 'Notification Settings', icon: Settings },
+      { id: 'payment-settings', label: 'Payment Settings', icon: Settings }
+    ]
+  },
 ];
 
 export default function AdminFinal() {
@@ -64,6 +81,8 @@ export default function AdminFinal() {
     fields: []
   });
   const [expandedField, setExpandedField] = useState<string | null>(null);
+  const [expandedDropdown, setExpandedDropdown] = useState<string | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -285,6 +304,18 @@ export default function AdminFinal() {
       case 'categories':
         setViewState({ type: 'parent-categories' });
         break;
+      case 'leads':
+        setViewState({ type: 'leads' });
+        break;
+      case 'site-settings':
+        setViewState({ type: 'site-settings' });
+        break;
+      case 'notification-settings':
+        setViewState({ type: 'notification-settings' });
+        break;
+      case 'payment-settings':
+        setViewState({ type: 'payment-settings' });
+        break;
     }
   };
 
@@ -429,8 +460,62 @@ export default function AdminFinal() {
             const isActive = 
               (item.id === 'dashboard' && viewState.type === 'dashboard') ||
               (item.id === 'locations' && ['countries', 'cities', 'localities'].includes(viewState.type)) ||
-              (item.id === 'categories' && ['parent-categories', 'child-categories'].includes(viewState.type));
+              (item.id === 'categories' && ['parent-categories', 'child-categories'].includes(viewState.type)) ||
+              (item.id === 'leads' && viewState.type === 'leads') ||
+              (item.id === 'settings' && ['site-settings', 'notification-settings', 'payment-settings'].includes(viewState.type));
             
+            if (item.isDropdown) {
+              return (
+                <div key={item.id}>
+                  <button
+                    onClick={() => setExpandedDropdown(expandedDropdown === item.id ? null : item.id)}
+                    className={`w-full flex items-center ${sidebarOpen ? 'px-3' : 'px-2 justify-center'} py-3 text-left rounded-lg transition-colors ${
+                      isActive
+                        ? "bg-purple-600 text-white"
+                        : "text-gray-300 hover:bg-gray-800 hover:text-white"
+                    }`}
+                    data-testid={`nav-${item.id}`}
+                    title={!sidebarOpen ? item.label : ''}
+                  >
+                    <Icon className="w-5 h-5 flex-shrink-0" />
+                    {sidebarOpen && (
+                      <>
+                        <span className="ml-3 flex-1">{item.label}</span>
+                        <ChevronDown className={`w-4 h-4 transition-transform ${
+                          expandedDropdown === item.id ? 'rotate-180' : ''
+                        }`} />
+                      </>
+                    )}
+                  </button>
+                  
+                  {sidebarOpen && expandedDropdown === item.id && item.children && (
+                    <div className="ml-6 mt-1 space-y-1">
+                      {item.children.map((child) => {
+                        const ChildIcon = child.icon;
+                        const childIsActive = viewState.type === child.id;
+                        
+                        return (
+                          <button
+                            key={child.id}
+                            onClick={() => handleMenuClick(child.id)}
+                            className={`w-full flex items-center px-3 py-2 text-left rounded-lg transition-colors text-sm ${
+                              childIsActive
+                                ? "bg-purple-600 text-white"
+                                : "text-gray-400 hover:bg-gray-800 hover:text-white"
+                            }`}
+                            data-testid={`nav-${child.id}`}
+                          >
+                            <ChildIcon className="w-4 h-4 flex-shrink-0" />
+                            <span className="ml-2">{child.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            }
+
             return (
               <button
                 key={item.id}
@@ -927,6 +1012,365 @@ export default function AdminFinal() {
     );
   };
 
+  // Mock lead data for demonstration
+  const mockLeads = [
+    { id: '1', categoryId: 'health', categoryName: 'Health & Wellness', customerName: 'John Doe', email: 'john@example.com', phone: '+1234567890', status: 'new', createdAt: '2025-01-15T10:30:00Z', budget: '$500-1000' },
+    { id: '2', categoryId: 'home', categoryName: 'Home Improvement', customerName: 'Jane Smith', email: 'jane@example.com', phone: '+0987654321', status: 'contacted', createdAt: '2025-01-15T09:15:00Z', budget: '$1000-2000' },
+    { id: '3', categoryId: 'business', categoryName: 'Business Services', customerName: 'Mike Johnson', email: 'mike@example.com', phone: '+1122334455', status: 'qualified', createdAt: '2025-01-14T16:45:00Z', budget: '$2000+' },
+    { id: '4', categoryId: 'health', categoryName: 'Health & Wellness', customerName: 'Sarah Wilson', email: 'sarah@example.com', phone: '+5566778899', status: 'new', createdAt: '2025-01-14T14:20:00Z', budget: '$300-500' },
+    { id: '5', categoryId: 'education', categoryName: 'Education & Training', customerName: 'David Brown', email: 'david@example.com', phone: '+9988776655', status: 'contacted', createdAt: '2025-01-13T11:10:00Z', budget: '$200-500' }
+  ];
+
+  const getLeadsByCategory = () => {
+    if (selectedCategory === 'all') {
+      return mockLeads;
+    }
+    return mockLeads.filter(lead => lead.categoryId === selectedCategory);
+  };
+
+  const getCategoryStats = () => {
+    const stats = mockLeads.reduce((acc, lead) => {
+      if (!acc[lead.categoryId]) {
+        acc[lead.categoryId] = {
+          categoryName: lead.categoryName,
+          count: 0,
+          new: 0,
+          contacted: 0,
+          qualified: 0
+        };
+      }
+      acc[lead.categoryId].count++;
+      acc[lead.categoryId][lead.status]++;
+      return acc;
+    }, {} as Record<string, any>);
+    
+    return Object.entries(stats).map(([id, data]) => ({ id, ...data }));
+  };
+
+  const renderLeads = () => {
+    const categoryStats = getCategoryStats();
+    const filteredLeads = getLeadsByCategory();
+    const recentLeads = mockLeads.slice(0, 5);
+    
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Leads Management</h1>
+            <p className="text-gray-600">Manage customer leads and inquiries</p>
+          </div>
+          <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2">
+              <Filter className="w-4 h-4 text-gray-500" />
+              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                <SelectTrigger className="w-48">
+                  <SelectValue placeholder="Filter by category" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Categories</SelectItem>
+                  {categories.map((category) => (
+                    <SelectItem key={category.id} value={category.id}>
+                      {category.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </div>
+
+        {/* Category Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {categoryStats.map((stat) => (
+            <Card key={stat.id} className="hover:shadow-md transition-shadow">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-medium text-gray-600">{stat.categoryName}</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-2xl font-bold">{stat.count}</span>
+                  <Users className="w-6 h-6 text-blue-500" />
+                </div>
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">New</span>
+                    <Badge variant="secondary">{stat.new}</Badge>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">Contacted</span>
+                    <Badge variant="outline">{stat.contacted}</Badge>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">Qualified</span>
+                    <Badge variant="default">{stat.qualified}</Badge>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Recent Leads Widget */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <TrendingUp className="w-5 h-5 mr-2 text-green-500" />
+                Recent Leads ({filteredLeads.length})
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Customer</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Budget</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredLeads.map((lead) => (
+                    <TableRow key={lead.id}>
+                      <TableCell>
+                        <div>
+                          <div className="font-medium">{lead.customerName}</div>
+                          <div className="text-sm text-gray-500">{lead.email}</div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline">{lead.categoryName}</Badge>
+                      </TableCell>
+                      <TableCell>{lead.budget}</TableCell>
+                      <TableCell>
+                        <Badge 
+                          variant={
+                            lead.status === 'new' ? 'secondary' :
+                            lead.status === 'contacted' ? 'outline' : 'default'
+                          }
+                        >
+                          {lead.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-sm text-gray-500">
+                        {new Date(lead.createdAt).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex space-x-2">
+                          <Button size="sm" variant="outline">
+                            <MessageSquare className="w-4 h-4" />
+                          </Button>
+                          <Button size="sm" variant="outline">
+                            <Mail className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Clock className="w-5 h-5 mr-2 text-blue-500" />
+                Quick Stats
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-3">
+                <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                  <span className="text-sm font-medium text-green-800">Today's Leads</span>
+                  <span className="text-lg font-bold text-green-600">12</span>
+                </div>
+                <div className="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                  <span className="text-sm font-medium text-blue-800">This Week</span>
+                  <span className="text-lg font-bold text-blue-600">48</span>
+                </div>
+                <div className="flex justify-between items-center p-3 bg-purple-50 rounded-lg">
+                  <span className="text-sm font-medium text-purple-800">This Month</span>
+                  <span className="text-lg font-bold text-purple-600">156</span>
+                </div>
+              </div>
+              <div className="pt-3 border-t">
+                <h4 className="text-sm font-medium text-gray-700 mb-2">Top Categories</h4>
+                <div className="space-y-2">
+                  {categoryStats.slice(0, 3).map((stat) => (
+                    <div key={stat.id} className="flex justify-between text-sm">
+                      <span className="text-gray-600 truncate">{stat.categoryName}</span>
+                      <span className="font-medium">{stat.count}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  };
+
+  const renderSiteSettings = () => (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">Site Settings</h1>
+        <p className="text-gray-600">Manage frontend common settings</p>
+      </div>
+      
+      <Card>
+        <CardHeader>
+          <CardTitle>General Settings</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="site-name">Site Name</Label>
+              <Input id="site-name" defaultValue="BarkClone" />
+            </div>
+            <div>
+              <Label htmlFor="site-tagline">Site Tagline</Label>
+              <Input id="site-tagline" defaultValue="Find Local Professionals" />
+            </div>
+          </div>
+          <div>
+            <Label htmlFor="site-description">Site Description</Label>
+            <Textarea id="site-description" rows={3} defaultValue="Connect with trusted local professionals for all your service needs." />
+          </div>
+          <Button>Save Settings</Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  const renderNotificationSettings = () => (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">Notification Settings</h1>
+        <p className="text-gray-600">Configure SMTP and WhatsApp settings</p>
+      </div>
+      
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Mail className="w-5 h-5 mr-2" />
+              SMTP Settings
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label htmlFor="smtp-host">SMTP Host</Label>
+              <Input id="smtp-host" placeholder="smtp.gmail.com" />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="smtp-port">Port</Label>
+                <Input id="smtp-port" placeholder="587" />
+              </div>
+              <div>
+                <Label htmlFor="smtp-encryption">Encryption</Label>
+                <Select>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select encryption" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="tls">TLS</SelectItem>
+                    <SelectItem value="ssl">SSL</SelectItem>
+                    <SelectItem value="none">None</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="smtp-username">Username</Label>
+              <Input id="smtp-username" placeholder="your-email@gmail.com" />
+            </div>
+            <div>
+              <Label htmlFor="smtp-password">Password</Label>
+              <Input id="smtp-password" type="password" placeholder="App Password" />
+            </div>
+            <Button className="w-full">Save SMTP Settings</Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Smartphone className="w-5 h-5 mr-2" />
+              WhatsApp Settings
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label htmlFor="whatsapp-api-key">API Key</Label>
+              <Input id="whatsapp-api-key" placeholder="Your WhatsApp API Key" />
+            </div>
+            <div>
+              <Label htmlFor="whatsapp-instance-id">Instance ID</Label>
+              <Input id="whatsapp-instance-id" placeholder="Instance ID" />
+            </div>
+            <div>
+              <Label htmlFor="whatsapp-access-token">Access Token</Label>
+              <Input id="whatsapp-access-token" placeholder="Access Token" />
+            </div>
+            <div className="flex items-center space-x-2">
+              <Switch id="whatsapp-enabled" />
+              <Label htmlFor="whatsapp-enabled">Enable WhatsApp Notifications</Label>
+            </div>
+            <Button className="w-full">Save WhatsApp Settings</Button>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+
+  const renderPaymentSettings = () => (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">Payment Settings</h1>
+        <p className="text-gray-600">Configure Razorpay payment gateway</p>
+      </div>
+      
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center">
+            <CreditCard className="w-5 h-5 mr-2" />
+            Razorpay Configuration
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="razorpay-key-id">Key ID</Label>
+              <Input id="razorpay-key-id" placeholder="rzp_test_xxxxxx" />
+            </div>
+            <div>
+              <Label htmlFor="razorpay-key-secret">Key Secret</Label>
+              <Input id="razorpay-key-secret" type="password" placeholder="Your secret key" />
+            </div>
+          </div>
+          <div>
+            <Label htmlFor="razorpay-webhook-secret">Webhook Secret</Label>
+            <Input id="razorpay-webhook-secret" type="password" placeholder="Webhook secret" />
+          </div>
+          <div className="flex items-center space-x-2">
+            <Switch id="test-mode" defaultChecked />
+            <Label htmlFor="test-mode">Test Mode</Label>
+          </div>
+          <div className="p-4 bg-blue-50 rounded-lg">
+            <h4 className="font-medium text-blue-900 mb-2">Webhook URL</h4>
+            <p className="text-sm text-blue-700">https://yourdomain.com/api/razorpay/webhook</p>
+          </div>
+          <Button className="w-full">Save Payment Settings</Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
   const renderContent = () => {
     switch (viewState.type) {
       case 'dashboard':
@@ -939,6 +1383,14 @@ export default function AdminFinal() {
         return renderParentCategories();
       case 'child-categories':
         return renderChildCategories();
+      case 'leads':
+        return renderLeads();
+      case 'site-settings':
+        return renderSiteSettings();
+      case 'notification-settings':
+        return renderNotificationSettings();
+      case 'payment-settings':
+        return renderPaymentSettings();
       default:
         return renderDashboard();
     }
