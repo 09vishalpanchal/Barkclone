@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import { ChevronDown, ChevronRight, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -7,11 +7,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { useCountryDetection } from "@/hooks/use-country-detection";
+import type { ServiceCategory } from "@shared/schema";
 
 interface Category {
   id: string;
   name: string;
+  slug: string;
   subcategories?: Category[];
 }
 
@@ -25,148 +28,101 @@ export default function ExploreMenu({ className = "" }: ExploreMenuProps) {
   const [history, setHistory] = useState<Category[]>([]);
   const { currentCountry } = useCountryDetection();
 
-  // Hierarchical category structure
-  const categories: Category[] = [
-    {
-      id: "business",
-      name: "Business",
-      subcategories: [
-        {
-          id: "accounting",
-          name: "Accounting",
-          subcategories: [
-            { id: "tax-preparation", name: "Tax Preparation" },
-            { id: "bookkeeping", name: "Bookkeeping" },
-            { id: "financial-planning", name: "Financial Planning" }
-          ]
-        },
-        {
-          id: "business-consultation",
-          name: "Business Consultation",
-          subcategories: [
-            { id: "startup-consulting", name: "Startup Consulting" },
-            { id: "marketing-strategy", name: "Marketing Strategy" },
-            { id: "hr-consulting", name: "HR Consulting" }
-          ]
-        },
-        {
-          id: "legal-services",
-          name: "Legal Services",
-          subcategories: [
-            { id: "business-law", name: "Business Law" },
-            { id: "contract-review", name: "Contract Review" },
-            { id: "intellectual-property", name: "Intellectual Property" }
-          ]
-        }
+  // Fetch categories from database
+  const { data: dbCategories = [] } = useQuery<ServiceCategory[]>({
+    queryKey: ["/api/categories"],
+    staleTime: 30 * 60 * 1000,
+  });
+
+  // Convert database categories to menu format with popular subcategories
+  const categories: Category[] = dbCategories
+    .filter(cat => cat.level === 1 && cat.isActive)
+    .map(mainCat => ({
+      id: mainCat.slug,
+      name: mainCat.name,
+      slug: mainCat.slug,
+      subcategories: getPopularSubcategories(mainCat.slug)
+    }));
+
+  // Popular subcategories for each main category
+  function getPopularSubcategories(categorySlug: string): Category[] {
+    const popularServices: Record<string, Category[]> = {
+      "business-services": [
+        { id: "accounting", name: "Accounting", slug: "accounting" },
+        { id: "web-design", name: "Web Design", slug: "web-design" },
+        { id: "business-consultation", name: "Business Consulting", slug: "business-consulting" },
+        { id: "legal-services", name: "Legal Services", slug: "legal-services" },
+        { id: "marketing", name: "Marketing", slug: "marketing" },
+      ],
+      "health-wellbeing": [
+        { id: "personal-training", name: "Personal Training", slug: "personal-training" },
+        { id: "massage-therapy", name: "Massage Therapy", slug: "massage-therapy" },
+        { id: "counseling", name: "Counseling", slug: "counseling" },
+        { id: "nutrition", name: "Nutrition Coaching", slug: "nutrition" },
+        { id: "yoga", name: "Yoga Instruction", slug: "yoga" },
+      ],
+      "home-garden": [
+        { id: "house-cleaning", name: "House Cleaning", slug: "house-cleaning" },
+        { id: "plumbing", name: "Plumbing", slug: "plumbing" },
+        { id: "electrical", name: "Electrical", slug: "electrical" },
+        { id: "gardening", name: "Gardening", slug: "gardening" },
+        { id: "painting", name: "Painting", slug: "painting" },
+      ],
+      "lessons-training": [
+        { id: "music-lessons", name: "Music Lessons", slug: "music-lessons" },
+        { id: "tutoring", name: "Tutoring", slug: "tutoring" },
+        { id: "language-lessons", name: "Language Lessons", slug: "language-lessons" },
+        { id: "driving-lessons", name: "Driving Lessons", slug: "driving-lessons" },
+      ],
+      "weddings-events": [
+        { id: "wedding-photography", name: "Wedding Photography", slug: "wedding-photography" },
+        { id: "catering", name: "Catering", slug: "catering" },
+        { id: "event-planning", name: "Event Planning", slug: "event-planning" },
+        { id: "dj-services", name: "DJ Services", slug: "dj-services" },
+      ],
+      "other-services": [
+        { id: "pet-services", name: "Pet Services", slug: "pet-services" },
+        { id: "transportation", name: "Transportation", slug: "transportation" },
+        { id: "childcare", name: "Childcare", slug: "childcare" },
+        { id: "eldercare", name: "Elder Care", slug: "eldercare" },
       ]
-    },
-    {
-      id: "health-wellness",
-      name: "Health & Wellness",
-      subcategories: [
-        {
-          id: "fitness",
-          name: "Fitness",
-          subcategories: [
-            { id: "personal-training", name: "Personal Training" },
-            { id: "yoga-instruction", name: "Yoga Instruction" },
-            { id: "nutrition-coaching", name: "Nutrition Coaching" }
-          ]
-        },
-        {
-          id: "therapy",
-          name: "Therapy & Counseling",
-          subcategories: [
-            { id: "life-coaching", name: "Life Coaching" },
-            { id: "marriage-counseling", name: "Marriage Counseling" },
-            { id: "therapy", name: "Therapy" }
-          ]
-        },
-        {
-          id: "massage",
-          name: "Massage & Bodywork",
-          subcategories: [
-            { id: "massage-therapy", name: "Massage Therapy" },
-            { id: "physiotherapy", name: "Physiotherapy" },
-            { id: "chiropractic", name: "Chiropractic" }
-          ]
-        }
-      ]
-    },
-    {
-      id: "house-home",
-      name: "House & Home",
-      subcategories: [
-        {
-          id: "cleaning",
-          name: "Cleaning",
-          subcategories: [
-            { id: "house-cleaning", name: "House Cleaning" },
-            { id: "carpet-cleaning", name: "Carpet Cleaning" },
-            { id: "window-cleaning", name: "Window Cleaning" }
-          ]
-        },
-        {
-          id: "home-improvement",
-          name: "Home Improvement",
-          subcategories: [
-            { id: "plumbing", name: "Plumbing" },
-            { id: "electrical", name: "Electrical" },
-            { id: "painting", name: "Painting" }
-          ]
-        },
-        {
-          id: "gardening",
-          name: "Gardening & Landscaping",
-          subcategories: [
-            { id: "lawn-care", name: "Lawn Care" },
-            { id: "tree-service", name: "Tree Service" },
-            { id: "landscape-design", name: "Landscape Design" }
-          ]
-        }
-      ]
-    },
-    {
-      id: "technology",
-      name: "Technology",
-      subcategories: [
-        {
-          id: "web-development",
-          name: "Web Development",
-          subcategories: [
-            { id: "web-design", name: "Web Design" },
-            { id: "app-development", name: "App Development" },
-            { id: "ecommerce", name: "E-commerce Development" }
-          ]
-        },
-        {
-          id: "it-support",
-          name: "IT Support",
-          subcategories: [
-            { id: "computer-repair", name: "Computer Repair" },
-            { id: "network-setup", name: "Network Setup" },
-            { id: "data-recovery", name: "Data Recovery" }
-          ]
-        }
-      ]
-    }
-  ];
+    };
+
+    return popularServices[categorySlug] || [];
+  }
 
   // Popular cities by country
-  const citiesByCountry: Record<string, string[]> = {
-    us: ["New York", "Los Angeles", "Chicago", "Houston", "Phoenix", "Philadelphia"],
-    uk: ["London", "Manchester", "Birmingham", "Liverpool", "Bristol", "Sheffield"],
-    ca: ["Toronto", "Vancouver", "Montreal", "Calgary", "Ottawa", "Edmonton"],
-    au: ["Sydney", "Melbourne", "Brisbane", "Perth", "Adelaide", "Gold Coast"],
-    de: ["Berlin", "Munich", "Hamburg", "Cologne", "Frankfurt", "Stuttgart"],
-    fr: ["Paris", "Marseille", "Lyon", "Toulouse", "Nice", "Nantes"],
-    in: ["Mumbai", "Delhi", "Bangalore", "Hyderabad", "Chennai", "Kolkata"]
+  const citiesByCountry: Record<string, Array<{ name: string; slug: string }>> = {
+    us: [
+      { name: "New York", slug: "new-york" },
+      { name: "Los Angeles", slug: "los-angeles" },
+      { name: "Chicago", slug: "chicago" },
+      { name: "Houston", slug: "houston" },
+      { name: "Phoenix", slug: "phoenix" },
+      { name: "Philadelphia", slug: "philadelphia" }
+    ],
+    gb: [
+      { name: "London", slug: "london" },
+      { name: "Manchester", slug: "manchester" },
+      { name: "Birmingham", slug: "birmingham" },
+      { name: "Liverpool", slug: "liverpool" },
+      { name: "Bristol", slug: "bristol" },
+      { name: "Sheffield", slug: "sheffield" }
+    ],
+    ca: [
+      { name: "Toronto", slug: "toronto" },
+      { name: "Vancouver", slug: "vancouver" },
+      { name: "Montreal", slug: "montreal" },
+      { name: "Calgary", slug: "calgary" },
+      { name: "Ottawa", slug: "ottawa" },
+      { name: "Edmonton", slug: "edmonton" }
+    ]
   };
 
-  const cities = citiesByCountry[currentCountry?.code || 'us'] || citiesByCountry.us;
+  const cities = citiesByCountry[currentCountry?.code || 'gb'] || citiesByCountry.gb;
 
   const handleCategoryClick = (category: Category) => {
-    if (category.subcategories) {
+    if (category.subcategories && category.subcategories.length > 0) {
       setHistory([...history, currentCategory].filter(Boolean));
       setCurrentCategory(category);
     } else {
@@ -238,23 +194,33 @@ export default function ExploreMenu({ className = "" }: ExploreMenuProps) {
                 </button>
               );
             } else {
-              // Leaf category - show cities
+              // Leaf category - show cities with Bark.com URL format
               return (
                 <div key={category.id} className="px-4 py-2">
                   <div className="text-sm font-medium text-gray-900 mb-2">{category.name}</div>
                   <div className="grid grid-cols-1 gap-1">
                     {cities.slice(0, 6).map((city) => (
                       <Link
-                        key={city}
-                        href={`/location/${currentCountry?.code}/${city.toLowerCase().replace(/\s+/g, '-')}/${category.id}`}
+                        key={city.slug}
+                        href={`/en/${currentCountry?.code || 'gb'}/${category.slug}/${city.slug}`}
                         onClick={() => handleOpenChange(false)}
                         className="text-sm text-primary hover:underline py-1"
-                        data-testid={`menu-city-${city}-${category.id}`}
+                        data-testid={`menu-city-${city.slug}-${category.id}`}
                       >
-                        {category.name} in {city}
+                        {category.name} in {city.name}
                       </Link>
                     ))}
                   </div>
+                  
+                  {/* View all link */}
+                  <Link
+                    href={`/en/${currentCountry?.code || 'gb'}/${category.slug}`}
+                    onClick={() => handleOpenChange(false)}
+                    className="text-sm text-primary hover:underline py-1 font-medium mt-2 block"
+                    data-testid={`menu-view-all-${category.id}`}
+                  >
+                    View all {category.name} →
+                  </Link>
                 </div>
               );
             }
