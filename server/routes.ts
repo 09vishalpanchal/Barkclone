@@ -45,6 +45,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/professionals/:categorySlug/:country", async (req, res) => {
+    try {
+      const { categorySlug, country } = req.params;
+      const { limit } = req.query;
+      
+      const professionals = await storage.getProfessionalsByCategoryAndCountry(
+        categorySlug, 
+        country, 
+        limit ? parseInt(limit as string) : undefined
+      );
+      res.json(professionals);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch professionals" });
+    }
+  });
+
   app.get("/api/professionals/:id", async (req, res) => {
     try {
       const professional = await storage.getProfessional(req.params.id);
@@ -181,6 +197,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin API routes
+  // Countries endpoint for frontend
+  app.get('/api/countries/:code', async (req, res) => {
+    try {
+      const country = await storage.getCountryByCode(req.params.code);
+      if (!country) {
+        return res.status(404).json({ message: "Country not found" });
+      }
+      res.json(country);
+    } catch (error) {
+      console.error('Error fetching country:', error);
+      res.status(500).json({ message: 'Failed to fetch country' });
+    }
+  });
+
   app.get("/api/admin/countries", async (req, res) => {
     try {
       const countries = await storage.getCountries();

@@ -9,6 +9,7 @@ import Home from "@/pages/home";
 import CountryHome from "@/pages/country-home";
 import Services from "@/pages/services";
 import AllServices from "@/pages/all-services";
+import CategoryPage from "@/pages/category-page";
 import Professionals from "@/pages/professionals";
 import ProfessionalProfile from "@/pages/professional-profile";
 import LocationPage from "@/pages/location";
@@ -47,7 +48,7 @@ function Router() {
         )} />
         
         <Route path="/:country/:category" component={() => (
-          <div><Header /><CategoryLocation /><Footer /></div>
+          <div><Header /><CategoryPage /><Footer /></div>
         )} />
         
         <Route path="/:country/:category/:city" component={() => (

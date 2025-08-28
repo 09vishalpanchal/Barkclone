@@ -1250,6 +1250,30 @@ export class SimpleStorage {
     return Array.from(this.countries.values());
   }
 
+  async getCountryByCode(code: string): Promise<Country | undefined> {
+    const countryArray = Array.from(this.countries.values());
+    const country = countryArray.find(c => c.code === code);
+    if (country) {
+      // Add flag property based on country code
+      return {
+        ...country,
+        flag: this.getFlagEmoji(code)
+      } as Country & { flag: string };
+    }
+    return undefined;
+  }
+
+  private getFlagEmoji(countryCode: string): string {
+    const flags: Record<string, string> = {
+      'us': '🇺🇸',
+      'ca': '🇨🇦', 
+      'gb': '🇬🇧',
+      'in': '🇮🇳',
+      'au': '🇦🇺'
+    };
+    return flags[countryCode] || '🏳️';
+  }
+
   async getCountry(id: string): Promise<Country | undefined> {
     return this.countries.get(id);
   }
@@ -1438,6 +1462,38 @@ export class SimpleStorage {
       serviceCategories: [],
       location: "Sample Location"
     }));
+  }
+
+  async getProfessionalsByCategoryAndCountry(categorySlug: string, countryCode: string, limit?: number): Promise<any[]> {
+    // This is a simplified implementation - returning mock data for now
+    const mockProfessionals = [
+      {
+        id: "prof1",
+        businessName: `${categorySlug} Pro Services`,
+        bio: `Professional ${categorySlug} services with 10+ years experience`,
+        rating: 4.8,
+        reviewCount: 45,
+        hourlyRate: 75,
+        experience: 10,
+        location: `${countryCode.toUpperCase()} - Major City`,
+        avatar: "",
+        isVerified: true
+      },
+      {
+        id: "prof2", 
+        businessName: `Elite ${categorySlug} Solutions`,
+        bio: `Expert ${categorySlug} specialist serving the ${countryCode.toUpperCase()} area`,
+        rating: 4.9,
+        reviewCount: 67,
+        hourlyRate: 85,
+        experience: 8,
+        location: `${countryCode.toUpperCase()} - Metropolitan Area`,
+        avatar: "",
+        isVerified: true
+      }
+    ];
+
+    return limit ? mockProfessionals.slice(0, limit) : mockProfessionals;
   }
 
   // Reviews
