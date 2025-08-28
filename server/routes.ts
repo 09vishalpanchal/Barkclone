@@ -1,7 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage";
-import { insertQuoteSchema, insertReviewSchema } from "@shared/schema";
+import { storage } from "./storage-simple";
+import { insertQuoteSchema, insertReviewSchema, localities, cities, serviceCategories, countries } from "@shared/schema";
+import { db } from "./db";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -55,9 +56,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const reviews = await storage.getReviewsByProfessional(professional.id);
       const avgRating = reviews.length > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : 0;
       
-      const serviceCategories = await Promise.all(
+      const serviceCategories = professional.services ? await Promise.all(
         professional.services.map(serviceId => storage.getServiceCategory(serviceId))
-      );
+      ) : [];
 
       const professionalWithDetails = {
         ...professional,

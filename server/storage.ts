@@ -28,7 +28,7 @@ import {
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, like, and, sql, desc, inArray } from "drizzle-orm";
 
 export interface IStorage {
   // Users
@@ -115,11 +115,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getCities(countryId?: string): Promise<City[]> {
-    const query = db.select().from(cities).where(eq(cities.isActive, true));
     if (countryId) {
-      query.where(eq(cities.countryId, countryId));
+      return await db.select().from(cities)
+        .where(and(eq(cities.isActive, true), eq(cities.countryId, countryId)))
+        .orderBy(cities.name);
     }
-    return await query.orderBy(cities.name);
+    return await db.select().from(cities)
+      .where(eq(cities.isActive, true))
+      .orderBy(cities.name);
   }
 
   async getCity(id: string): Promise<City | undefined> {
@@ -138,11 +141,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getLocalities(cityId?: string): Promise<Locality[]> {
-    const query = db.select().from(localities).where(eq(localities.isActive, true));
     if (cityId) {
-      query.where(eq(localities.cityId, cityId));
+      return await db.select().from(localities)
+        .where(and(eq(localities.isActive, true), eq(localities.cityId, cityId)))
+        .orderBy(localities.name);
     }
-    return await query.orderBy(localities.name);
+    return await db.select().from(localities)
+      .where(eq(localities.isActive, true))
+      .orderBy(localities.name);
   }
 
   async getLocality(id: string): Promise<Locality | undefined> {
@@ -196,7 +202,9 @@ export class DatabaseStorage implements IStorage {
 
   // Service Categories  
   async getServiceCategories(): Promise<ServiceCategory[]> {
-    return await db.select().from(serviceCategories).where(eq(serviceCategories.isActive, true)).orderBy(serviceCategories.sortOrder, serviceCategories.name);
+    return await db.select().from(serviceCategories)
+      .where(eq(serviceCategories.isActive, true))
+      .orderBy(serviceCategories.sortOrder, serviceCategories.name);
   }
 
   async getServiceCategory(id: string): Promise<ServiceCategory | undefined> {
