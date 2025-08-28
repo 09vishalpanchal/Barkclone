@@ -8,6 +8,7 @@ import Footer from "@/components/footer";
 import Home from "@/pages/home";
 import CountryHome from "@/pages/country-home";
 import Services from "@/pages/services";
+import AllServices from "@/pages/all-services";
 import Professionals from "@/pages/professionals";
 import ProfessionalProfile from "@/pages/professional-profile";
 import LocationPage from "@/pages/location";
@@ -39,6 +40,10 @@ function Router() {
         {/* Direct Country URL Structure - All with Header */}
         <Route path="/:country" component={() => (
           <div><Header /><CountryHome /><Footer /></div>
+        )} />
+        
+        <Route path="/:country/services" component={() => (
+          <div><Header /><AllServices /><Footer /></div>
         )} />
         
         <Route path="/:country/:category" component={() => (
