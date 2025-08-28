@@ -11,6 +11,10 @@ import Services from "@/pages/services";
 import AllServices from "@/pages/all-services";
 import CategoryPage from "@/pages/category-page";
 import CityPage from "@/pages/city-page";
+import PrivacyPolicy from "@/pages/privacy-policy";
+import TermsOfService from "@/pages/terms-of-service";
+import About from "@/pages/about";
+import Contact from "@/pages/contact";
 import Professionals from "@/pages/professionals";
 import ProfessionalProfile from "@/pages/professional-profile";
 import LocationPage from "@/pages/location";
@@ -78,6 +82,23 @@ function Router() {
         )} />
         <Route path="/location/:country/:state?/:city?" component={() => (
           <div><Header /><LocationPage /><Footer /></div>
+        )} />
+        
+        {/* Static Pages */}
+        <Route path="/privacy" component={() => (
+          <div><Header /><PrivacyPolicy /><Footer /></div>
+        )} />
+        
+        <Route path="/terms" component={() => (
+          <div><Header /><TermsOfService /><Footer /></div>
+        )} />
+        
+        <Route path="/about" component={() => (
+          <div><Header /><About /><Footer /></div>
+        )} />
+        
+        <Route path="/contact" component={() => (
+          <div><Header /><Contact /><Footer /></div>
         )} />
         
         <Route component={() => (

@@ -519,6 +519,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Contact form endpoint
+  app.post('/api/contact', async (req, res) => {
+    try {
+      const contactData = req.body;
+      const lead = await storage.createContactLead(contactData);
+      res.status(201).json(lead);
+    } catch (error) {
+      console.error('Error creating contact lead:', error);
+      res.status(500).json({ message: 'Failed to submit contact form' });
+    }
+  });
+
+  // Admin - Contact leads management
+  app.get('/api/admin/contact-leads', async (req, res) => {
+    try {
+      const { status } = req.query;
+      const leads = await storage.getContactLeads(status ? { status: status as string } : undefined);
+      res.json(leads);
+    } catch (error) {
+      console.error('Error fetching contact leads:', error);
+      res.status(500).json({ message: 'Failed to fetch contact leads' });
+    }
+  });
+
+  app.patch('/api/admin/contact-leads/:id/status', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { status } = req.body;
+      const lead = await storage.updateContactLeadStatus(id, status);
+      if (!lead) {
+        return res.status(404).json({ message: 'Contact lead not found' });
+      }
+      res.json(lead);
+    } catch (error) {
+      console.error('Error updating contact lead status:', error);
+      res.status(500).json({ message: 'Failed to update contact lead status' });
+    }
+  });
+
   app.get("/api/admin/leads/category/:categoryId", async (req, res) => {
     try {
       const leads = await storage.getLeadsByCategory(req.params.categoryId);

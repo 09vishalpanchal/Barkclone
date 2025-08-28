@@ -36,6 +36,7 @@ export class SimpleStorage {
   private localities = new Map<string, Locality>();
   private leadFormFields: LeadFormField[] = [];
   private leads: Lead[] = [];
+  private contactLeads: Map<string, ContactLead> = new Map();
 
   constructor() {
     this.initializeData();
@@ -1716,6 +1717,47 @@ export class SimpleStorage {
   async seedData(): Promise<void> {
     // Data is already seeded in constructor, this is for API compatibility
     return Promise.resolve();
+  }
+
+  // Contact Leads Methods
+  async createContactLead(contactLead: any): Promise<any> {
+    const id = randomUUID();
+    const newContactLead = {
+      ...contactLead,
+      id,
+      status: contactLead.status || "new",
+      createdAt: contactLead.createdAt || new Date(),
+      updatedAt: contactLead.updatedAt || new Date()
+    };
+    this.contactLeads.set(id, newContactLead);
+    return newContactLead;
+  }
+
+  async getContactLeads(filters?: { status?: string }): Promise<any[]> {
+    let leads = Array.from(this.contactLeads.values());
+    
+    if (filters?.status) {
+      leads = leads.filter(l => l.status === filters.status);
+    }
+    
+    return leads.sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
+  }
+
+  async getContactLead(id: string): Promise<any | undefined> {
+    return this.contactLeads.get(id);
+  }
+
+  async updateContactLeadStatus(id: string, status: string): Promise<any | undefined> {
+    const lead = this.contactLeads.get(id);
+    if (!lead) return undefined;
+    
+    const updated = { ...lead, status, updatedAt: new Date() };
+    this.contactLeads.set(id, updated);
+    return updated;
+  }
+
+  async deleteContactLead(id: string): Promise<boolean> {
+    return this.contactLeads.delete(id);
   }
 }
 

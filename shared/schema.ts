@@ -260,6 +260,23 @@ export const insertLeadSchema = createInsertSchema(leads).omit({
 
 // Types
 export type User = typeof users.$inferSelect;
+
+// Contact Form Leads
+export const contactLeads = pgTable("contact_leads", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  email: varchar("email").notNull(),
+  phone: varchar("phone"),
+  subject: varchar("subject").notNull(),
+  message: text("message").notNull(),
+  country: varchar("country"),
+  status: varchar("status").default("new"), // new, responded, closed
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export type ContactLead = typeof contactLeads.$inferSelect;
+export type InsertContactLead = typeof contactLeads.$inferInsert;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 
 export type Country = typeof countries.$inferSelect;
