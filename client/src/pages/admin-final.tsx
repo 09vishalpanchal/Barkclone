@@ -247,10 +247,10 @@ export default function AdminFinal() {
           createLocalityMutation.mutate({ ...data, cityId: viewState.cityId });
           break;
         case 'parent-categories':
-          createCategoryMutation.mutate({ ...data, parentId: null, level: 0 });
+          createCategoryMutation.mutate({ ...data, parentId: null, level: 1 });
           break;
         case 'child-categories':
-          createCategoryMutation.mutate({ ...data, parentId: viewState.parentId, level: 1 });
+          createCategoryMutation.mutate({ ...data, parentId: viewState.parentId, level: 2 });
           break;
       }
     }
