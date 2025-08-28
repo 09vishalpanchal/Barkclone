@@ -644,7 +644,7 @@ export default function AdminFinal() {
 
       <Card>
         <CardContent className="p-0">
-          <Table>
+          <Table key={countries.length}>
             <TableHeader>
               <TableRow>
                 <TableHead>Country Name</TableHead>
@@ -655,7 +655,7 @@ export default function AdminFinal() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {countries.map((country) => {
+              {countries.length > 0 && countries.map((country) => {
                 const cityCount = cities.filter(city => city.countryId === country.id).length;
                 return (
                   <TableRow key={country.id}>
