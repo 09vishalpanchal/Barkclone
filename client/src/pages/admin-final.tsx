@@ -189,6 +189,7 @@ export default function AdminFinal() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/categories"] });
       toast({ title: "Category added successfully" });
       setShowAddDialog(false);
     },
@@ -200,6 +201,7 @@ export default function AdminFinal() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/categories"] });
       toast({ title: "Category updated successfully" });
       setEditingItem(null);
     },
@@ -211,6 +213,7 @@ export default function AdminFinal() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/categories"] });
       toast({ title: "Category deleted successfully" });
     },
   });
@@ -1899,6 +1902,24 @@ function ItemForm({
             <div className="space-y-4">
               <h3 className="text-lg font-semibold text-gray-900">Basic Information</h3>
               <div>
+                <Label htmlFor="countryId">Country</Label>
+                <Select
+                  value={formData.countryId || (viewState.type === 'cities' && viewState.countryId ? viewState.countryId : '')}
+                  onValueChange={(value) => setFormData({ ...formData, countryId: value })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select country" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {countries.map((country) => (
+                      <SelectItem key={country.id} value={country.id}>
+                        {country.name} ({country.code.toUpperCase()})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
                 <Label htmlFor="name">City Name</Label>
                 <Input
                   id="name"
@@ -1979,6 +2000,24 @@ function ItemForm({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-4">
               <h3 className="text-lg font-semibold text-gray-900">Basic Information</h3>
+              <div>
+                <Label htmlFor="cityId">City</Label>
+                <Select
+                  value={formData.cityId || (viewState.type === 'localities' && viewState.cityId ? viewState.cityId : '')}
+                  onValueChange={(value) => setFormData({ ...formData, cityId: value })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select city" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {cities.map((city) => (
+                      <SelectItem key={city.id} value={city.id}>
+                        {city.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
               <div>
                 <Label htmlFor="name">Locality Name</Label>
                 <Input
