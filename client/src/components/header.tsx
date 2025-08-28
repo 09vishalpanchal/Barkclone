@@ -80,12 +80,12 @@ export default function Header() {
                   <ChevronDown className="ml-1 w-4 h-4" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-80 p-4" data-testid="explore-menu-content">
+              <DropdownMenuContent className="w-80 p-4 dropdown-enter" data-testid="explore-menu-content">
                 <div className="grid grid-cols-2 gap-2">
                   {mainCategories.map((category) => (
                     <DropdownMenuSub key={category.slug}>
                       <DropdownMenuSubTrigger 
-                        className="flex items-center p-3 rounded-lg hover:bg-gray-50 cursor-pointer"
+                        className="flex items-center p-3 rounded-lg hover:bg-gray-50 cursor-pointer category-parent"
                         data-testid={`category-${category.slug}`}
                       >
                         <span className="text-xl mr-3">{category.emoji}</span>
@@ -93,7 +93,7 @@ export default function Header() {
                           <div className="font-medium text-sm">{category.name}</div>
                         </div>
                       </DropdownMenuSubTrigger>
-                      <DropdownMenuSubContent className="w-64 p-2">
+                      <DropdownMenuSubContent className="w-64 p-2 animate-fadeSlideIn">
                         <div className="mb-2">
                           <div className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide">
                             Services
@@ -101,7 +101,7 @@ export default function Header() {
                           {category.subcategories.map((subcategory) => (
                             <DropdownMenuItem 
                               key={subcategory}
-                              className="cursor-pointer"
+                              className="cursor-pointer menu-item-hover"
                               onClick={() => setLocation(`/gb/${category.slug}/${subcategory.toLowerCase().replace(/\s+/g, '-')}`)}
                               data-testid={`subcategory-${subcategory.toLowerCase().replace(/\s+/g, '-')}`}
                             >
@@ -119,7 +119,7 @@ export default function Header() {
                           {popularCities.slice(0, 4).map((city: any) => (
                             <DropdownMenuItem 
                               key={city.id}
-                              className="cursor-pointer"
+                              className="cursor-pointer menu-item-hover"
                               onClick={() => setLocation(`/gb/${category.slug}/${city.slug}`)}
                               data-testid={`city-${city.slug}`}
                             >

@@ -132,6 +132,101 @@
   }
 }
 
+@keyframes slideInLeft {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOut {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-20px);
+    opacity: 0;
+  }
+}
+
+@keyframes fadeSlideIn {
+  from {
+    transform: translateX(8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
 .animate-slideInRight {
   animation: slideInRight 0.2s ease-out;
+}
+
+.animate-slideInLeft {
+  animation: slideInLeft 0.2s ease-out;
+}
+
+.animate-slideOut {
+  animation: slideOut 0.15s ease-in;
+}
+
+.animate-fadeSlideIn {
+  animation: fadeSlideIn 0.2s ease-out;
+}
+
+/* Enhanced dropdown menu animations */
+.dropdown-enter {
+  animation: fadeSlideIn 0.15s ease-out;
+}
+
+.dropdown-exit {
+  animation: slideOut 0.1s ease-in;
+}
+
+/* Hover effects for menu items */
+.menu-item-hover {
+  transition: all 0.1s ease-out;
+}
+
+.menu-item-hover:hover {
+  transform: translateX(2px);
+  background-color: hsl(210, 40%, 96%);
+}
+
+/* Staggered animation for menu items */
+.menu-item-stagger-1 { animation-delay: 0.05s; }
+.menu-item-stagger-2 { animation-delay: 0.1s; }
+.menu-item-stagger-3 { animation-delay: 0.15s; }
+.menu-item-stagger-4 { animation-delay: 0.2s; }
+.menu-item-stagger-5 { animation-delay: 0.25s; }
+.menu-item-stagger-6 { animation-delay: 0.3s; }
+
+/* Enhanced sub-menu slide animation */
+@keyframes slideFromRight {
+  from {
+    transform: translateX(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.animate-slideFromRight {
+  animation: slideFromRight 0.25s ease-out;
+}
+
+/* Category parent hover effect */
+.category-parent:hover {
+  background-color: hsl(210, 40%, 98%);
+  transform: scale(1.02);
+  transition: all 0.15s ease-out;
 }
