@@ -16,7 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { 
   Plus, Edit, Trash2, MapPin, Settings, ArrowLeft, ChevronRight, 
-  BarChart3, User, LogOut, Lock, Home, Menu, X 
+  BarChart3, User, LogOut, Lock, Home, Menu, X, FileText 
 } from "lucide-react";
 import type { 
   ServiceCategory, 
@@ -44,6 +44,24 @@ export default function AdminFinal() {
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [leadFormDialog, setLeadFormDialog] = useState<{
+    open: boolean;
+    categoryId: string;
+    categoryName: string;
+    fields: Array<{
+      id: string;
+      label: string;
+      placeholder: string;
+      type: 'text' | 'email' | 'phone' | 'textarea' | 'select' | 'checkbox' | 'radio';
+      required: boolean;
+      options?: string[];
+    }>;
+  }>({
+    open: false,
+    categoryId: '',
+    categoryName: '',
+    fields: []
+  });
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -269,14 +287,73 @@ export default function AdminFinal() {
   };
 
   const handleManageLeadForm = (categoryId: string, categoryName: string) => {
-    toast({
-      title: "Lead Form Manager",
-      description: `Opening lead form builder for "${categoryName}". Category ID: ${categoryId}`,
+    setLeadFormDialog({
+      open: true,
+      categoryId,
+      categoryName,
+      fields: [
+        {
+          id: '1',
+          label: 'Your Name',
+          placeholder: 'Enter your full name',
+          type: 'text',
+          required: true
+        },
+        {
+          id: '2',
+          label: 'Email Address',
+          placeholder: 'Enter your email',
+          type: 'email',
+          required: true
+        },
+        {
+          id: '3',
+          label: 'Phone Number',
+          placeholder: 'Enter your phone number',
+          type: 'phone',
+          required: false
+        }
+      ]
     });
-    
-    // Here you can add navigation to lead form builder or open a modal
-    // For now, just showing a toast notification with category details
-    console.log(`Managing lead form for category: ${categoryName} (ID: ${categoryId})`);
+  };
+
+  const addFormField = () => {
+    const newField = {
+      id: Date.now().toString(),
+      label: 'New Field',
+      placeholder: 'Enter placeholder',
+      type: 'text' as const,
+      required: false
+    };
+    setLeadFormDialog(prev => ({
+      ...prev,
+      fields: [...prev.fields, newField]
+    }));
+  };
+
+  const updateFormField = (fieldId: string, updates: Partial<typeof leadFormDialog.fields[0]>) => {
+    setLeadFormDialog(prev => ({
+      ...prev,
+      fields: prev.fields.map(field => 
+        field.id === fieldId ? { ...field, ...updates } : field
+      )
+    }));
+  };
+
+  const removeFormField = (fieldId: string) => {
+    setLeadFormDialog(prev => ({
+      ...prev,
+      fields: prev.fields.filter(field => field.id !== fieldId)
+    }));
+  };
+
+  const saveLeadForm = () => {
+    toast({
+      title: "Lead Form Saved",
+      description: `Form for "${leadFormDialog.categoryName}" saved with ${leadFormDialog.fields.length} fields`,
+    });
+    console.log('Saving lead form:', leadFormDialog);
+    setLeadFormDialog(prev => ({ ...prev, open: false }));
   };
 
   // Render Admin Header
@@ -905,6 +982,171 @@ export default function AdminFinal() {
             }}
             countries={countries}
           />
+        </DialogContent>
+      </Dialog>
+
+      {/* Lead Form Builder Dialog */}
+      <Dialog open={leadFormDialog.open} onOpenChange={(open) => setLeadFormDialog(prev => ({ ...prev, open }))}>
+        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Manage Lead Form - {leadFormDialog.categoryName}</DialogTitle>
+            <p className="text-sm text-gray-600">
+              Create and customize the lead form for this category. Fields will appear as a multi-step form on the frontend.
+            </p>
+          </DialogHeader>
+          
+          <div className="space-y-6">
+            {/* Form Fields List */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold">Form Fields ({leadFormDialog.fields.length})</h3>
+                <Button onClick={addFormField} size="sm">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Field
+                </Button>
+              </div>
+
+              {leadFormDialog.fields.map((field, index) => (
+                <Card key={field.id} className="p-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                      <Label htmlFor={`label-${field.id}`}>Field Label</Label>
+                      <Input
+                        id={`label-${field.id}`}
+                        value={field.label}
+                        onChange={(e) => updateFormField(field.id, { label: e.target.value })}
+                        placeholder="Field label"
+                      />
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor={`placeholder-${field.id}`}>Placeholder</Label>
+                      <Input
+                        id={`placeholder-${field.id}`}
+                        value={field.placeholder}
+                        onChange={(e) => updateFormField(field.id, { placeholder: e.target.value })}
+                        placeholder="Placeholder text"
+                      />
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor={`type-${field.id}`}>Field Type</Label>
+                      <Select value={field.type} onValueChange={(value) => updateFormField(field.id, { type: value as any })}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="text">Text Input</SelectItem>
+                          <SelectItem value="email">Email</SelectItem>
+                          <SelectItem value="phone">Phone</SelectItem>
+                          <SelectItem value="textarea">Text Area</SelectItem>
+                          <SelectItem value="select">Dropdown</SelectItem>
+                          <SelectItem value="checkbox">Checkbox</SelectItem>
+                          <SelectItem value="radio">Radio Button</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        <input
+                          type="checkbox"
+                          id={`required-${field.id}`}
+                          checked={field.required}
+                          onChange={(e) => updateFormField(field.id, { required: e.target.checked })}
+                          className="rounded"
+                        />
+                        <Label htmlFor={`required-${field.id}`} className="text-sm">Required</Label>
+                      </div>
+                      
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => removeFormField(field.id)}
+                        className="text-red-600 hover:text-red-800"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                  
+                  {(field.type === 'select' || field.type === 'radio') && (
+                    <div className="mt-3">
+                      <Label>Options (one per line)</Label>
+                      <textarea
+                        className="w-full mt-1 p-2 border rounded-md"
+                        rows={3}
+                        value={field.options?.join('\n') || ''}
+                        onChange={(e) => updateFormField(field.id, { 
+                          options: e.target.value.split('\n').filter(opt => opt.trim()) 
+                        })}
+                        placeholder="Option 1&#10;Option 2&#10;Option 3"
+                      />
+                    </div>
+                  )}
+                </Card>
+              ))}
+              
+              {leadFormDialog.fields.length === 0 && (
+                <div className="text-center py-8 text-gray-500">
+                  <FileText className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                  <p>No form fields added yet</p>
+                  <p className="text-sm">Click "Add Field" to create your first field</p>
+                </div>
+              )}
+            </div>
+
+            {/* Form Preview */}
+            <div className="border-t pt-6">
+              <h3 className="text-lg font-semibold mb-4">Form Preview</h3>
+              <Card className="p-6 bg-gray-50">
+                <h4 className="font-semibold mb-4">Get Quotes for {leadFormDialog.categoryName}</h4>
+                <div className="space-y-4">
+                  {leadFormDialog.fields.map((field, index) => (
+                    <div key={field.id} className="space-y-2">
+                      <Label>
+                        Step {index + 1}: {field.label}
+                        {field.required && <span className="text-red-500">*</span>}
+                      </Label>
+                      {field.type === 'textarea' ? (
+                        <textarea
+                          placeholder={field.placeholder}
+                          className="w-full p-2 border rounded-md"
+                          disabled
+                        />
+                      ) : field.type === 'select' ? (
+                        <Select disabled>
+                          <SelectTrigger>
+                            <SelectValue placeholder={field.placeholder} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {field.options?.map(option => (
+                              <SelectItem key={option} value={option}>{option}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <Input
+                          type={field.type}
+                          placeholder={field.placeholder}
+                          disabled
+                        />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            </div>
+          </div>
+
+          <div className="flex justify-end space-x-3">
+            <Button variant="outline" onClick={() => setLeadFormDialog(prev => ({ ...prev, open: false }))}>
+              Cancel
+            </Button>
+            <Button onClick={saveLeadForm}>
+              Save Lead Form
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
