@@ -14,6 +14,7 @@ import CategoryCityPage from "@/pages/category-city";
 import CategoryLocation from "@/pages/category-location";
 import AdminPanel from "@/pages/admin";
 import AdminEnhanced from "@/pages/admin-enhanced";
+import AdminSimple from "@/pages/admin-simple";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -23,7 +24,7 @@ function Router() {
       <Switch>
         <Route path="/" component={Home} />
         {/* Admin Panel */}
-        <Route path="/admin" component={AdminEnhanced} />
+        <Route path="/admin" component={AdminSimple} />
         
         {/* Direct Country URL Structure */}
         {/* /gb/ - Country page */}

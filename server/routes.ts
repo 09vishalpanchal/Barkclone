@@ -293,6 +293,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put("/api/admin/localities/:id", async (req, res) => {
+    try {
+      const locality = await storage.updateLocality(req.params.id, req.body);
+      if (!locality) {
+        return res.status(404).json({ message: "Locality not found" });
+      }
+      res.json(locality);
+    } catch (error) {
+      console.error("Error updating locality:", error);
+      res.status(500).json({ message: "Failed to update locality" });
+    }
+  });
+
+  app.delete("/api/admin/localities/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteLocality(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Locality not found" });
+      }
+      res.json({ message: "Locality deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting locality:", error);
+      res.status(500).json({ message: "Failed to delete locality" });
+    }
+  });
+
   app.get("/api/admin/categories", async (req, res) => {
     try {
       const categories = await storage.getServiceCategories();

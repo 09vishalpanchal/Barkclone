@@ -252,6 +252,10 @@ export class SimpleStorage {
     return updated;
   }
 
+  async deleteLocality(id: string): Promise<boolean> {
+    return this.localities.delete(id);
+  }
+
   // Service Categories
   async getServiceCategories(): Promise<ServiceCategory[]> {
     return Array.from(this.serviceCategories.values())
