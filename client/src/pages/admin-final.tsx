@@ -644,7 +644,7 @@ export default function AdminFinal() {
 
       <Card>
         <CardContent className="p-0">
-          <Table key={countries.length}>
+          <Table key={`countries-${countries.length}-${countries.map(c => c.id).join('-')}`}>
             <TableHeader>
               <TableRow>
                 <TableHead>Country Name</TableHead>
@@ -739,7 +739,7 @@ export default function AdminFinal() {
 
         <Card>
           <CardContent className="p-0">
-            <Table key={countryCities.length}>
+            <Table key={`cities-${countryCities.length}-${countryCities.map(c => c.id).join('-')}`}>
               <TableHeader>
                 <TableRow>
                   <TableHead>City Name</TableHead>
@@ -828,7 +828,7 @@ export default function AdminFinal() {
 
         <Card>
           <CardContent className="p-0">
-            <Table key={parentCategories.length}>
+            <Table key={`parent-categories-${parentCategories.length}-${parentCategories.map(c => c.id).join('-')}`}>
               <TableHeader>
                 <TableRow>
                   <TableHead>Category Name</TableHead>
@@ -933,7 +933,7 @@ export default function AdminFinal() {
 
         <Card>
           <CardContent className="p-0">
-            <Table key={childCategories.length}>
+            <Table key={`child-categories-${childCategories.length}-${childCategories.map(c => c.id).join('-')}`}>
               <TableHeader>
                 <TableRow>
                   <TableHead>Category Name</TableHead>
@@ -1511,7 +1511,7 @@ export default function AdminFinal() {
 
         <Card>
           <CardContent className="p-0">
-            <Table key={cityLocalities.length}>
+            <Table key={`localities-${cityLocalities.length}-${cityLocalities.map(l => l.id).join('-')}`}>
               <TableHeader>
                 <TableRow>
                   <TableHead>Locality Name</TableHead>
