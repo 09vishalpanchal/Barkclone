@@ -110,10 +110,7 @@ export default function AdminFinal() {
   // Mutations (same as before)
   const createCountryMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest("/api/admin/countries", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
+      return await apiRequest("POST", "/api/admin/countries", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/countries"] });
@@ -124,10 +121,7 @@ export default function AdminFinal() {
 
   const updateCountryMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: any }) => {
-      return await apiRequest(`/api/admin/countries/${id}`, {
-        method: "PUT",
-        body: JSON.stringify(data),
-      });
+      return await apiRequest("PUT", `/api/admin/countries/${id}`, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/countries"] });
@@ -138,9 +132,7 @@ export default function AdminFinal() {
 
   const deleteCountryMutation = useMutation({
     mutationFn: async (id: string) => {
-      return await apiRequest(`/api/admin/countries/${id}`, {
-        method: "DELETE",
-      });
+      return await apiRequest("DELETE", `/api/admin/countries/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/countries"] });
@@ -150,10 +142,7 @@ export default function AdminFinal() {
 
   const createCityMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest("/api/admin/cities", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
+      return await apiRequest("POST", "/api/admin/cities", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/cities"] });
@@ -164,10 +153,7 @@ export default function AdminFinal() {
 
   const updateCityMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: any }) => {
-      return await apiRequest(`/api/admin/cities/${id}`, {
-        method: "PUT",
-        body: JSON.stringify(data),
-      });
+      return await apiRequest("PUT", `/api/admin/cities/${id}`, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/cities"] });
@@ -178,9 +164,7 @@ export default function AdminFinal() {
 
   const deleteCityMutation = useMutation({
     mutationFn: async (id: string) => {
-      return await apiRequest(`/api/admin/cities/${id}`, {
-        method: "DELETE",
-      });
+      return await apiRequest("DELETE", `/api/admin/cities/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/cities"] });
@@ -190,10 +174,7 @@ export default function AdminFinal() {
 
   const createLocalityMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest("/api/admin/localities", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
+      return await apiRequest("POST", "/api/admin/localities", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/localities"] });
@@ -204,10 +185,7 @@ export default function AdminFinal() {
 
   const createCategoryMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest("/api/admin/categories", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
+      return await apiRequest("POST", "/api/admin/categories", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
@@ -218,10 +196,7 @@ export default function AdminFinal() {
 
   const updateCategoryMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: any }) => {
-      return await apiRequest(`/api/admin/categories/${id}`, {
-        method: "PUT",
-        body: JSON.stringify(data),
-      });
+      return await apiRequest("PUT", `/api/admin/categories/${id}`, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
@@ -232,9 +207,7 @@ export default function AdminFinal() {
 
   const deleteCategoryMutation = useMutation({
     mutationFn: async (id: string) => {
-      return await apiRequest(`/api/admin/categories/${id}`, {
-        method: "DELETE",
-      });
+      return await apiRequest("DELETE", `/api/admin/categories/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
