@@ -3,29 +3,23 @@
 BarkClone is a service marketplace platform that connects customers with local service professionals across multiple categories. The platform allows customers to search for professionals, request quotes, and leave reviews, while enabling service providers to showcase their services and manage their business profiles. It's built as a full-stack web application with a modern React frontend and Express.js backend.
 
 ## Recent Changes (August 28, 2025)
+- **Automatic Country Detection & Redirect**: Implemented seamless country detection on homepage with automatic redirect to country-specific pages (/ca, /uk, /us format)
+- **Country Selection Popup**: Added fallback popup for undetected countries with manual selection option
+- **Dynamic Explore Menu**: Made navigation menu completely country-specific with:
+  - Database-driven categories with smart fallbacks
+  - Country-specific cities and locations
+  - Personalized messaging with country flags
+  - "See all" links positioned in top-right corner matching Bark.com design
+- **Clean URL Structure**: Removed "location" string from URLs, using /ca/business instead of /location/ca/business
+- **Enhanced Footer**: Country selector with proper dark theme styling and improved UX
+- **Header Search**: Updated placeholder text to "Search for services..." for better clarity
 - **Complete Admin Panel Implementation**: Built comprehensive admin management system with sidebar navigation (Dashboard, Locations, Categories)
 - **Admin Header**: Dedicated admin header with logo and user dropdown (Edit Profile, Change Password, Logout) - separate from main site
 - **Hierarchical Data Management**: Full CRUD operations for Countries → Cities → Localities and Parent Categories → Child Categories
 - **Dashboard Interface**: Stats overview with quick action cards for easy navigation
-- **Clean Navigation**: Breadcrumb navigation and mobile-responsive design
-- **URL Structure**: Maintained direct country code URLs (/gb/business format) without header on admin panel
-- **Collapsible Sidebar**: Added toggle functionality with smooth animations and tooltips in collapsed state
-- **Dynamic Lead Form Builder**: Complete form builder for each category with:
-  - Side-by-side layout (fields builder | live preview)
-  - Collapsible field settings with expand/collapse functionality
-  - Multiple field types (text, email, phone, textarea, select, checkbox, radio)
-  - Real-time preview showing multi-step form appearance
-  - Professional gradient design with numbered steps
-- **Complete Leads Management System**: Simplified leads dashboard with:
-  - Quick stats widgets (Today, Week, Month, Total)
-  - Category filtering and sortable table columns
-  - 20 leads per page with smart pagination
-  - Professional action buttons and status badges
-- **Settings Management Panel**: Dropdown menu system with:
-  - Site Settings (frontend configurations)
-  - Notification Settings (SMTP and WhatsApp)
-  - Payment Settings (Razorpay integration)
-- **Admin Panel Complete**: Full-featured admin system ready for frontend development
+- **Dynamic Lead Form Builder**: Complete form builder for each category with side-by-side layout and real-time preview
+- **Complete Leads Management System**: Simplified leads dashboard with stats widgets and filtering
+- **Settings Management Panel**: Dropdown menu system for site, notification, and payment settings
 
 # User Preferences
 
