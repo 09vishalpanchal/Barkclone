@@ -255,7 +255,7 @@ export default function ExploreMenu({ className = "" }: ExploreMenuProps) {
           {cities.slice(0, 8).map((city) => (
             <Link
               key={city.slug}
-              href={`/en/${currentCountry?.code || 'us'}/${selectedSubcategory?.slug}/${city.slug}`}
+              href={`/${currentCountry?.code || 'us'}/${selectedSubcategory?.slug}/${city.slug}`}
               onClick={() => handleOpenChange(false)}
               className="text-sm text-primary hover:underline py-2 px-2 hover:bg-gray-50 rounded transition-colors"
               data-testid={`menu-city-${city.slug}-${selectedSubcategory?.id}`}
@@ -268,7 +268,7 @@ export default function ExploreMenu({ className = "" }: ExploreMenuProps) {
         {/* View all link */}
         <div className="px-4 pt-3 border-t mt-3">
           <Link
-            href={`/en/${currentCountry?.code || 'us'}/${selectedSubcategory?.slug}`}
+            href={`/${currentCountry?.code || 'us'}/${selectedSubcategory?.slug}`}
             onClick={() => handleOpenChange(false)}
             className="text-sm text-primary hover:underline font-medium block py-2"
             data-testid={`menu-view-all-${selectedSubcategory?.id}`}

@@ -24,18 +24,18 @@ function Router() {
         {/* Admin Panel */}
         <Route path="/admin" component={AdminPanel} />
         
-        {/* Bark.com URL Structure */}
-        {/* /en/gb/ - Country page */}
-        <Route path="/en/:country" component={CategoryLocation} />
+        {/* Direct Country URL Structure */}
+        {/* /gb/ - Country page */}
+        <Route path="/:country" component={CategoryLocation} />
         
-        {/* /en/gb/business/ - Category page */}
-        <Route path="/en/:country/:category" component={CategoryLocation} />
+        {/* /gb/business/ - Category page */}
+        <Route path="/:country/:category" component={CategoryLocation} />
         
-        {/* /en/gb/accountants/west-midlands/ - Category + Region */}
-        <Route path="/en/:country/:category/:city" component={CategoryLocation} />
+        {/* /gb/accountants/west-midlands/ - Category + Region */}
+        <Route path="/:country/:category/:city" component={CategoryLocation} />
         
-        {/* /en/gb/accountants/west-midlands/birmingham/ - Category + Region + City */}
-        <Route path="/en/:country/:category/:city/:locality" component={CategoryLocation} />
+        {/* /gb/accountants/west-midlands/birmingham/ - Category + Region + City */}
+        <Route path="/:country/:category/:city/:locality" component={CategoryLocation} />
         
         {/* Legacy routes */}
         <Route path="/services/:category/:service?" component={ServiceDetailPage} />

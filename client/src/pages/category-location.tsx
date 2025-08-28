@@ -8,7 +8,7 @@ import type { ServiceCategory, Professional, ProfessionalWithDetails, Country, C
 
 export default function CategoryLocationPage() {
   const params = useParams();
-  const { category, country, city, locality } = params;
+  const { country, category, city, locality } = params;
 
   // Fetch category data
   const { data: categoryData } = useQuery<ServiceCategory>({

@@ -2,6 +2,12 @@
 
 BarkClone is a service marketplace platform that connects customers with local service professionals across multiple categories. The platform allows customers to search for professionals, request quotes, and leave reviews, while enabling service providers to showcase their services and manage their business profiles. It's built as a full-stack web application with a modern React frontend and Express.js backend.
 
+## Recent Changes (August 28, 2025)
+- Updated URL structure to show country codes directly without language prefix
+- Changed from `/en/gb/business` to `/gb/business` format
+- Updated explore menu to use direct country code URLs like `/in/delhi/life-coaching`
+- Maintained Bark.com hierarchical navigation structure
+
 # User Preferences
 
 Preferred communication style: Simple, everyday language.

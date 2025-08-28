@@ -10,7 +10,7 @@ export default function Home() {
   useEffect(() => {
     // Redirect to country page once country is detected
     if (!isDetecting && currentCountry) {
-      setLocation(`/location/${currentCountry.code}`);
+      setLocation(`/${currentCountry.code}`);
     }
   }, [isDetecting, currentCountry, setLocation]);
 
