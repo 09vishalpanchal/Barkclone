@@ -280,6 +280,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Seed dummy data route
+  app.post("/api/seed", async (req, res) => {
+    try {
+      await storage.seedData();
+      res.json({ success: true, message: "Dummy data seeded successfully" });
+    } catch (error) {
+      console.error("Seeding error:", error);
+      res.status(500).json({ error: "Failed to seed data" });
+    }
+  });
+
+  // Reset and reseed all data
+  app.post("/api/reseed", async (req, res) => {
+    try {
+      // Clear existing data
+      await db.delete(localities);
+      await db.delete(cities);
+      await db.delete(serviceCategories);
+      await db.delete(countries);
+      
+      // Reseed fresh data
+      await storage.seedData();
+      
+      res.json({ success: true, message: "Data reset and reseeded successfully" });
+    } catch (error) {
+      console.error("Reseeding error:", error);
+      res.status(500).json({ error: "Failed to reseed data" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -26,6 +26,7 @@ export const countries = pgTable("countries", {
 export const cities = pgTable("cities", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
+  slug: text("slug").notNull().unique(),
   countryId: varchar("country_id").notNull().references(() => countries.id),
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
@@ -34,6 +35,7 @@ export const cities = pgTable("cities", {
 export const localities = pgTable("localities", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
+  slug: text("slug").notNull().unique(),
   cityId: varchar("city_id").notNull().references(() => cities.id),
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
@@ -229,6 +231,7 @@ export type ProfessionalWithDetails = Professional & {
   avgRating: number;
   reviewCount: number;
   serviceCategories: ServiceCategory[];
+  location?: string; // Computed location string
 };
 
 export type QuoteWithDetails = Quote & {

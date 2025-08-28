@@ -11,6 +11,7 @@ import ProfessionalProfile from "@/pages/professional-profile";
 import LocationPage from "@/pages/location";
 import ServiceDetailPage from "@/pages/service-detail";
 import CategoryCityPage from "@/pages/category-city";
+import CategoryLocation from "@/pages/category-location";
 import AdminPanel from "@/pages/admin";
 import NotFound from "@/pages/not-found";
 
@@ -20,13 +21,30 @@ function Router() {
       <Header />
       <Switch>
         <Route path="/" component={Home} />
+        {/* Admin Panel */}
+        <Route path="/admin" component={AdminPanel} />
+        
+        {/* Bark.com URL Structure */}
+        {/* /en/gb/ - Country page */}
+        <Route path="/en/:country" component={CategoryLocation} />
+        
+        {/* /en/gb/business/ - Category page */}
+        <Route path="/en/:country/:category" component={CategoryLocation} />
+        
+        {/* /en/gb/accountants/west-midlands/ - Category + Region */}
+        <Route path="/en/:country/:category/:city" component={CategoryLocation} />
+        
+        {/* /en/gb/accountants/west-midlands/birmingham/ - Category + Region + City */}
+        <Route path="/en/:country/:category/:city/:locality" component={CategoryLocation} />
+        
+        {/* Legacy routes */}
         <Route path="/services/:category/:service?" component={ServiceDetailPage} />
         <Route path="/services/:slug?" component={Services} />
         <Route path="/professionals" component={Professionals} />
         <Route path="/professional/:id" component={ProfessionalProfile} />
         <Route path="/location/:country/:city/:category" component={CategoryCityPage} />
         <Route path="/location/:country/:state?/:city?" component={LocationPage} />
-        <Route path="/admin" component={AdminPanel} />
+        
         <Route component={NotFound} />
       </Switch>
     </div>

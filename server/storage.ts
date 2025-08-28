@@ -189,7 +189,8 @@ export class DatabaseStorage implements IStorage {
       user: {} as User, // Will be populated with joins in future
       avgRating: 0,
       reviewCount: 0,
-      serviceCategories: []
+      serviceCategories: [],
+      location: "New York, NY" // Mock location for now
     }));
   }
 
@@ -273,26 +274,69 @@ export class DatabaseStorage implements IStorage {
     if (existingCountries.length === 0) {
       await db.insert(countries).values([
         { name: "United States", code: "US" },
-        { name: "United Kingdom", code: "UK" },
+        { name: "United Kingdom", code: "GB" },
         { name: "India", code: "IN" },
         { name: "Canada", code: "CA" },
         { name: "Australia", code: "AU" },
       ]);
     }
 
+    // Seed cities with slugs
+    const existingCities = await this.getCities();
+    if (existingCities.length === 0) {
+      const gbCountry = await db.select().from(countries).where(eq(countries.code, "UK")).limit(1);
+      if (gbCountry.length > 0) {
+        await db.insert(cities).values([
+          { name: "West Midlands", slug: "west-midlands", countryId: gbCountry[0].id },
+          { name: "London", slug: "london", countryId: gbCountry[0].id },
+          { name: "Manchester", slug: "manchester", countryId: gbCountry[0].id },
+          { name: "Liverpool", slug: "liverpool", countryId: gbCountry[0].id },
+          { name: "Leeds", slug: "leeds", countryId: gbCountry[0].id },
+        ]);
+      }
+    }
+
+    // Seed localities with slugs
+    const existingLocalities = await this.getLocalities();
+    if (existingLocalities.length === 0) {
+      const westMidlands = await db.select().from(cities).where(eq(cities.slug, "west-midlands")).limit(1);
+      if (westMidlands.length > 0) {
+        await db.insert(localities).values([
+          { name: "Birmingham", slug: "birmingham", cityId: westMidlands[0].id },
+          { name: "Coventry", slug: "coventry", cityId: westMidlands[0].id },
+          { name: "Wolverhampton", slug: "wolverhampton", cityId: westMidlands[0].id },
+          { name: "Walsall", slug: "walsall", cityId: westMidlands[0].id },
+        ]);
+      }
+    }
+
     // Seed service categories
     const existingCategories = await this.getServiceCategories();
     if (existingCategories.length === 0) {
-      const categories: InsertServiceCategory[] = [
-        { name: "Home & Garden", description: "House cleaning, gardening, painting, and home improvement", icon: "🏠", slug: "home-garden", level: 1 },
-        { name: "Health & Wellbeing", description: "Personal training, massage therapy, counseling", icon: "💪", slug: "health-wellbeing", level: 1 },
-        { name: "Weddings & Events", description: "Wedding photography, DJs, catering, event planning", icon: "💒", slug: "weddings-events", level: 1 },
-        { name: "Business Services", description: "Web design, accounting, marketing, consulting", icon: "💼", slug: "business-services", level: 1 },
-        { name: "Lessons & Training", description: "Music lessons, tutoring, skills training", icon: "🎓", slug: "lessons-training", level: 1 },
-        { name: "Other Services", description: "Pet services, transportation, legal advice", icon: "⚙️", slug: "other-services", level: 1 }
+      // Main categories
+      const mainCategories: InsertServiceCategory[] = [
+        { name: "Business", description: "Business services and professional consulting", icon: "💼", slug: "business", level: 1, sortOrder: 1 },
+        { name: "Home & Garden", description: "House cleaning, gardening, painting, and home improvement", icon: "🏠", slug: "home-garden", level: 1, sortOrder: 2 },
+        { name: "Health & Wellbeing", description: "Personal training, massage therapy, counseling", icon: "💪", slug: "health-wellbeing", level: 1, sortOrder: 3 },
+        { name: "Weddings & Events", description: "Wedding photography, DJs, catering, event planning", icon: "💒", slug: "weddings-events", level: 1, sortOrder: 4 },
+        { name: "Lessons & Training", description: "Music lessons, tutoring, skills training", icon: "🎓", slug: "lessons-training", level: 1, sortOrder: 5 },
       ];
 
-      await db.insert(serviceCategories).values(categories);
+      await db.insert(serviceCategories).values(mainCategories);
+
+      // Get the Business category to add subcategories
+      const businessCategory = await db.select().from(serviceCategories).where(eq(serviceCategories.slug, "business")).limit(1);
+      if (businessCategory.length > 0) {
+        const businessSubcategories: InsertServiceCategory[] = [
+          { name: "Accountants", description: "Tax preparation, bookkeeping, financial planning", icon: "📊", slug: "accountants", level: 2, parentId: businessCategory[0].id, sortOrder: 1 },
+          { name: "Web Design", description: "Website design and development services", icon: "🌐", slug: "web-design", level: 2, parentId: businessCategory[0].id, sortOrder: 2 },
+          { name: "Marketing", description: "Digital marketing, SEO, advertising services", icon: "📱", slug: "marketing", level: 2, parentId: businessCategory[0].id, sortOrder: 3 },
+          { name: "Legal Services", description: "Lawyers, solicitors, legal advice", icon: "⚖️", slug: "legal-services", level: 2, parentId: businessCategory[0].id, sortOrder: 4 },
+          { name: "Business Consulting", description: "Strategy, operations, management consulting", icon: "📈", slug: "business-consulting", level: 2, parentId: businessCategory[0].id, sortOrder: 5 },
+        ];
+
+        await db.insert(serviceCategories).values(businessSubcategories);
+      }
     }
   }
 }
