@@ -16,9 +16,10 @@ interface SearchSuggestion {
 interface AutocompleteSearchProps {
   onSearch?: (query: string) => void;
   className?: string;
+  placeholder?: string;
 }
 
-export default function AutocompleteSearch({ onSearch, className = "" }: AutocompleteSearchProps) {
+export default function AutocompleteSearch({ onSearch, className = "", placeholder = "Search for a service" }: AutocompleteSearchProps) {
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const [selectedSuggestion, setSelectedSuggestion] = useState<SearchSuggestion | null>(null);

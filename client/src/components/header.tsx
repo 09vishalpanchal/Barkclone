@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import AutocompleteSearch from "@/components/autocomplete-search";
 import ExploreMenu from "@/components/explore-menu";
+import CountrySelector from "@/components/country-selector";
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -23,10 +24,16 @@ export default function Header() {
           </div>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center space-x-8">
+          <div className="hidden lg:flex items-center space-x-6">
             <ExploreMenu />
             
-            <div className="flex items-center space-x-4">
+            {/* Desktop Search */}
+            <div className="w-80">
+              <AutocompleteSearch placeholder="Search for a service" />
+            </div>
+            
+            <div className="flex items-center space-x-3">
+              <CountrySelector />
               <Link href="/professionals">
                 <Button variant="ghost" size="sm" data-testid="nav-find-pros">
                   Find Professionals
@@ -62,7 +69,10 @@ export default function Header() {
 
         {/* Mobile Search Bar */}
         <div className="lg:hidden pb-4">
-          <AutocompleteSearch className="w-full" />
+          <div className="flex items-center space-x-2">
+            <AutocompleteSearch className="flex-1" placeholder="Search for a service" />
+            <CountrySelector />
+          </div>
         </div>
 
         {/* Mobile Menu */}

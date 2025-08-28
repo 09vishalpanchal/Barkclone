@@ -1,11 +1,15 @@
 import { useRoute } from "wouter";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { MapPin, Star, Users, Search } from "lucide-react";
+import { MapPin, Star, Users, Search, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "wouter";
+import AutocompleteSearch from "@/components/autocomplete-search";
+import Footer from "@/components/footer";
+import { useCountryDetection } from "@/hooks/use-country-detection";
 
 interface LocationPageProps {
   match: {
@@ -18,6 +22,7 @@ interface LocationPageProps {
 export default function LocationPage() {
   const [match] = useRoute<LocationPageProps["match"]>("/location/:country/:state?/:city?");
   const { country, state, city } = match || {};
+  const { currentCountry, supportedCountries } = useCountryDetection();
 
   const { data: professionals = [] } = useQuery({
     queryKey: ["/api/professionals", { location: city || state || country }],
@@ -29,19 +34,21 @@ export default function LocationPage() {
     staleTime: 30 * 60 * 1000,
   });
 
-  const locationName = city || state || country || "Location";
-  const parentLocation = city ? state : country;
+  // Get country info
+  const countryInfo = supportedCountries.find(c => c.code === country) || currentCountry;
+  const locationName = city || state || countryInfo?.name || "Location";
+  const isCountryPage = !state && !city; // This is the main country page
 
-  // Mock popular services for the location
+  // Popular services for the location
   const popularServices = [
-    "House Cleaning",
-    "Web Design", 
-    "Personal Training",
-    "Gardening",
-    "Accounting",
-    "Counseling",
-    "Massage Therapy",
-    "Photography"
+    { name: "House Cleaning", icon: "🏠", count: "2,500+" },
+    { name: "Web Design", icon: "💻", count: "1,800+" },
+    { name: "Personal Training", icon: "💪", count: "3,200+" },
+    { name: "Gardening", icon: "🌱", count: "1,400+" },
+    { name: "Accounting", icon: "📊", count: "900+" },
+    { name: "Counseling", icon: "🧠", count: "1,100+" },
+    { name: "Massage Therapy", icon: "💆", count: "800+" },
+    { name: "Photography", icon: "📸", count: "1,600+" }
   ];
 
   const breadcrumb = [
@@ -51,6 +58,145 @@ export default function LocationPage() {
     ...(city ? [{ name: city, href: `/location/${country}/${state}/${city}` }] : [])
   ];
 
+  if (isCountryPage) {
+    // Show country homepage with hero section
+    return (
+      <div className="min-h-screen bg-background">
+        {/* Hero Section */}
+        <section className="hero-gradient py-16 md:py-24">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center">
+              <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
+                Find the best <span className="text-primary">professionals</span> in {countryInfo?.name}
+              </h1>
+              <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+                Get free quotes within minutes from verified professionals for any project, large or small
+              </p>
+              
+              {/* Search Bar */}
+              <div className="max-w-2xl mx-auto mb-8">
+                <AutocompleteSearch className="w-full" placeholder="What service do you need?" />
+              </div>
+              
+              <p className="text-sm text-gray-500 mb-8">
+                Popular in {countryInfo?.name}: <span className="text-primary">House Cleaning</span>, <span className="text-primary">Web Design</span>, <span className="text-primary">Personal Trainers</span>
+              </p>
+              
+              {/* Trust Indicators */}
+              <div className="flex flex-wrap justify-center items-center gap-8 text-sm text-gray-500">
+                <div className="flex items-center">
+                  <CheckCircle className="w-4 h-4 mr-2 text-green-500" />
+                  Free quotes
+                </div>
+                <div className="flex items-center">
+                  <CheckCircle className="w-4 h-4 mr-2 text-green-500" />
+                  Verified professionals
+                </div>
+                <div className="flex items-center">
+                  <CheckCircle className="w-4 h-4 mr-2 text-green-500" />
+                  No obligation
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        
+        {/* Popular Services */}
+        <section className="py-12 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-8">
+              <h2 className="text-3xl font-bold text-gray-900 mb-2">Popular Services in {countryInfo?.name}</h2>
+              <p className="text-gray-600">Browse our most requested professional services</p>
+            </div>
+            
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+              {popularServices.map((service, index) => (
+                <Link
+                  key={index}
+                  href={`/services/${service.name.toLowerCase().replace(/\s+/g, '-')}`}
+                  className="group"
+                >
+                  <Card className="text-center p-6 hover:shadow-lg transition-all">
+                    <CardContent className="p-0">
+                      <div className="text-4xl mb-3">{service.icon}</div>
+                      <h3 className="font-semibold text-gray-900 mb-1 group-hover:text-primary">
+                        {service.name}
+                      </h3>
+                      <p className="text-sm text-gray-500">{service.count} professionals</p>
+                    </CardContent>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* How It Works */}
+        <section className="py-16 bg-gray-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold text-gray-900 mb-4">How It Works</h2>
+              <p className="text-gray-600 text-lg">Get connected with professionals in 3 simple steps</p>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div className="text-center">
+                <div className="category-icon">
+                  <Search className="w-8 h-8" />
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-2">1. Tell Us What You Need</h3>
+                <p className="text-gray-600">Describe your project and we'll match you with qualified professionals in your area.</p>
+              </div>
+              
+              <div className="text-center">
+                <div className="category-icon">
+                  <Users className="w-8 h-8" />
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-2">2. Compare Quotes</h3>
+                <p className="text-gray-600">Receive free quotes from up to 5 professionals and compare their profiles and reviews.</p>
+              </div>
+              
+              <div className="text-center">
+                <div className="category-icon">
+                  <CheckCircle className="w-8 h-8" />
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-2">3. Hire the Best</h3>
+                <p className="text-gray-600">Choose the professional that best fits your needs, budget, and schedule.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Stats Section */}
+        <section className="py-16 bg-primary text-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+              <div>
+                <div className="text-3xl font-bold mb-2">50,000+</div>
+                <div className="text-primary-foreground/80">Professionals</div>
+              </div>
+              <div>
+                <div className="text-3xl font-bold mb-2">2M+</div>
+                <div className="text-primary-foreground/80">Projects Completed</div>
+              </div>
+              <div>
+                <div className="text-3xl font-bold mb-2">4.8/5</div>
+                <div className="text-primary-foreground/80">Average Rating</div>
+              </div>
+              <div>
+                <div className="text-3xl font-bold mb-2">24/7</div>
+                <div className="text-primary-foreground/80">Customer Support</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <Footer />
+      </div>
+    );
+  }
+
+  // Show location-specific page for states/cities
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
