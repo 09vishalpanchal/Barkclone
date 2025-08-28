@@ -20,34 +20,58 @@ import NotFound from "@/pages/not-found";
 function Router() {
   return (
     <div className="min-h-screen bg-gray-50">
-      <Header />
       <Switch>
-        <Route path="/" component={Home} />
-        {/* Admin Panel */}
+        {/* Admin Panel - No Header */}
         <Route path="/admin" component={AdminSimple} />
         
-        {/* Direct Country URL Structure */}
-        {/* /gb/ - Country page */}
-        <Route path="/:country" component={CategoryLocation} />
+        {/* All other routes with Header */}
+        <Route path="/" component={() => (
+          <div>
+            <Header />
+            <Home />
+          </div>
+        )} />
         
-        {/* /gb/business/ - Category page */}
-        <Route path="/:country/:category" component={CategoryLocation} />
+        {/* Direct Country URL Structure - All with Header */}
+        <Route path="/:country" component={() => (
+          <div><Header /><CategoryLocation /></div>
+        )} />
         
-        {/* /gb/accountants/west-midlands/ - Category + Region */}
-        <Route path="/:country/:category/:city" component={CategoryLocation} />
+        <Route path="/:country/:category" component={() => (
+          <div><Header /><CategoryLocation /></div>
+        )} />
         
-        {/* /gb/accountants/west-midlands/birmingham/ - Category + Region + City */}
-        <Route path="/:country/:category/:city/:locality" component={CategoryLocation} />
+        <Route path="/:country/:category/:city" component={() => (
+          <div><Header /><CategoryLocation /></div>
+        )} />
         
-        {/* Legacy routes */}
-        <Route path="/services/:category/:service?" component={ServiceDetailPage} />
-        <Route path="/services/:slug?" component={Services} />
-        <Route path="/professionals" component={Professionals} />
-        <Route path="/professional/:id" component={ProfessionalProfile} />
-        <Route path="/location/:country/:city/:category" component={CategoryCityPage} />
-        <Route path="/location/:country/:state?/:city?" component={LocationPage} />
+        <Route path="/:country/:category/:city/:locality" component={() => (
+          <div><Header /><CategoryLocation /></div>
+        )} />
         
-        <Route component={NotFound} />
+        {/* Legacy routes - All with Header */}
+        <Route path="/services/:category/:service?" component={() => (
+          <div><Header /><ServiceDetailPage /></div>
+        )} />
+        <Route path="/services/:slug?" component={() => (
+          <div><Header /><Services /></div>
+        )} />
+        <Route path="/professionals" component={() => (
+          <div><Header /><Professionals /></div>
+        )} />
+        <Route path="/professional/:id" component={() => (
+          <div><Header /><ProfessionalProfile /></div>
+        )} />
+        <Route path="/location/:country/:city/:category" component={() => (
+          <div><Header /><CategoryCityPage /></div>
+        )} />
+        <Route path="/location/:country/:state?/:city?" component={() => (
+          <div><Header /><LocationPage /></div>
+        )} />
+        
+        <Route component={() => (
+          <div><Header /><NotFound /></div>
+        )} />
       </Switch>
     </div>
   );
