@@ -40,6 +40,8 @@ export class SimpleStorage {
     const usaId = randomUUID();
     const indiaId = randomUUID();
     const ukId = randomUUID();
+    const canadaId = randomUUID();
+    const australiaId = randomUUID();
     
     this.countries.set(usaId, {
       id: usaId,
@@ -65,66 +67,1153 @@ export class SimpleStorage {
       createdAt: new Date()
     });
 
+    this.countries.set(canadaId, {
+      id: canadaId,
+      name: "Canada",
+      code: "ca",
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    this.countries.set(australiaId, {
+      id: australiaId,
+      name: "Australia",
+      code: "au",
+      isActive: true,
+      createdAt: new Date()
+    });
+
     // Initialize sample cities
     const newYorkId = randomUUID();
+    const losAngelesId = randomUUID();
+    const chicagoId = randomUUID();
     const delhiId = randomUUID();
+    const mumbaiId = randomUUID();
+    const bangaloreId = randomUUID();
     const londonId = randomUUID();
+    const manchesterId = randomUUID();
+    const birminghamId = randomUUID();
+    const torontoId = randomUUID();
+    const vancouverId = randomUUID();
+    const sydneyId = randomUUID();
+    const melbourneId = randomUUID();
     
+    // USA Cities
     this.cities.set(newYorkId, {
       id: newYorkId,
       name: "New York",
-      slug: "new-york",
       countryId: usaId,
       isActive: true,
       createdAt: new Date()
     });
-    
+
+    this.cities.set(losAngelesId, {
+      id: losAngelesId,
+      name: "Los Angeles",
+      countryId: usaId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    this.cities.set(chicagoId, {
+      id: chicagoId,
+      name: "Chicago",
+      countryId: usaId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    // India Cities
     this.cities.set(delhiId, {
       id: delhiId,
       name: "Delhi",
-      slug: "delhi",
       countryId: indiaId,
       isActive: true,
       createdAt: new Date()
     });
-    
+
+    this.cities.set(mumbaiId, {
+      id: mumbaiId,
+      name: "Mumbai",
+      countryId: indiaId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    this.cities.set(bangaloreId, {
+      id: bangaloreId,
+      name: "Bangalore",
+      countryId: indiaId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    // UK Cities
     this.cities.set(londonId, {
       id: londonId,
       name: "London",
-      slug: "london",
       countryId: ukId,
       isActive: true,
       createdAt: new Date()
     });
 
-    // Initialize sample service categories
-    const categories = [
-      { name: "Business", slug: "business", parentId: null, level: 0, sortOrder: 1 },
-      { name: "Accounting", slug: "accounting", parentId: null, level: 1, sortOrder: 1 },
-      { name: "Marketing", slug: "marketing", parentId: null, level: 1, sortOrder: 2 },
-      { name: "Legal", slug: "legal", parentId: null, level: 1, sortOrder: 3 },
-      { name: "Health & Wellness", slug: "health-wellness", parentId: null, level: 0, sortOrder: 2 },
-      { name: "Life Coaching", slug: "life-coaching", parentId: null, level: 1, sortOrder: 1 },
-      { name: "Fitness Training", slug: "fitness-training", parentId: null, level: 1, sortOrder: 2 },
-      { name: "Home & Garden", slug: "home-garden", parentId: null, level: 0, sortOrder: 3 },
-      { name: "Interior Design", slug: "interior-design", parentId: null, level: 1, sortOrder: 1 },
-      { name: "Landscaping", slug: "landscaping", parentId: null, level: 1, sortOrder: 2 },
-    ];
+    this.cities.set(manchesterId, {
+      id: manchesterId,
+      name: "Manchester",
+      countryId: ukId,
+      isActive: true,
+      createdAt: new Date()
+    });
 
-    categories.forEach(cat => {
-      const id = randomUUID();
-      this.serviceCategories.set(id, {
-        id,
-        name: cat.name,
-        slug: cat.slug,
-        description: `Professional ${cat.name} services`,
-        icon: null,
-        parentId: cat.parentId,
-        level: cat.level,
-        sortOrder: cat.sortOrder,
-        isActive: true,
-        createdAt: new Date()
-      });
+    this.cities.set(birminghamId, {
+      id: birminghamId,
+      name: "Birmingham",
+      countryId: ukId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    // Canada Cities
+    this.cities.set(torontoId, {
+      id: torontoId,
+      name: "Toronto",
+      countryId: canadaId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    this.cities.set(vancouverId, {
+      id: vancouverId,
+      name: "Vancouver",
+      countryId: canadaId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    // Australia Cities
+    this.cities.set(sydneyId, {
+      id: sydneyId,
+      name: "Sydney",
+      countryId: australiaId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    this.cities.set(melbourneId, {
+      id: melbourneId,
+      name: "Melbourne",
+      countryId: australiaId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    // Initialize sample localities
+    const manhattanId = randomUUID();
+    const brooklynId = randomUUID();
+    const queensId = randomUUID();
+    const hollywoodId = randomUUID();
+    const beverlyHillsId = randomUUID();
+    const loopId = randomUUID();
+    const lincolnParkId = randomUUID();
+    const connaughtPlaceId = randomUUID();
+    const karolBaghId = randomUUID();
+    const bandrId = randomUUID();
+    const andheriId = randomUUID();
+    const koramangalaId = randomUUID();
+    const whitefieldId = randomUUID();
+    const westEndId = randomUUID();
+    const canaryWharfId = randomUUID();
+    const northernQuarterId = randomUUID();
+    const deansGateId = randomUUID();
+    const edgbastonId = randomUUID();
+    const bullRingId = randomUUID();
+    const downtownTorontoId = randomUUID();
+    const yorkvilleId = randomUUID();
+    const downtownVancId = randomUUID();
+    const kitsilanoId = randomUUID();
+    const cbdSydneyId = randomUUID();
+    const bondiId = randomUUID();
+    const cbdMelbId = randomUUID();
+    const southYarraId = randomUUID();
+
+    // New York Localities
+    this.localities.set(manhattanId, {
+      id: manhattanId,
+      name: "Manhattan",
+      cityId: newYorkId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    this.localities.set(brooklynId, {
+      id: brooklynId,
+      name: "Brooklyn",
+      cityId: newYorkId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    this.localities.set(queensId, {
+      id: queensId,
+      name: "Queens",
+      cityId: newYorkId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    // Los Angeles Localities
+    this.localities.set(hollywoodId, {
+      id: hollywoodId,
+      name: "Hollywood",
+      cityId: losAngelesId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    this.localities.set(beverlyHillsId, {
+      id: beverlyHillsId,
+      name: "Beverly Hills",
+      cityId: losAngelesId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    // Chicago Localities
+    this.localities.set(loopId, {
+      id: loopId,
+      name: "The Loop",
+      cityId: chicagoId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    this.localities.set(lincolnParkId, {
+      id: lincolnParkId,
+      name: "Lincoln Park",
+      cityId: chicagoId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    // Delhi Localities
+    this.localities.set(connaughtPlaceId, {
+      id: connaughtPlaceId,
+      name: "Connaught Place",
+      cityId: delhiId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    this.localities.set(karolBaghId, {
+      id: karolBaghId,
+      name: "Karol Bagh",
+      cityId: delhiId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    // Mumbai Localities
+    this.localities.set(bandrId, {
+      id: bandrId,
+      name: "Bandra",
+      cityId: mumbaiId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    this.localities.set(andheriId, {
+      id: andheriId,
+      name: "Andheri",
+      cityId: mumbaiId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    // Bangalore Localities
+    this.localities.set(koramangalaId, {
+      id: koramangalaId,
+      name: "Koramangala",
+      cityId: bangaloreId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    this.localities.set(whitefieldId, {
+      id: whitefieldId,
+      name: "Whitefield",
+      cityId: bangaloreId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    // London Localities
+    this.localities.set(westEndId, {
+      id: westEndId,
+      name: "West End",
+      cityId: londonId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    this.localities.set(canaryWharfId, {
+      id: canaryWharfId,
+      name: "Canary Wharf",
+      cityId: londonId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    // Manchester Localities
+    this.localities.set(northernQuarterId, {
+      id: northernQuarterId,
+      name: "Northern Quarter",
+      cityId: manchesterId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    this.localities.set(deansGateId, {
+      id: deansGateId,
+      name: "Deansgate",
+      cityId: manchesterId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    // Birmingham Localities
+    this.localities.set(edgbastonId, {
+      id: edgbastonId,
+      name: "Edgbaston",
+      cityId: birminghamId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    this.localities.set(bullRingId, {
+      id: bullRingId,
+      name: "Bull Ring",
+      cityId: birminghamId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    // Toronto Localities
+    this.localities.set(downtownTorontoId, {
+      id: downtownTorontoId,
+      name: "Downtown Toronto",
+      cityId: torontoId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    this.localities.set(yorkvilleId, {
+      id: yorkvilleId,
+      name: "Yorkville",
+      cityId: torontoId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    // Vancouver Localities
+    this.localities.set(downtownVancId, {
+      id: downtownVancId,
+      name: "Downtown Vancouver",
+      cityId: vancouverId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    this.localities.set(kitsilanoId, {
+      id: kitsilanoId,
+      name: "Kitsilano",
+      cityId: vancouverId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    // Sydney Localities
+    this.localities.set(cbdSydneyId, {
+      id: cbdSydneyId,
+      name: "Sydney CBD",
+      cityId: sydneyId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    this.localities.set(bondiId, {
+      id: bondiId,
+      name: "Bondi",
+      cityId: sydneyId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    // Melbourne Localities
+    this.localities.set(cbdMelbId, {
+      id: cbdMelbId,
+      name: "Melbourne CBD",
+      cityId: melbourneId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    this.localities.set(southYarraId, {
+      id: southYarraId,
+      name: "South Yarra",
+      cityId: melbourneId,
+      isActive: true,
+      createdAt: new Date()
+    });
+
+    // Initialize comprehensive service categories with forms
+    this.initializeServiceCategories();
+  }
+
+  private initializeServiceCategories() {
+    // Home Improvement & Construction
+    const homeImprovementId = randomUUID();
+    this.serviceCategories.set(homeImprovementId, {
+      id: homeImprovementId,
+      name: "Home Improvement",
+      slug: "home-improvement", 
+      description: "Professional home improvement and renovation services",
+      parentId: null,
+      isActive: true,
+      createdAt: new Date(),
+      formSchema: {
+        title: "Tell us about your home improvement project",
+        steps: [
+          {
+            title: "Project Details",
+            fields: [
+              {
+                id: "project_type",
+                type: "select",
+                label: "What type of project do you need?",
+                required: true,
+                options: [
+                  "Kitchen renovation",
+                  "Bathroom renovation", 
+                  "Full home renovation",
+                  "Room addition",
+                  "Basement finishing",
+                  "Flooring installation",
+                  "Painting",
+                  "Other"
+                ]
+              },
+              {
+                id: "project_scope",
+                type: "select",
+                label: "What's the scope of work?",
+                required: true,
+                options: [
+                  "Complete renovation",
+                  "Partial renovation",
+                  "Repair work",
+                  "Installation only",
+                  "Design consultation"
+                ]
+              }
+            ]
+          },
+          {
+            title: "Timeline & Budget",
+            fields: [
+              {
+                id: "timeline",
+                type: "select",
+                label: "When would you like to start?",
+                required: true,
+                options: [
+                  "ASAP",
+                  "Within 1 month",
+                  "Within 3 months",
+                  "Within 6 months",
+                  "Just planning/researching"
+                ]
+              },
+              {
+                id: "budget",
+                type: "select",
+                label: "What's your budget range?",
+                required: false,
+                options: [
+                  "Under $5,000",
+                  "$5,000 - $15,000",
+                  "$15,000 - $50,000",
+                  "$50,000 - $100,000",
+                  "Over $100,000"
+                ]
+              },
+              {
+                id: "description",
+                type: "textarea",
+                label: "Please describe your project in detail",
+                required: true,
+                placeholder: "Describe what you want to achieve, any specific requirements, materials, etc."
+              }
+            ]
+          }
+        ]
+      }
+    });
+
+    // Plumbing subcategory
+    const plumbingId = randomUUID();
+    this.serviceCategories.set(plumbingId, {
+      id: plumbingId,
+      name: "Plumbing",
+      slug: "plumbing",
+      description: "Professional plumbing services for repairs and installations",
+      parentId: homeImprovementId,
+      isActive: true,
+      createdAt: new Date(),
+      formSchema: {
+        title: "What plumbing work do you need?",
+        steps: [
+          {
+            title: "Service Details",
+            fields: [
+              {
+                id: "service_type",
+                type: "checkbox",
+                label: "What plumbing services do you need?",
+                required: true,
+                options: [
+                  "Fix leak",
+                  "Unclog drain",
+                  "Install fixtures",
+                  "Water heater service",
+                  "Pipe repair/replacement",
+                  "Bathroom plumbing",
+                  "Kitchen plumbing",
+                  "Emergency repair"
+                ]
+              },
+              {
+                id: "urgency",
+                type: "radio",
+                label: "How urgent is this?",
+                required: true,
+                options: [
+                  "Emergency (within 24 hours)",
+                  "Urgent (within 3 days)",
+                  "Normal (within 1 week)",
+                  "Not urgent (flexible timing)"
+                ]
+              },
+              {
+                id: "description",
+                type: "textarea",
+                label: "Describe the issue or work needed",
+                required: true,
+                placeholder: "Please provide details about the plumbing issue or installation needed"
+              }
+            ]
+          }
+        ]
+      }
+    });
+
+    // Electrical subcategory
+    const electricalId = randomUUID();
+    this.serviceCategories.set(electricalId, {
+      id: electricalId,
+      name: "Electrical",
+      slug: "electrical",
+      description: "Licensed electrical services for repairs and installations",
+      parentId: homeImprovementId,
+      isActive: true,
+      createdAt: new Date(),
+      formSchema: {
+        title: "What electrical work do you need?",
+        steps: [
+          {
+            title: "Service Details",
+            fields: [
+              {
+                id: "service_type",
+                type: "select",
+                label: "What type of electrical work?",
+                required: true,
+                options: [
+                  "Outlet/switch installation",
+                  "Light fixture installation",
+                  "Ceiling fan installation",
+                  "Electrical panel upgrade",
+                  "Wiring repair",
+                  "Circuit installation",
+                  "Electrical inspection",
+                  "Emergency repair"
+                ]
+              },
+              {
+                id: "property_type",
+                type: "radio",
+                label: "Property type",
+                required: true,
+                options: [
+                  "Residential home",
+                  "Apartment/condo",
+                  "Commercial building",
+                  "Industrial facility"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    });
+
+    // Handyman Services
+    const handymanId = randomUUID();
+    this.serviceCategories.set(handymanId, {
+      id: handymanId,
+      name: "Handyman Services",
+      slug: "handyman",
+      description: "General maintenance and repair services for your home",
+      parentId: null,
+      isActive: true,
+      createdAt: new Date(),
+      formSchema: {
+        title: "What handyman services do you need?",
+        steps: [
+          {
+            title: "Service Details",
+            fields: [
+              {
+                id: "services_needed",
+                type: "checkbox",
+                label: "What services do you need?",
+                required: true,
+                options: [
+                  "Furniture assembly",
+                  "Wall mounting (TV, shelves)",
+                  "Basic repairs",
+                  "Door/window repair",
+                  "Drywall patching",
+                  "Painting touch-ups",
+                  "Caulking/sealing",
+                  "Maintenance tasks"
+                ]
+              },
+              {
+                id: "task_description",
+                type: "textarea",
+                label: "Describe the work needed",
+                required: true,
+                placeholder: "Please provide details about each task"
+              },
+              {
+                id: "timeline",
+                type: "select",
+                label: "When do you need this done?",
+                required: true,
+                options: [
+                  "ASAP",
+                  "Within 1 week",
+                  "Within 2 weeks",
+                  "Within 1 month",
+                  "Flexible timing"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    });
+
+    // Health & Wellness
+    const healthWellnessId = randomUUID();
+    this.serviceCategories.set(healthWellnessId, {
+      id: healthWellnessId,
+      name: "Health & Wellness",
+      slug: "health-wellness",
+      description: "Professional health and wellness services",
+      parentId: null,
+      isActive: true,
+      createdAt: new Date(),
+      formSchema: {
+        title: "What health & wellness service do you need?",
+        steps: [
+          {
+            title: "Service Type",
+            fields: [
+              {
+                id: "service_category",
+                type: "select",
+                label: "What type of service?",
+                required: true,
+                options: [
+                  "Personal training",
+                  "Nutrition counseling",
+                  "Massage therapy",
+                  "Mental health counseling",
+                  "Physical therapy",
+                  "Yoga instruction",
+                  "Life coaching",
+                  "Alternative medicine"
+                ]
+              },
+              {
+                id: "session_preference",
+                type: "radio",
+                label: "Session preference",
+                required: true,
+                options: [
+                  "In-person sessions",
+                  "Online/virtual sessions",
+                  "Either option works"
+                ]
+              },
+              {
+                id: "experience_level",
+                type: "select",
+                label: "Your experience level",
+                required: true,
+                options: [
+                  "Complete beginner",
+                  "Some experience",
+                  "Intermediate",
+                  "Advanced"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    });
+
+    // Personal Training subcategory
+    const personalTrainingId = randomUUID();
+    this.serviceCategories.set(personalTrainingId, {
+      id: personalTrainingId,
+      name: "Personal Training",
+      slug: "personal-training",
+      description: "Certified personal training services",
+      parentId: healthWellnessId,
+      isActive: true,
+      createdAt: new Date(),
+      formSchema: {
+        title: "Tell us about your fitness goals",
+        steps: [
+          {
+            title: "Goals & Preferences",
+            fields: [
+              {
+                id: "fitness_goals",
+                type: "checkbox",
+                label: "What are your fitness goals?",
+                required: true,
+                options: [
+                  "Weight loss",
+                  "Muscle building",
+                  "General fitness",
+                  "Sport-specific training",
+                  "Injury recovery",
+                  "Strength training",
+                  "Cardio improvement",
+                  "Flexibility/mobility"
+                ]
+              },
+              {
+                id: "training_location",
+                type: "radio",
+                label: "Where would you like to train?",
+                required: true,
+                options: [
+                  "At home",
+                  "At a gym",
+                  "Outdoor locations",
+                  "Online sessions"
+                ]
+              },
+              {
+                id: "session_frequency",
+                type: "select",
+                label: "How often would you like to train?",
+                required: true,
+                options: [
+                  "1 session per week",
+                  "2 sessions per week",
+                  "3 sessions per week",
+                  "4+ sessions per week"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    });
+
+    // Business Services
+    const businessServicesId = randomUUID();
+    this.serviceCategories.set(businessServicesId, {
+      id: businessServicesId,
+      name: "Business Services",
+      slug: "business-services",
+      description: "Professional services for businesses and entrepreneurs",
+      parentId: null,
+      isActive: true,
+      createdAt: new Date(),
+      formSchema: {
+        title: "What business service do you need?",
+        steps: [
+          {
+            title: "Service Details",
+            fields: [
+              {
+                id: "service_type",
+                type: "select",
+                label: "What type of business service?",
+                required: true,
+                options: [
+                  "Accounting/bookkeeping",
+                  "Legal services",
+                  "Marketing/advertising",
+                  "Web development",
+                  "Graphic design",
+                  "Business consulting",
+                  "Tax preparation",
+                  "HR services"
+                ]
+              },
+              {
+                id: "business_size",
+                type: "radio",
+                label: "Business size",
+                required: true,
+                options: [
+                  "Startup/new business",
+                  "Small business (1-10 employees)",
+                  "Medium business (11-50 employees)",
+                  "Large business (50+ employees)"
+                ]
+              },
+              {
+                id: "project_scope",
+                type: "textarea",
+                label: "Describe your project or needs",
+                required: true,
+                placeholder: "Please provide details about what you need help with"
+              }
+            ]
+          }
+        ]
+      }
+    });
+
+    // Accounting subcategory
+    const accountingId = randomUUID();
+    this.serviceCategories.set(accountingId, {
+      id: accountingId,
+      name: "Accounting",
+      slug: "accounting",
+      description: "Professional accounting and bookkeeping services",
+      parentId: businessServicesId,
+      isActive: true,
+      createdAt: new Date(),
+      formSchema: {
+        title: "What accounting services do you need?",
+        steps: [
+          {
+            title: "Service Details",
+            fields: [
+              {
+                id: "services_needed",
+                type: "checkbox",
+                label: "What services do you need?",
+                required: true,
+                options: [
+                  "Bookkeeping",
+                  "Tax preparation",
+                  "Financial statements",
+                  "Payroll processing",
+                  "Business setup",
+                  "Audit preparation",
+                  "Financial planning",
+                  "QuickBooks setup"
+                ]
+              },
+              {
+                id: "business_type",
+                type: "select",
+                label: "Business type",
+                required: true,
+                options: [
+                  "Sole proprietorship",
+                  "Partnership",
+                  "LLC",
+                  "Corporation",
+                  "Non-profit",
+                  "Personal/individual"
+                ]
+              },
+              {
+                id: "frequency",
+                type: "radio",
+                label: "How often do you need service?",
+                required: true,
+                options: [
+                  "One-time project",
+                  "Monthly",
+                  "Quarterly",
+                  "Annual",
+                  "As needed"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    });
+
+    // Education & Tutoring
+    const educationId = randomUUID();
+    this.serviceCategories.set(educationId, {
+      id: educationId,
+      name: "Education & Tutoring",
+      slug: "education",
+      description: "Professional tutoring and educational services",
+      parentId: null,
+      isActive: true,
+      createdAt: new Date(),
+      formSchema: {
+        title: "What tutoring do you need?",
+        steps: [
+          {
+            title: "Student Details",
+            fields: [
+              {
+                id: "student_level",
+                type: "select",
+                label: "Student level",
+                required: true,
+                options: [
+                  "Elementary school",
+                  "Middle school",
+                  "High school",
+                  "College/university",
+                  "Adult learner",
+                  "Test preparation"
+                ]
+              },
+              {
+                id: "subjects",
+                type: "checkbox",
+                label: "What subjects?",
+                required: true,
+                options: [
+                  "Math",
+                  "Science",
+                  "English/Language Arts",
+                  "History/Social Studies",
+                  "Foreign Languages",
+                  "Computer Science",
+                  "Test Prep (SAT/ACT)",
+                  "Music",
+                  "Art"
+                ]
+              },
+              {
+                id: "learning_format",
+                type: "radio",
+                label: "Learning format preference",
+                required: true,
+                options: [
+                  "In-person tutoring",
+                  "Online tutoring",
+                  "Either format works"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    });
+
+    // Automotive Services
+    const automotiveId = randomUUID();
+    this.serviceCategories.set(automotiveId, {
+      id: automotiveId,
+      name: "Automotive",
+      slug: "automotive",
+      description: "Professional automotive services and repairs",
+      parentId: null,
+      isActive: true,
+      createdAt: new Date(),
+      formSchema: {
+        title: "What automotive service do you need?",
+        steps: [
+          {
+            title: "Vehicle & Service Details",
+            fields: [
+              {
+                id: "service_type",
+                type: "select",
+                label: "What type of service?",
+                required: true,
+                options: [
+                  "General maintenance",
+                  "Repair work",
+                  "Diagnostic",
+                  "Oil change",
+                  "Tire service",
+                  "Brake service",
+                  "Engine repair",
+                  "Transmission service"
+                ]
+              },
+              {
+                id: "vehicle_info",
+                type: "text",
+                label: "Vehicle make, model, and year",
+                required: true,
+                placeholder: "e.g., 2018 Honda Civic"
+              },
+              {
+                id: "issue_description",
+                type: "textarea",
+                label: "Describe the issue or service needed",
+                required: true,
+                placeholder: "Please describe any symptoms, noises, or specific work needed"
+              }
+            ]
+          }
+        ]
+      }
+    });
+
+    // Design Services
+    const designId = randomUUID();
+    this.serviceCategories.set(designId, {
+      id: designId,
+      name: "Design",
+      slug: "design",
+      description: "Professional design services for various projects",
+      parentId: null,
+      isActive: true,
+      createdAt: new Date(),
+      formSchema: {
+        title: "What design service do you need?",
+        steps: [
+          {
+            title: "Project Details",
+            fields: [
+              {
+                id: "design_type",
+                type: "select",
+                label: "What type of design?",
+                required: true,
+                options: [
+                  "Logo design",
+                  "Website design",
+                  "Interior design",
+                  "Graphic design",
+                  "Brand identity",
+                  "Print design",
+                  "Product design",
+                  "Architectural design"
+                ]
+              },
+              {
+                id: "project_scope",
+                type: "radio",
+                label: "Project scope",
+                required: true,
+                options: [
+                  "New design from scratch",
+                  "Redesign existing",
+                  "Minor modifications",
+                  "Design consultation only"
+                ]
+              },
+              {
+                id: "style_preference",
+                type: "text",
+                label: "Style preferences",
+                required: false,
+                placeholder: "Describe your preferred style, colors, mood, etc."
+              }
+            ]
+          }
+        ]
+      }
+    });
+
+    // Music Lessons
+    const musicId = randomUUID();
+    this.serviceCategories.set(musicId, {
+      id: musicId,
+      name: "Music Lessons",
+      slug: "music",
+      description: "Professional music instruction for all skill levels",
+      parentId: null,
+      isActive: true,
+      createdAt: new Date(),
+      formSchema: {
+        title: "What music lessons are you looking for?",
+        steps: [
+          {
+            title: "Lesson Details",
+            fields: [
+              {
+                id: "instrument",
+                type: "select",
+                label: "What instrument?",
+                required: true,
+                options: [
+                  "Piano/Keyboard",
+                  "Guitar (Acoustic)",
+                  "Guitar (Electric)",
+                  "Violin",
+                  "Drums",
+                  "Voice/Singing",
+                  "Bass Guitar",
+                  "Saxophone",
+                  "Trumpet",
+                  "Other"
+                ]
+              },
+              {
+                id: "student_age",
+                type: "select",
+                label: "Student age",
+                required: true,
+                options: [
+                  "Child (5-12 years)",
+                  "Teen (13-17 years)",
+                  "Adult (18+ years)"
+                ]
+              },
+              {
+                id: "experience_level",
+                type: "radio",
+                label: "Current skill level",
+                required: true,
+                options: [
+                  "Complete beginner",
+                  "Some experience",
+                  "Intermediate",
+                  "Advanced"
+                ]
+              },
+              {
+                id: "lesson_format",
+                type: "radio",
+                label: "Lesson format preference",
+                required: true,
+                options: [
+                  "In-person lessons",
+                  "Online lessons",
+                  "Either format works"
+                ]
+              }
+            ]
+          }
+        ]
+      }
     });
   }
 
@@ -419,6 +1508,11 @@ export class SimpleStorage {
     const updated = { ...existing, ...updates, updatedAt: new Date() };
     this.quotes.set(id, updated);
     return updated;
+  }
+
+  async seedData(): Promise<void> {
+    // Data is already seeded in constructor, this is for API compatibility
+    return Promise.resolve();
   }
 }
 
