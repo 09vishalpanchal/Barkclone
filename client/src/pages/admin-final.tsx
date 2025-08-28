@@ -772,7 +772,7 @@ export default function AdminFinal() {
         setShowAddDialog(false);
         setEditingItem(null);
       }}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {editingItem ? 'Edit' : 'Add New'} {
@@ -825,122 +825,342 @@ function ItemForm({
     switch (viewState.type) {
       case 'countries':
         return (
-          <>
-            <div>
-              <Label htmlFor="name">Country Name</Label>
-              <Input
-                id="name"
-                value={formData.name || ''}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="United States"
-                required
-              />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-gray-900">Basic Information</h3>
+              <div>
+                <Label htmlFor="name">Country Name</Label>
+                <Input
+                  id="name"
+                  value={formData.name || ''}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="United States"
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="code">Country Code</Label>
+                <Input
+                  id="code"
+                  value={formData.code || ''}
+                  onChange={(e) => setFormData({ ...formData, code: e.target.value.toLowerCase() })}
+                  placeholder="us"
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="description">Description</Label>
+                <Textarea
+                  id="description"
+                  value={formData.description || ''}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  placeholder="Brief description about this country's services"
+                  rows={3}
+                />
+              </div>
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="isActive"
+                  checked={formData.isActive ?? true}
+                  onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked })}
+                />
+                <Label htmlFor="isActive">Active</Label>
+              </div>
             </div>
-            <div>
-              <Label htmlFor="code">Country Code</Label>
-              <Input
-                id="code"
-                value={formData.code || ''}
-                onChange={(e) => setFormData({ ...formData, code: e.target.value.toLowerCase() })}
-                placeholder="us"
-                required
-              />
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-gray-900">SEO Settings</h3>
+              <div>
+                <Label htmlFor="metaTitle">Meta Title</Label>
+                <Input
+                  id="metaTitle"
+                  value={formData.metaTitle || ''}
+                  onChange={(e) => setFormData({ ...formData, metaTitle: e.target.value })}
+                  placeholder="Professional Services in United States | BarkClone"
+                  maxLength={60}
+                />
+                <p className="text-xs text-gray-500 mt-1">Recommended: 50-60 characters</p>
+              </div>
+              <div>
+                <Label htmlFor="metaDescription">Meta Description</Label>
+                <Textarea
+                  id="metaDescription"
+                  value={formData.metaDescription || ''}
+                  onChange={(e) => setFormData({ ...formData, metaDescription: e.target.value })}
+                  placeholder="Find trusted professionals in United States. Get quotes for home services, business services, and more."
+                  rows={3}
+                  maxLength={160}
+                />
+                <p className="text-xs text-gray-500 mt-1">Recommended: 150-160 characters</p>
+              </div>
+              <div>
+                <Label htmlFor="metaKeywords">Meta Keywords</Label>
+                <Input
+                  id="metaKeywords"
+                  value={formData.metaKeywords || ''}
+                  onChange={(e) => setFormData({ ...formData, metaKeywords: e.target.value })}
+                  placeholder="professional services, United States, contractors, specialists"
+                />
+                <p className="text-xs text-gray-500 mt-1">Comma-separated keywords</p>
+              </div>
             </div>
-            <div className="flex items-center space-x-2">
-              <Switch
-                id="isActive"
-                checked={formData.isActive ?? true}
-                onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked })}
-              />
-              <Label htmlFor="isActive">Active</Label>
-            </div>
-          </>
+          </div>
         );
       case 'cities':
         return (
-          <>
-            <div>
-              <Label htmlFor="name">City Name</Label>
-              <Input
-                id="name"
-                value={formData.name || ''}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="New York"
-                required
-              />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-gray-900">Basic Information</h3>
+              <div>
+                <Label htmlFor="name">City Name</Label>
+                <Input
+                  id="name"
+                  value={formData.name || ''}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="New York"
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="slug">URL Slug</Label>
+                <Input
+                  id="slug"
+                  value={formData.slug || ''}
+                  onChange={(e) => setFormData({ ...formData, slug: e.target.value.toLowerCase().replace(/\s+/g, '-') })}
+                  placeholder="new-york"
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="description">Description</Label>
+                <Textarea
+                  id="description"
+                  value={formData.description || ''}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  placeholder="Brief description about services available in this city"
+                  rows={3}
+                />
+              </div>
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="isActive"
+                  checked={formData.isActive ?? true}
+                  onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked })}
+                />
+                <Label htmlFor="isActive">Active</Label>
+              </div>
             </div>
-            <div>
-              <Label htmlFor="slug">URL Slug</Label>
-              <Input
-                id="slug"
-                value={formData.slug || ''}
-                onChange={(e) => setFormData({ ...formData, slug: e.target.value.toLowerCase().replace(/\s+/g, '-') })}
-                placeholder="new-york"
-                required
-              />
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-gray-900">SEO Settings</h3>
+              <div>
+                <Label htmlFor="metaTitle">Meta Title</Label>
+                <Input
+                  id="metaTitle"
+                  value={formData.metaTitle || ''}
+                  onChange={(e) => setFormData({ ...formData, metaTitle: e.target.value })}
+                  placeholder="Professional Services in New York | BarkClone"
+                  maxLength={60}
+                />
+                <p className="text-xs text-gray-500 mt-1">Recommended: 50-60 characters</p>
+              </div>
+              <div>
+                <Label htmlFor="metaDescription">Meta Description</Label>
+                <Textarea
+                  id="metaDescription"
+                  value={formData.metaDescription || ''}
+                  onChange={(e) => setFormData({ ...formData, metaDescription: e.target.value })}
+                  placeholder="Find trusted professionals in New York. Get quotes for home services, business services, and more."
+                  rows={3}
+                  maxLength={160}
+                />
+                <p className="text-xs text-gray-500 mt-1">Recommended: 150-160 characters</p>
+              </div>
+              <div>
+                <Label htmlFor="metaKeywords">Meta Keywords</Label>
+                <Input
+                  id="metaKeywords"
+                  value={formData.metaKeywords || ''}
+                  onChange={(e) => setFormData({ ...formData, metaKeywords: e.target.value })}
+                  placeholder="New York professionals, contractors, specialists, services"
+                />
+                <p className="text-xs text-gray-500 mt-1">Comma-separated keywords</p>
+              </div>
             </div>
-            <div className="flex items-center space-x-2">
-              <Switch
-                id="isActive"
-                checked={formData.isActive ?? true}
-                onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked })}
-              />
-              <Label htmlFor="isActive">Active</Label>
+          </div>
+        );
+      case 'localities':
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-gray-900">Basic Information</h3>
+              <div>
+                <Label htmlFor="name">Locality Name</Label>
+                <Input
+                  id="name"
+                  value={formData.name || ''}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="Manhattan"
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="slug">URL Slug</Label>
+                <Input
+                  id="slug"
+                  value={formData.slug || ''}
+                  onChange={(e) => setFormData({ ...formData, slug: e.target.value.toLowerCase().replace(/\s+/g, '-') })}
+                  placeholder="manhattan"
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="description">Description</Label>
+                <Textarea
+                  id="description"
+                  value={formData.description || ''}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  placeholder="Brief description about services available in this locality"
+                  rows={3}
+                />
+              </div>
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="isActive"
+                  checked={formData.isActive ?? true}
+                  onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked })}
+                />
+                <Label htmlFor="isActive">Active</Label>
+              </div>
             </div>
-          </>
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-gray-900">SEO Settings</h3>
+              <div>
+                <Label htmlFor="metaTitle">Meta Title</Label>
+                <Input
+                  id="metaTitle"
+                  value={formData.metaTitle || ''}
+                  onChange={(e) => setFormData({ ...formData, metaTitle: e.target.value })}
+                  placeholder="Professional Services in Manhattan | BarkClone"
+                  maxLength={60}
+                />
+                <p className="text-xs text-gray-500 mt-1">Recommended: 50-60 characters</p>
+              </div>
+              <div>
+                <Label htmlFor="metaDescription">Meta Description</Label>
+                <Textarea
+                  id="metaDescription"
+                  value={formData.metaDescription || ''}
+                  onChange={(e) => setFormData({ ...formData, metaDescription: e.target.value })}
+                  placeholder="Find trusted professionals in Manhattan. Get quotes for home services, business services, and more."
+                  rows={3}
+                  maxLength={160}
+                />
+                <p className="text-xs text-gray-500 mt-1">Recommended: 150-160 characters</p>
+              </div>
+              <div>
+                <Label htmlFor="metaKeywords">Meta Keywords</Label>
+                <Input
+                  id="metaKeywords"
+                  value={formData.metaKeywords || ''}
+                  onChange={(e) => setFormData({ ...formData, metaKeywords: e.target.value })}
+                  placeholder="Manhattan professionals, contractors, local services"
+                />
+                <p className="text-xs text-gray-500 mt-1">Comma-separated keywords</p>
+              </div>
+            </div>
+          </div>
         );
       case 'parent-categories':
       case 'child-categories':
         return (
-          <>
-            <div>
-              <Label htmlFor="name">Category Name</Label>
-              <Input
-                id="name"
-                value={formData.name || ''}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="Accounting"
-                required
-              />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-gray-900">Basic Information</h3>
+              <div>
+                <Label htmlFor="name">Category Name</Label>
+                <Input
+                  id="name"
+                  value={formData.name || ''}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="Accounting"
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="slug">URL Slug</Label>
+                <Input
+                  id="slug"
+                  value={formData.slug || ''}
+                  onChange={(e) => setFormData({ ...formData, slug: e.target.value.toLowerCase().replace(/\s+/g, '-') })}
+                  placeholder="accounting"
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="description">Description</Label>
+                <Textarea
+                  id="description"
+                  value={formData.description || ''}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  placeholder="Professional accounting services and tax preparation"
+                  rows={3}
+                />
+              </div>
+              <div>
+                <Label htmlFor="sortOrder">Sort Order</Label>
+                <Input
+                  id="sortOrder"
+                  type="number"
+                  value={formData.sortOrder || 1}
+                  onChange={(e) => setFormData({ ...formData, sortOrder: parseInt(e.target.value) })}
+                  placeholder="1"
+                />
+              </div>
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="isActive"
+                  checked={formData.isActive ?? true}
+                  onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked })}
+                />
+                <Label htmlFor="isActive">Active</Label>
+              </div>
             </div>
-            <div>
-              <Label htmlFor="slug">URL Slug</Label>
-              <Input
-                id="slug"
-                value={formData.slug || ''}
-                onChange={(e) => setFormData({ ...formData, slug: e.target.value.toLowerCase().replace(/\s+/g, '-') })}
-                placeholder="accounting"
-                required
-              />
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-gray-900">SEO Settings</h3>
+              <div>
+                <Label htmlFor="metaTitle">Meta Title</Label>
+                <Input
+                  id="metaTitle"
+                  value={formData.metaTitle || ''}
+                  onChange={(e) => setFormData({ ...formData, metaTitle: e.target.value })}
+                  placeholder="Professional Accounting Services | BarkClone"
+                  maxLength={60}
+                />
+                <p className="text-xs text-gray-500 mt-1">Recommended: 50-60 characters</p>
+              </div>
+              <div>
+                <Label htmlFor="metaDescription">Meta Description</Label>
+                <Textarea
+                  id="metaDescription"
+                  value={formData.metaDescription || ''}
+                  onChange={(e) => setFormData({ ...formData, metaDescription: e.target.value })}
+                  placeholder="Find qualified accounting professionals for tax preparation, bookkeeping, and financial services. Get free quotes from certified accountants."
+                  rows={3}
+                  maxLength={160}
+                />
+                <p className="text-xs text-gray-500 mt-1">Recommended: 150-160 characters</p>
+              </div>
+              <div>
+                <Label htmlFor="metaKeywords">Meta Keywords</Label>
+                <Input
+                  id="metaKeywords"
+                  value={formData.metaKeywords || ''}
+                  onChange={(e) => setFormData({ ...formData, metaKeywords: e.target.value })}
+                  placeholder="accounting, tax preparation, bookkeeping, financial services"
+                />
+                <p className="text-xs text-gray-500 mt-1">Comma-separated keywords</p>
+              </div>
             </div>
-            <div>
-              <Label htmlFor="description">Description</Label>
-              <Textarea
-                id="description"
-                value={formData.description || ''}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                placeholder="Professional accounting services"
-              />
-            </div>
-            <div>
-              <Label htmlFor="sortOrder">Sort Order</Label>
-              <Input
-                id="sortOrder"
-                type="number"
-                value={formData.sortOrder || 1}
-                onChange={(e) => setFormData({ ...formData, sortOrder: parseInt(e.target.value) })}
-                placeholder="1"
-              />
-            </div>
-            <div className="flex items-center space-x-2">
-              <Switch
-                id="isActive"
-                checked={formData.isActive ?? true}
-                onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked })}
-              />
-              <Label htmlFor="isActive">Active</Label>
-            </div>
-          </>
+          </div>
         );
       default:
         return null;
@@ -948,9 +1168,9 @@ function ItemForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-6">
       {renderFormFields()}
-      <div className="flex justify-end space-x-2 pt-4">
+      <div className="flex justify-end space-x-2 pt-6 border-t border-gray-200">
         <Button type="button" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
