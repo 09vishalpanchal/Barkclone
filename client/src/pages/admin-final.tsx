@@ -805,7 +805,7 @@ export default function AdminFinal() {
   };
 
   const renderParentCategories = () => {
-    const parentCategories = categories.filter(c => c.level === 0);
+    const parentCategories = categories.filter(c => !c.parentId);
 
     return (
       <div className="space-y-6">
@@ -841,7 +841,7 @@ export default function AdminFinal() {
               </TableHeader>
               <TableBody>
                 {parentCategories.map((category) => {
-                  const childCount = categories.filter(c => c.parentId === category.id && c.level === 1).length;
+                  const childCount = categories.filter(c => c.parentId === category.id).length;
                   return (
                     <TableRow key={category.id}>
                       <TableCell className="font-medium">{category.name}</TableCell>
@@ -905,7 +905,7 @@ export default function AdminFinal() {
 
   const renderChildCategories = () => {
     if (viewState.type !== 'child-categories') return null;
-    const childCategories = categories.filter(c => c.parentId === viewState.parentId && c.level === 1);
+    const childCategories = categories.filter(c => c.parentId === viewState.parentId);
 
     return (
       <div className="space-y-6">
