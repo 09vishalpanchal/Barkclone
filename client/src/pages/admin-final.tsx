@@ -489,22 +489,30 @@ export default function AdminFinal() {
               <TableRow>
                 <TableHead>Country Name</TableHead>
                 <TableHead>Code</TableHead>
+                <TableHead>Cities</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {countries.map((country) => (
-                <TableRow key={country.id}>
-                  <TableCell className="font-medium">{country.name}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline">{country.code.toUpperCase()}</Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={country.isActive ? "default" : "secondary"}>
-                      {country.isActive ? "Active" : "Inactive"}
-                    </Badge>
-                  </TableCell>
+              {countries.map((country) => {
+                const cityCount = cities.filter(city => city.countryId === country.id).length;
+                return (
+                  <TableRow key={country.id}>
+                    <TableCell className="font-medium">{country.name}</TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{country.code.toUpperCase()}</Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="secondary" className="bg-blue-100 text-blue-800">
+                        {cityCount} {cityCount === 1 ? 'city' : 'cities'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={country.isActive ? "default" : "secondary"}>
+                        {country.isActive ? "Active" : "Inactive"}
+                      </Badge>
+                    </TableCell>
                   <TableCell>
                     <div className="flex space-x-2">
                       <Button 
@@ -531,7 +539,8 @@ export default function AdminFinal() {
                     </div>
                   </TableCell>
                 </TableRow>
-              ))}
+              );
+              })}
             </TableBody>
           </Table>
         </CardContent>
@@ -575,49 +584,58 @@ export default function AdminFinal() {
                 <TableRow>
                   <TableHead>City Name</TableHead>
                   <TableHead>Slug</TableHead>
+                  <TableHead>Localities</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {countryCities.map((city) => (
-                  <TableRow key={city.id}>
-                    <TableCell className="font-medium">{city.name}</TableCell>
-                    <TableCell>
-                      <Badge variant="outline">{city.slug}</Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={city.isActive ? "default" : "secondary"}>
-                        {city.isActive ? "Active" : "Inactive"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex space-x-2">
-                        <Button 
-                          size="sm" 
-                          variant="outline"
-                          onClick={() => setViewState({ type: 'localities', cityId: city.id, cityName: city.name })}
-                        >
-                          Manage Localities
-                        </Button>
-                        <Button 
-                          size="sm" 
-                          variant="ghost"
-                          onClick={() => setEditingItem(city)}
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Button>
-                        <Button 
-                          size="sm" 
-                          variant="ghost"
-                          onClick={() => handleDelete(city.id)}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {countryCities.map((city) => {
+                  const localityCount = localities.filter(locality => locality.cityId === city.id).length;
+                  return (
+                    <TableRow key={city.id}>
+                      <TableCell className="font-medium">{city.name}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline">{city.slug}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="secondary" className="bg-green-100 text-green-800">
+                          {localityCount} {localityCount === 1 ? 'locality' : 'localities'}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={city.isActive ? "default" : "secondary"}>
+                          {city.isActive ? "Active" : "Inactive"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex space-x-2">
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            onClick={() => setViewState({ type: 'localities', cityId: city.id, cityName: city.name })}
+                          >
+                            Manage Localities
+                          </Button>
+                          <Button 
+                            size="sm" 
+                            variant="ghost"
+                            onClick={() => setEditingItem(city)}
+                          >
+                            <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button 
+                            size="sm" 
+                            variant="ghost"
+                            onClick={() => handleDelete(city.id)}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </CardContent>
@@ -655,24 +673,32 @@ export default function AdminFinal() {
                 <TableRow>
                   <TableHead>Category Name</TableHead>
                   <TableHead>Slug</TableHead>
+                  <TableHead>Subcategories</TableHead>
                   <TableHead>Sort Order</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {parentCategories.map((category) => (
-                  <TableRow key={category.id}>
-                    <TableCell className="font-medium">{category.name}</TableCell>
-                    <TableCell>
-                      <Badge variant="outline">{category.slug}</Badge>
-                    </TableCell>
-                    <TableCell>{category.sortOrder}</TableCell>
-                    <TableCell>
-                      <Badge variant={category.isActive ? "default" : "secondary"}>
-                        {category.isActive ? "Active" : "Inactive"}
-                      </Badge>
-                    </TableCell>
+                {parentCategories.map((category) => {
+                  const childCount = categories.filter(c => c.parentId === category.id && c.level === 1).length;
+                  return (
+                    <TableRow key={category.id}>
+                      <TableCell className="font-medium">{category.name}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline">{category.slug}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="secondary" className="bg-purple-100 text-purple-800">
+                          {childCount} {childCount === 1 ? 'subcategory' : 'subcategories'}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>{category.sortOrder}</TableCell>
+                      <TableCell>
+                        <Badge variant={category.isActive ? "default" : "secondary"}>
+                          {category.isActive ? "Active" : "Inactive"}
+                        </Badge>
+                      </TableCell>
                     <TableCell>
                       <div className="flex space-x-2">
                         <Button 
@@ -699,7 +725,8 @@ export default function AdminFinal() {
                       </div>
                     </TableCell>
                   </TableRow>
-                ))}
+                  );
+                })}
               </TableBody>
             </Table>
           </CardContent>
