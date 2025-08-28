@@ -277,7 +277,8 @@ export default function AdminFinal() {
             variant="ghost"
             size="sm"
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="lg:hidden"
+            className="hover:bg-gray-100"
+            title={sidebarOpen ? 'Hide Sidebar' : 'Show Sidebar'}
           >
             {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </Button>
@@ -326,8 +327,8 @@ export default function AdminFinal() {
   const renderSidebar = () => (
     <div className={`bg-gray-900 text-white transition-all duration-300 ${
       sidebarOpen ? 'w-64' : 'w-16'
-    } lg:w-64`}>
-      <div className="p-6">
+    } flex-shrink-0`}>
+      <div className={`${sidebarOpen ? 'p-6' : 'p-3'} transition-all duration-300`}>
         <nav className="space-y-2">
           {sidebarItems.map((item) => {
             const Icon = item.icon;
@@ -340,17 +341,16 @@ export default function AdminFinal() {
               <button
                 key={item.id}
                 onClick={() => handleMenuClick(item.id)}
-                className={`w-full flex items-center px-3 py-3 text-left rounded-lg transition-colors ${
+                className={`w-full flex items-center ${sidebarOpen ? 'px-3' : 'px-2 justify-center'} py-3 text-left rounded-lg transition-colors ${
                   isActive
                     ? "bg-purple-600 text-white"
                     : "text-gray-300 hover:bg-gray-800 hover:text-white"
                 }`}
                 data-testid={`nav-${item.id}`}
+                title={!sidebarOpen ? item.label : ''}
               >
-                <Icon className="w-5 h-5 mr-3 flex-shrink-0" />
-                <span className={`${sidebarOpen ? 'block' : 'hidden'} lg:block`}>
-                  {item.label}
-                </span>
+                <Icon className="w-5 h-5 flex-shrink-0" />
+                {sidebarOpen && <span className="ml-3">{item.label}</span>}
               </button>
             );
           })}
@@ -761,8 +761,8 @@ export default function AdminFinal() {
         {renderSidebar()}
         
         {/* Main Content */}
-        <div className="flex-1 overflow-auto">
-          <div className="p-8">
+        <div className="flex-1 overflow-auto bg-gray-50">
+          <div className={`transition-all duration-300 ${sidebarOpen ? 'p-8' : 'p-4 md:p-8'}`}>
             {renderContent()}
           </div>
         </div>
