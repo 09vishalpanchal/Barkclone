@@ -18,7 +18,7 @@ import {
   Plus, Edit, Trash2, MapPin, Settings, ArrowLeft, ChevronRight, 
   BarChart3, User, LogOut, Lock, Home, Menu, X, FileText, ChevronDown, ChevronUp,
   Users, Bell, CreditCard, Filter, TrendingUp, Clock, MessageSquare, Mail, Smartphone,
-  ArrowUpDown, ArrowUp, ArrowDown 
+  ArrowUpDown, ArrowUp, ArrowDown, Search, Eye, UserCheck
 } from "lucide-react";
 import type { 
   ServiceCategory, 
@@ -36,6 +36,7 @@ type ViewState =
   | { type: 'parent-categories' }
   | { type: 'child-categories'; parentId: string; parentName: string }
   | { type: 'leads'; categoryId?: string; categoryName?: string }
+  | { type: 'contact-leads' }
   | { type: 'professionals' }
   | { type: 'site-settings' }
   | { type: 'notification-settings' }
@@ -45,7 +46,8 @@ const sidebarItems = [
   { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
   { id: 'locations', label: 'Locations', icon: MapPin },
   { id: 'categories', label: 'Categories', icon: Settings },
-  { id: 'leads', label: 'Leads', icon: User },
+  { id: 'leads', label: 'Popup Leads', icon: FileText },
+  { id: 'contact-leads', label: 'Contact Leads', icon: MessageSquare },
   { id: 'professionals', label: 'Professionals', icon: Users },
   { 
     id: 'settings', 
@@ -65,6 +67,14 @@ export default function AdminFinal() {
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  
+  // Shared state for all lead management sections
+  const [professionalSearchTerm, setProfessionalSearchTerm] = useState("");
+  const [professionalVerificationFilter, setProfessionalVerificationFilter] = useState("all");
+  const [selectedProfessional, setSelectedProfessional] = useState<Professional | null>(null);
+  const [contactLeadSearchTerm, setContactLeadSearchTerm] = useState("");
+  const [contactLeadStatusFilter, setContactLeadStatusFilter] = useState("all");
+  const [selectedContactLead, setSelectedContactLead] = useState<any>(null);
   const [leadFormDialog, setLeadFormDialog] = useState<{
     open: boolean;
     categoryId: string;
@@ -112,6 +122,10 @@ export default function AdminFinal() {
 
   const { data: professionals = [] } = useQuery<Professional[]>({
     queryKey: ["/api/admin/professionals"],
+  });
+
+  const { data: contactLeads = [] } = useQuery({
+    queryKey: ["/api/admin/contact-leads"],
   });
 
   // Mutations (same as before)
@@ -293,6 +307,9 @@ export default function AdminFinal() {
         break;
       case 'leads':
         setViewState({ type: 'leads' });
+        break;
+      case 'contact-leads':
+        setViewState({ type: 'contact-leads' });
         break;
       case 'professionals':
         setViewState({ type: 'professionals' });
@@ -1095,8 +1112,8 @@ export default function AdminFinal() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Leads Management</h1>
-            <p className="text-gray-600">Manage customer leads and inquiries</p>
+            <h1 className="text-2xl font-bold text-gray-900">Popup Leads Management</h1>
+            <p className="text-gray-600">Manage service quote requests from popup forms</p>
           </div>
         </div>
 
@@ -1331,17 +1348,13 @@ export default function AdminFinal() {
   };
 
   const renderProfessionals = () => {
-    const [searchTerm, setSearchTerm] = useState("");
-    const [verificationFilter, setVerificationFilter] = useState("all");
-    const [selectedProfessional, setSelectedProfessional] = useState<Professional | null>(null);
-    
     const filteredProfessionals = professionals.filter((prof: Professional) => {
-      const matchesSearch = prof.businessName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           prof.serviceCategory.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           prof.location.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesVerification = verificationFilter === "all" || 
-                                 (verificationFilter === "verified" && prof.isVerified) ||
-                                 (verificationFilter === "unverified" && !prof.isVerified);
+      const matchesSearch = prof.businessName.toLowerCase().includes(professionalSearchTerm.toLowerCase()) ||
+                           prof.serviceCategory.toLowerCase().includes(professionalSearchTerm.toLowerCase()) ||
+                           prof.location.toLowerCase().includes(professionalSearchTerm.toLowerCase());
+      const matchesVerification = professionalVerificationFilter === "all" || 
+                                 (professionalVerificationFilter === "verified" && prof.isVerified) ||
+                                 (professionalVerificationFilter === "unverified" && !prof.isVerified);
       return matchesSearch && matchesVerification;
     });
 
@@ -1428,12 +1441,12 @@ export default function AdminFinal() {
                   <Search className="w-4 h-4 text-gray-500" />
                   <Input
                     placeholder="Search professionals..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
+                    value={professionalSearchTerm}
+                    onChange={(e) => setProfessionalSearchTerm(e.target.value)}
                     className="w-64"
                   />
                 </div>
-                <Select value={verificationFilter} onValueChange={setVerificationFilter}>
+                <Select value={professionalVerificationFilter} onValueChange={setProfessionalVerificationFilter}>
                   <SelectTrigger className="w-48">
                     <SelectValue placeholder="Filter by status" />
                   </SelectTrigger>
@@ -1569,6 +1582,257 @@ export default function AdminFinal() {
                       <Badge key={index} variant="outline">{area}</Badge>
                     ))}
                   </div>
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+      </div>
+    );
+  };
+
+  const renderContactLeads = () => {
+    const filteredContactLeads = contactLeads.filter((lead: any) => {
+      const matchesSearch = lead.name?.toLowerCase().includes(contactLeadSearchTerm.toLowerCase()) ||
+                           lead.email?.toLowerCase().includes(contactLeadSearchTerm.toLowerCase()) ||
+                           lead.subject?.toLowerCase().includes(contactLeadSearchTerm.toLowerCase());
+      const matchesStatus = contactLeadStatusFilter === "all" || lead.status === contactLeadStatusFilter;
+      return matchesSearch && matchesStatus;
+    });
+
+    const unreadCount = contactLeads.filter((lead: any) => lead.status === "unread").length;
+    const repliedCount = contactLeads.filter((lead: any) => lead.status === "replied").length;
+
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Contact Leads Management</h1>
+            <p className="text-gray-600">Manage contact form submissions and inquiries</p>
+          </div>
+        </div>
+
+        {/* Quick Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-blue-100 rounded-lg">
+                  <MessageSquare className="w-6 h-6 text-blue-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">Total Messages</p>
+                  <p className="text-2xl font-bold text-gray-900">{contactLeads.length}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-orange-100 rounded-lg">
+                  <Mail className="w-6 h-6 text-orange-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">Unread</p>
+                  <p className="text-2xl font-bold text-gray-900">{unreadCount}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-green-100 rounded-lg">
+                  <Users className="w-6 h-6 text-green-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">Replied</p>
+                  <p className="text-2xl font-bold text-gray-900">{repliedCount}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-purple-100 rounded-lg">
+                  <Clock className="w-6 h-6 text-purple-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">Today</p>
+                  <p className="text-2xl font-bold text-gray-900">
+                    {contactLeads.filter((lead: any) => {
+                      const today = new Date().toDateString();
+                      return new Date(lead.createdAt).toDateString() === today;
+                    }).length}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Filters and Table */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle>Contact Messages ({filteredContactLeads.length})</CardTitle>
+              <div className="flex items-center space-x-3">
+                <div className="flex items-center space-x-2">
+                  <Search className="w-4 h-4 text-gray-500" />
+                  <Input
+                    placeholder="Search messages..."
+                    value={contactLeadSearchTerm}
+                    onChange={(e) => setContactLeadSearchTerm(e.target.value)}
+                    className="w-64"
+                  />
+                </div>
+                <Select value={contactLeadStatusFilter} onValueChange={setContactLeadStatusFilter}>
+                  <SelectTrigger className="w-48">
+                    <SelectValue placeholder="Filter by status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Status</SelectItem>
+                    <SelectItem value="unread">Unread</SelectItem>
+                    <SelectItem value="read">Read</SelectItem>
+                    <SelectItem value="replied">Replied</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-0">
+            {filteredContactLeads.length === 0 ? (
+              <div className="p-8 text-center">
+                <MessageSquare className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">No contact messages yet</h3>
+                <p className="text-gray-500">Contact form submissions will appear here</p>
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Contact</TableHead>
+                    <TableHead>Subject</TableHead>
+                    <TableHead>Message</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredContactLeads.map((lead: any) => (
+                    <TableRow key={lead.id}>
+                      <TableCell>
+                        <div>
+                          <p className="font-medium text-gray-900">{lead.name}</p>
+                          <p className="text-sm text-gray-500">{lead.email}</p>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <p className="font-medium">{lead.subject}</p>
+                      </TableCell>
+                      <TableCell>
+                        <p className="text-sm text-gray-600 truncate max-w-xs">
+                          {lead.message}
+                        </p>
+                      </TableCell>
+                      <TableCell>
+                        <p className="text-sm text-gray-500">
+                          {new Date(lead.createdAt).toLocaleDateString()}
+                        </p>
+                      </TableCell>
+                      <TableCell>
+                        <Badge 
+                          className={
+                            lead.status === "unread" ? "bg-orange-100 text-orange-800" :
+                            lead.status === "replied" ? "bg-green-100 text-green-800" :
+                            "bg-blue-100 text-blue-800"
+                          }
+                        >
+                          {lead.status || "unread"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setSelectedContactLead(lead)}
+                        >
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Contact Lead Details Dialog */}
+        <Dialog open={!!selectedContactLead} onOpenChange={() => setSelectedContactLead(null)}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Contact Message Details</DialogTitle>
+            </DialogHeader>
+            {selectedContactLead && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>Name</Label>
+                    <p className="font-medium">{selectedContactLead.name}</p>
+                  </div>
+                  <div>
+                    <Label>Email</Label>
+                    <p className="font-medium">{selectedContactLead.email}</p>
+                  </div>
+                  <div>
+                    <Label>Phone</Label>
+                    <p className="font-medium">{selectedContactLead.phone || "Not provided"}</p>
+                  </div>
+                  <div>
+                    <Label>Date Submitted</Label>
+                    <p className="font-medium">
+                      {new Date(selectedContactLead.createdAt).toLocaleString()}
+                    </p>
+                  </div>
+                </div>
+                
+                <div>
+                  <Label>Subject</Label>
+                  <p className="font-medium mt-1">{selectedContactLead.subject}</p>
+                </div>
+                
+                <div>
+                  <Label>Message</Label>
+                  <div className="bg-gray-50 p-4 rounded-lg mt-1">
+                    <p className="text-gray-700">{selectedContactLead.message}</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-center space-x-2 pt-4 border-t">
+                  <Label>Status</Label>
+                  <Select 
+                    value={selectedContactLead.status || "unread"} 
+                    onValueChange={(value) => {
+                      // Here you could add API call to update status
+                      console.log("Update status to:", value);
+                    }}
+                  >
+                    <SelectTrigger className="w-32">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="unread">Unread</SelectItem>
+                      <SelectItem value="read">Read</SelectItem>
+                      <SelectItem value="replied">Replied</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
             )}
@@ -1834,6 +2098,8 @@ export default function AdminFinal() {
         return renderChildCategories();
       case 'leads':
         return renderLeads();
+      case 'contact-leads':
+        return renderContactLeads();
       case 'professionals':
         return renderProfessionals();
       case 'site-settings':
