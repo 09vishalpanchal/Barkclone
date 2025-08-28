@@ -158,7 +158,7 @@ export default function ExploreMenu({ className = "" }: ExploreMenuProps) {
   };
 
   const renderMainCategories = () => (
-    <div className="min-w-[320px] max-h-96 overflow-y-auto">
+    <div className="w-[320px] max-h-96 overflow-y-auto">
       <div className="py-2">
         <div className="px-4 py-2">
           <div className="text-sm font-semibold text-gray-900 mb-1">Browse by Category</div>
@@ -185,7 +185,7 @@ export default function ExploreMenu({ className = "" }: ExploreMenuProps) {
   );
 
   const renderCategoryView = () => (
-    <div className="min-w-[320px] max-h-96 overflow-y-auto">
+    <div className="w-[320px] max-h-96 overflow-y-auto">
       {/* Header with back button */}
       <div className="flex items-center p-3 border-b bg-gray-50">
         <Button
@@ -223,7 +223,7 @@ export default function ExploreMenu({ className = "" }: ExploreMenuProps) {
   );
 
   const renderSubcategoryView = () => (
-    <div className="min-w-[320px] max-h-96 overflow-y-auto">
+    <div className="w-[320px] max-h-96 overflow-y-auto">
       {/* Header with back button */}
       <div className="flex items-center p-3 border-b bg-gray-50">
         <Button
@@ -308,19 +308,8 @@ export default function ExploreMenu({ className = "" }: ExploreMenuProps) {
         className="p-0 overflow-hidden"
         onCloseAutoFocus={(e) => e.preventDefault()}
       >
-        <div className="relative overflow-hidden">
-          <div 
-            className="transition-transform duration-200 ease-out"
-            style={{
-              transform: `translateX(${currentView === 'main' ? '0%' : currentView === 'category' ? '-100%' : '-200%'})`
-            }}
-          >
-            <div className="flex">
-              <div className="flex-shrink-0">{renderMainCategories()}</div>
-              <div className="flex-shrink-0">{renderCategoryView()}</div>
-              <div className="flex-shrink-0">{renderSubcategoryView()}</div>
-            </div>
-          </div>
+        <div className="overflow-hidden">
+          {renderCurrentView()}
         </div>
       </DropdownMenuContent>
     </DropdownMenu>

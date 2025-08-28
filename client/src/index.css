@@ -119,3 +119,19 @@
 .multistep-progress {
   background: linear-gradient(90deg, #8b5cf6 0%, #a855f7 100%);
 }
+
+/* Custom animations for explore menu */
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.animate-slideInRight {
+  animation: slideInRight 0.2s ease-out;
+}
