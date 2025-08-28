@@ -410,6 +410,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Dynamic form fields API endpoints
+  app.get("/api/categories/:categoryId/form-fields", async (req, res) => {
+    try {
+      const fields = await storage.getLeadFormFieldsByCategory(req.params.categoryId);
+      res.json(fields);
+    } catch (error) {
+      console.error("Error fetching form fields:", error);
+      res.status(500).json({ message: "Failed to fetch form fields" });
+    }
+  });
+
+  app.post("/api/categories/:categoryId/form-fields", async (req, res) => {
+    try {
+      const field = await storage.createLeadFormField({
+        ...req.body,
+        categoryId: req.params.categoryId
+      });
+      res.json(field);
+    } catch (error) {
+      console.error("Error creating form field:", error);
+      res.status(500).json({ message: "Failed to create form field" });
+    }
+  });
+
+  app.patch("/api/form-fields/:id", async (req, res) => {
+    try {
+      const field = await storage.updateLeadFormField(req.params.id, req.body);
+      res.json(field);
+    } catch (error) {
+      console.error("Error updating form field:", error);
+      res.status(500).json({ message: "Failed to update form field" });
+    }
+  });
+
+  app.delete("/api/form-fields/:id", async (req, res) => {
+    try {
+      await storage.deleteLeadFormField(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting form field:", error);
+      res.status(500).json({ message: "Failed to delete form field" });
+    }
+  });
+
+  // Leads API endpoints
+  app.post("/api/leads", async (req, res) => {
+    try {
+      const lead = await storage.createLead(req.body);
+      res.json(lead);
+    } catch (error) {
+      console.error("Error creating lead:", error);
+      res.status(500).json({ message: "Failed to create lead" });
+    }
+  });
+
+  app.get("/api/admin/leads", async (req, res) => {
+    try {
+      const leads = await storage.getLeads();
+      res.json(leads);
+    } catch (error) {
+      console.error("Error fetching leads:", error);
+      res.status(500).json({ message: "Failed to fetch leads" });
+    }
+  });
+
+  app.get("/api/admin/leads/category/:categoryId", async (req, res) => {
+    try {
+      const leads = await storage.getLeadsByCategory(req.params.categoryId);
+      res.json(leads);
+    } catch (error) {
+      console.error("Error fetching leads by category:", error);
+      res.status(500).json({ message: "Failed to fetch leads" });
+    }
+  });
+
+  app.patch("/api/admin/leads/:id", async (req, res) => {
+    try {
+      const lead = await storage.updateLead(req.params.id, req.body);
+      res.json(lead);
+    } catch (error) {
+      console.error("Error updating lead:", error);
+      res.status(500).json({ message: "Failed to update lead" });
+    }
+  });
+
   // Seed dummy data route
   app.post("/api/seed", async (req, res) => {
     try {

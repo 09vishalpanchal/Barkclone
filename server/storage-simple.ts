@@ -17,6 +17,10 @@ import {
   type InsertCity,
   type Locality,
   type InsertLocality,
+  type LeadFormField,
+  type InsertLeadFormField,
+  type Lead,
+  type InsertLead,
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -30,6 +34,8 @@ export class SimpleStorage {
   private countries = new Map<string, Country>();
   private cities = new Map<string, City>();
   private localities = new Map<string, Locality>();
+  private leadFormFields: LeadFormField[] = [];
+  private leads: Lead[] = [];
 
   constructor() {
     this.initializeData();
@@ -1507,6 +1513,87 @@ export class SimpleStorage {
     const updated = { ...existing, ...updates, updatedAt: new Date() };
     this.quotes.set(id, updated);
     return updated;
+  }
+
+  // Lead Form Fields Management
+  async createLeadFormField(data: InsertLeadFormField): Promise<LeadFormField> {
+    const field: LeadFormField = {
+      id: randomUUID(),
+      ...data,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+
+    this.leadFormFields.push(field);
+    return field;
+  }
+
+  async getLeadFormFieldsByCategory(categoryId: string): Promise<LeadFormField[]> {
+    return this.leadFormFields
+      .filter(f => f.categoryId === categoryId && f.isActive)
+      .sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0));
+  }
+
+  async updateLeadFormField(id: string, updates: Partial<InsertLeadFormField>): Promise<LeadFormField> {
+    const fieldIndex = this.leadFormFields.findIndex(f => f.id === id);
+    if (fieldIndex === -1) {
+      throw new Error("Form field not found");
+    }
+
+    this.leadFormFields[fieldIndex] = {
+      ...this.leadFormFields[fieldIndex],
+      ...updates,
+      updatedAt: new Date(),
+    };
+
+    return this.leadFormFields[fieldIndex];
+  }
+
+  async deleteLeadFormField(id: string): Promise<void> {
+    const index = this.leadFormFields.findIndex(f => f.id === id);
+    if (index === -1) {
+      throw new Error("Form field not found");
+    }
+
+    this.leadFormFields.splice(index, 1);
+  }
+
+  // Leads Management
+  async createLead(data: InsertLead): Promise<Lead> {
+    const lead: Lead = {
+      id: randomUUID(),
+      ...data,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+
+    this.leads.push(lead);
+    return lead;
+  }
+
+  async getLeads(): Promise<Lead[]> {
+    return this.leads.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
+  async getLeadsByCategory(categoryId: string): Promise<Lead[]> {
+    return this.leads
+      .filter(l => l.categoryId === categoryId)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
+  async updateLead(id: string, updates: Partial<InsertLead>): Promise<Lead> {
+    const leadIndex = this.leads.findIndex(l => l.id === id);
+    if (leadIndex === -1) {
+      throw new Error("Lead not found");
+    }
+
+    this.leads[leadIndex] = {
+      ...this.leads[leadIndex],
+      ...updates,
+      updatedAt: new Date(),
+    };
+
+    return this.leads[leadIndex];
   }
 
   async seedData(): Promise<void> {

@@ -4,13 +4,14 @@ import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import MultistepQuoteForm from "@/components/multistep-quote-form";
+import DynamicQuoteForm from "@/components/dynamic-quote-form";
 
 interface SearchSuggestion {
   id: string;
   name: string;
   type: "service" | "location";
   category?: string;
+  parentName?: string;
 }
 
 interface AutocompleteSearchProps {
@@ -26,25 +27,26 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
   const [showQuoteForm, setShowQuoteForm] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
 
-  const { data: suggestions = [] } = useQuery({
+  const { data: suggestions = [] } = useQuery<SearchSuggestion[]>({
     queryKey: ["/api/search/suggestions", query],
     enabled: query.length > 2,
     staleTime: 5 * 60 * 1000,
   });
 
-  const { data: categories = [] } = useQuery({
+  const { data: categories = [] } = useQuery<any[]>({
     queryKey: ["/api/categories"],
     staleTime: 30 * 60 * 1000,
   });
 
   // Use suggestions from API when available, fallback to categories for search functionality
-  const filteredSuggestions = query.length > 2 ? suggestions : [];
+  const filteredSuggestions: SearchSuggestion[] = query.length > 2 ? suggestions : [];
   
-  // Debug logging
-  console.log("Query:", query, "Length:", query.length);
-  console.log("Suggestions:", suggestions);
-  console.log("Filtered suggestions:", filteredSuggestions);
-  console.log("Is open:", isOpen);
+  // Keep dropdown open when we have suggestions
+  useEffect(() => {
+    if (query.length > 2 && filteredSuggestions.length > 0) {
+      setIsOpen(true);
+    }
+  }, [filteredSuggestions, query]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -71,7 +73,7 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
   const handleSearch = () => {
     if (query.trim()) {
       // If it matches a service category, show quote form
-      const serviceMatch = categories?.find((cat: any) => 
+      const serviceMatch = categories.find((cat: any) => 
         cat.name.toLowerCase().includes(query.toLowerCase()) && cat.isActive
       );
       
@@ -166,10 +168,11 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
             </p>
           </DialogHeader>
           {selectedSuggestion && (
-            <MultistepQuoteForm
-              serviceName={selectedSuggestion.name}
-              serviceCategory={selectedSuggestion.id}
-              onSuccess={() => setShowQuoteForm(false)}
+            <DynamicQuoteForm
+              categoryId={selectedSuggestion.id}
+              categoryName={selectedSuggestion.name}
+              onClose={() => setShowQuoteForm(false)}
+              onComplete={(leadId) => console.log("Lead created:", leadId)}
             />
           )}
         </DialogContent>
