@@ -10,6 +10,7 @@ import Professionals from "@/pages/professionals";
 import ProfessionalProfile from "@/pages/professional-profile";
 import LocationPage from "@/pages/location";
 import ServiceDetailPage from "@/pages/service-detail";
+import CategoryCityPage from "@/pages/category-city";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -22,6 +23,7 @@ function Router() {
         <Route path="/services/:slug?" component={Services} />
         <Route path="/professionals" component={Professionals} />
         <Route path="/professional/:id" component={ProfessionalProfile} />
+        <Route path="/location/:country/:city/:category" component={CategoryCityPage} />
         <Route path="/location/:country/:state?/:city?" component={LocationPage} />
         <Route component={NotFound} />
       </Switch>
