@@ -1,84 +1,137 @@
-import { Link } from "wouter";
-import { Search } from "lucide-react";
 import { useState } from "react";
+import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import AutocompleteSearch from "@/components/autocomplete-search";
-import ExploreMenu from "@/components/explore-menu";
+import { Input } from "@/components/ui/input";
+import { 
+  Search, 
+  Menu, 
+  X, 
+  User, 
+  ChevronDown 
+} from "lucide-react";
 
 export default function Header() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [location, setLocation] = useLocation();
+
   return (
-    <>
-      {/* Desktop Header */}
-      <header className="hidden lg:block bg-white border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            {/* Left side - Logo and Explore */}
-            <div className="flex items-center space-x-8">
-              <Link href="/">
-                <div className="flex items-center space-x-2">
-                  <div className="w-8 h-8 bg-primary rounded-md flex items-center justify-center">
-                    <span className="text-white font-bold text-lg">B</span>
-                  </div>
-                  <span className="text-xl font-bold text-gray-900">bark</span>
-                </div>
-              </Link>
-              <ExploreMenu />
+    <header className="bg-white shadow-sm border-b sticky top-0 z-50">
+      <div className="container mx-auto px-4">
+        <div className="flex items-center justify-between h-16">
+          {/* Logo */}
+          <Link href="/" className="flex items-center space-x-2">
+            <div className="w-8 h-8 bg-blue-600 rounded flex items-center justify-center">
+              <span className="text-white font-bold text-lg">B</span>
             </div>
+            <span className="text-xl font-bold text-gray-900">Bark</span>
+          </Link>
 
-            {/* Center - Search */}
-            <div className="flex-1 max-w-lg mx-8">
-              <AutocompleteSearch placeholder="What service do you need?" />
-            </div>
-
-            {/* Right side - Login and Join */}
-            <div className="flex items-center space-x-4">
-              <Button variant="ghost" size="sm" data-testid="nav-login">
-                Login
-              </Button>
-              <Button 
-                className="bg-primary hover:bg-primary/90 text-white px-6" 
-                size="sm" 
-                data-testid="nav-join-professional"
-              >
-                Join as a Professional!
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Mobile Header */}
-      <header className="lg:hidden bg-white border-b border-gray-200 sticky top-0 z-50">
-        <div className="px-4">
-          <div className="flex justify-between items-center h-14">
-            {/* Logo */}
-            <Link href="/">
-              <div className="flex items-center space-x-2">
-                <div className="w-6 h-6 bg-primary rounded-md flex items-center justify-center">
-                  <span className="text-white font-bold text-sm">B</span>
-                </div>
-                <span className="text-lg font-bold text-gray-900">bark</span>
-              </div>
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center space-x-8">
+            <Link href="/services" className="text-gray-600 hover:text-blue-600">
+              Services
             </Link>
+            <Link href="/professionals" className="text-gray-600 hover:text-blue-600">
+              Professionals
+            </Link>
+            <Link href="/about" className="text-gray-600 hover:text-blue-600">
+              About
+            </Link>
+          </nav>
 
-            {/* Mobile Menu and Search */}
-            <div className="flex items-center space-x-3">
-              <ExploreMenu />
-              <Button variant="ghost" size="sm" data-testid="mobile-search-button">
-                <Search className="h-5 w-5" />
-              </Button>
-              <Button variant="ghost" size="sm" data-testid="mobile-login">
-                Login
-              </Button>
+          {/* Search Bar - Desktop */}
+          <div className="hidden lg:flex items-center max-w-md">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Input
+                type="text"
+                placeholder="What service do you need?"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10 pr-4 h-10"
+                data-testid="header-search-input"
+              />
             </div>
           </div>
 
-          {/* Mobile Search Bar */}
-          <div className="pb-3">
-            <AutocompleteSearch className="w-full" placeholder="What service do you need?" />
+          {/* Right Side Actions */}
+          <div className="flex items-center space-x-4">
+            {/* Join/Login */}
+            <div className="hidden md:flex items-center space-x-2">
+              <Button variant="ghost" size="sm" data-testid="button-login">
+                Log in
+              </Button>
+              <Button size="sm" className="bg-orange-500 hover:bg-orange-600" data-testid="button-join">
+                Join
+              </Button>
+            </div>
+
+            {/* Mobile menu button */}
+            <Button
+              variant="ghost"
+              size="sm"
+              className="md:hidden"
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              data-testid="button-mobile-menu"
+            >
+              {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </Button>
           </div>
         </div>
-      </header>
-    </>
+
+        {/* Mobile Search Bar */}
+        <div className="lg:hidden pb-4">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <Input
+              type="text"
+              placeholder="What service do you need?"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 pr-4 h-10 w-full"
+              data-testid="mobile-search-input"
+            />
+          </div>
+        </div>
+
+        {/* Mobile Menu */}
+        {isMenuOpen && (
+          <div className="md:hidden border-t bg-white py-4">
+            <nav className="flex flex-col space-y-4">
+              <Link 
+                href="/services" 
+                className="text-gray-600 hover:text-blue-600 px-2 py-1"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Services
+              </Link>
+              <Link 
+                href="/professionals" 
+                className="text-gray-600 hover:text-blue-600 px-2 py-1"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Professionals
+              </Link>
+              <Link 
+                href="/about" 
+                className="text-gray-600 hover:text-blue-600 px-2 py-1"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                About
+              </Link>
+              <div className="flex flex-col space-y-2 px-2 pt-4 border-t">
+                <Button variant="outline" size="sm" className="w-full justify-start">
+                  Log in
+                </Button>
+                <Button size="sm" className="w-full justify-start bg-orange-500 hover:bg-orange-600">
+                  Join
+                </Button>
+              </div>
+            </nav>
+          </div>
+        )}
+      </div>
+    </header>
   );
 }
