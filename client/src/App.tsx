@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Header from "@/components/header";
+import Footer from "@/components/footer";
 import Home from "@/pages/home";
 import Services from "@/pages/services";
 import Professionals from "@/pages/professionals";
@@ -30,48 +31,49 @@ function Router() {
           <div>
             <Header />
             <Home />
+            <Footer />
           </div>
         )} />
         
         {/* Direct Country URL Structure - All with Header */}
         <Route path="/:country" component={() => (
-          <div><Header /><CategoryLocation /></div>
+          <div><Header /><CategoryLocation /><Footer /></div>
         )} />
         
         <Route path="/:country/:category" component={() => (
-          <div><Header /><CategoryLocation /></div>
+          <div><Header /><CategoryLocation /><Footer /></div>
         )} />
         
         <Route path="/:country/:category/:city" component={() => (
-          <div><Header /><CategoryLocation /></div>
+          <div><Header /><CategoryLocation /><Footer /></div>
         )} />
         
         <Route path="/:country/:category/:city/:locality" component={() => (
-          <div><Header /><CategoryLocation /></div>
+          <div><Header /><CategoryLocation /><Footer /></div>
         )} />
         
         {/* Legacy routes - All with Header */}
         <Route path="/services/:category/:service?" component={() => (
-          <div><Header /><ServiceDetailPage /></div>
+          <div><Header /><ServiceDetailPage /><Footer /></div>
         )} />
         <Route path="/services/:slug?" component={() => (
-          <div><Header /><Services /></div>
+          <div><Header /><Services /><Footer /></div>
         )} />
         <Route path="/professionals" component={() => (
-          <div><Header /><Professionals /></div>
+          <div><Header /><Professionals /><Footer /></div>
         )} />
         <Route path="/professional/:id" component={() => (
-          <div><Header /><ProfessionalProfile /></div>
+          <div><Header /><ProfessionalProfile /><Footer /></div>
         )} />
         <Route path="/location/:country/:city/:category" component={() => (
-          <div><Header /><CategoryCityPage /></div>
+          <div><Header /><CategoryCityPage /><Footer /></div>
         )} />
         <Route path="/location/:country/:state?/:city?" component={() => (
-          <div><Header /><LocationPage /></div>
+          <div><Header /><LocationPage /><Footer /></div>
         )} />
         
         <Route component={() => (
-          <div><Header /><NotFound /></div>
+          <div><Header /><NotFound /><Footer /></div>
         )} />
       </Switch>
     </div>
