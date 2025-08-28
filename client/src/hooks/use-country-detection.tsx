@@ -54,10 +54,7 @@ export function useCountryDetection() {
         setCurrentCountry(detectedCountry);
         localStorage.setItem('selectedCountry', detectedCountry.code);
         
-        // Redirect to country-specific page if not already there
-        if (!window.location.pathname.startsWith(`/location/${detectedCountry.code}`)) {
-          setLocation(`/location/${detectedCountry.code}`);
-        }
+        // Don't auto-redirect here, let the component handle it
       } else {
         // Fallback to US if detection fails
         const defaultCountry = supportedCountries[0];
@@ -75,12 +72,14 @@ export function useCountryDetection() {
     }
   };
 
-  const changeCountry = (countryCode: string) => {
+  const changeCountry = (countryCode: string, redirect: boolean = true) => {
     const country = supportedCountries.find(c => c.code === countryCode);
     if (country) {
       setCurrentCountry(country);
       localStorage.setItem('selectedCountry', country.code);
-      setLocation(`/location/${country.code}`);
+      if (redirect) {
+        setLocation(`/${country.code}`);
+      }
     }
   };
 

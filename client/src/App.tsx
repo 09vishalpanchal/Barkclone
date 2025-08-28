@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 import Home from "@/pages/home";
+import CountryHome from "@/pages/country-home";
 import Services from "@/pages/services";
 import Professionals from "@/pages/professionals";
 import ProfessionalProfile from "@/pages/professional-profile";
@@ -37,7 +38,7 @@ function Router() {
         
         {/* Direct Country URL Structure - All with Header */}
         <Route path="/:country" component={() => (
-          <div><Header /><CategoryLocation /><Footer /></div>
+          <div><Header /><CountryHome /><Footer /></div>
         )} />
         
         <Route path="/:country/:category" component={() => (
