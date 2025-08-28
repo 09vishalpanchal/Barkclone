@@ -39,26 +39,38 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
     enabled: !!categoryId,
   });
 
-  // Group fields by step
-  const steps = formFields.reduce((acc, field) => {
-    const stepNum = field.stepNumber || 1;
-    if (!acc[stepNum]) {
-      acc[stepNum] = [];
-    }
-    acc[stepNum].push(field);
-    return acc;
-  }, {} as Record<number, LeadFormField[]>);
+  // Create individual steps - one field per step
+  const allFormSteps = formFields.map(field => [field]);
+  const totalSteps = formFields.length + 4; // +4 for contact info fields (name, email, phone, location)
+  
+  // Define contact steps
+  const contactSteps = [
+    { fieldName: "name", label: "Full Name", type: "text", placeholder: "Enter your full name" },
+    { fieldName: "email", label: "Email Address", type: "email", placeholder: "Enter your email" },
+    { fieldName: "phone", label: "Phone Number", type: "tel", placeholder: "Enter your phone number" },
+    { fieldName: "location", label: "Location", type: "text", placeholder: "City, State or Postal Code" }
+  ];
+  
+  const isContactStep = currentStep >= formFields.length;
+  const currentStepFields = isContactStep ? [] : allFormSteps[currentStep] || [];
+  const currentContactField = isContactStep ? contactSteps[currentStep - formFields.length] : null;
 
-  const stepNumbers = Object.keys(steps).map(Number).sort();
-  const totalSteps = stepNumbers.length + 1; // +1 for contact info step
-  const currentStepFields = steps[stepNumbers[currentStep]] || [];
-  const isContactStep = currentStep >= stepNumbers.length;
-
-  // Create validation schema for current step
-  const createStepSchema = (fields: LeadFormField[]) => {
-    const schemaObject: Record<string, z.ZodString> = {};
-    
-    fields.forEach(field => {
+  // Create validation schema for current step (single field)
+  const createStepSchema = () => {
+    if (isContactStep && currentContactField) {
+      // Contact field validation
+      let validator: z.ZodString;
+      if (currentContactField.fieldName === "email") {
+        validator = z.string().email("Please enter a valid email");
+      } else if (currentContactField.fieldName === "phone") {
+        validator = z.string().min(10, "Please enter a valid phone number");
+      } else {
+        validator = z.string().min(1, `${currentContactField.label} is required`);
+      }
+      return z.object({ [currentContactField.fieldName]: validator });
+    } else if (currentStepFields.length > 0) {
+      // Form field validation
+      const field = currentStepFields[0];
       let validator: z.ZodString;
       
       if (field.fieldType === "email") {
@@ -73,21 +85,12 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
         validator = validator.min(1, `${field.label} is required`);
       }
       
-      schemaObject[field.fieldName] = validator;
-    });
-
-    return z.object(schemaObject);
+      return z.object({ [field.fieldName]: validator });
+    }
+    return z.object({});
   };
 
-  // Contact info schema for final step
-  const contactSchema = z.object({
-    name: z.string().min(1, "Name is required"),
-    email: z.string().email("Please enter a valid email"),
-    phone: z.string().min(10, "Please enter a valid phone number"),
-    location: z.string().min(1, "Location is required")
-  });
-
-  const currentSchema = isContactStep ? contactSchema : createStepSchema(currentStepFields);
+  const currentSchema = createStepSchema();
 
   const form = useForm({
     resolver: zodResolver(currentSchema),
@@ -152,19 +155,31 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
 
   const handleNext = () => {
     form.handleSubmit((data) => {
-      if (isContactStep) {
-        // Final submission
-        const finalContactData = { ...contactData, ...data };
-        setContactData(finalContactData);
-        submitLeadMutation.mutate({
-          categoryId,
-          formData,
-          contactInfo: finalContactData,
-          status: "new",
-          priority: "medium"
-        });
+      if (isContactStep && currentContactField) {
+        // Update contact data and move to next step
+        const updatedContactData = { ...contactData, ...data };
+        setContactData(updatedContactData);
+        
+        // Check if this is the last contact step
+        if (currentStep === totalSteps - 1) {
+          // Final submission
+          submitLeadMutation.mutate({
+            categoryId,
+            formData,
+            contactInfo: updatedContactData,
+            status: "new",
+            priority: "medium"
+          });
+        } else {
+          // Save incomplete lead and move to next contact step
+          saveIncompleteLeadMutation.mutate({
+            formData,
+            contactInfo: updatedContactData
+          });
+          setCurrentStep(prev => prev + 1);
+        }
       } else {
-        // Save current step data and move to next
+        // Save current form field data and move to next
         const updatedFormData = { ...formData, ...data };
         setFormData(updatedFormData);
         
@@ -312,76 +327,35 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
 
       {/* Form Content */}
       <div className="bg-white rounded-lg border border-gray-200 p-4">
-        <h3 className="text-lg font-semibold mb-4 text-center">
-          {isContactStep ? "Contact Information" : `${categoryName} Details`}
+        <h3 className="text-xl font-semibold mb-6 text-center">
+          {isContactStep && currentContactField ? currentContactField.label : 
+           currentStepFields.length > 0 ? currentStepFields[0].label : `${categoryName} Details`}
         </h3>
 
-        <div className="max-h-[40vh] overflow-y-auto">
-          <form className="space-y-4">
-            {isContactStep ? (
-              // Contact information fields
-              <div className="space-y-4">
-                <div className="flex items-center space-x-2 mb-3">
-                  <User className="w-4 h-4 text-primary" />
-                  <span className="font-medium text-sm">Your Contact Details</span>
-                </div>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="name">Full Name</Label>
-                  <Input
-                    id="name"
-                    placeholder="Enter your full name"
-                    {...form.register("name")}
-                    data-testid="input-name"
-                  />
-                  {form.formState.errors.name && (
-                    <p className="text-sm text-red-600">{form.formState.errors.name.message as string}</p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email Address</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="Enter your email"
-                    {...form.register("email")}
-                    data-testid="input-email"
-                  />
-                  {form.formState.errors.email && (
-                    <p className="text-sm text-red-600">{form.formState.errors.email.message as string}</p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="phone">Phone Number</Label>
-                  <Input
-                    id="phone"
-                    type="tel"
-                    placeholder="Enter your phone number"
-                    {...form.register("phone")}
-                    data-testid="input-phone"
-                  />
-                  {form.formState.errors.phone && (
-                    <p className="text-sm text-red-600">{form.formState.errors.phone.message as string}</p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="location">Location</Label>
-                  <Input
-                    id="location"
-                    placeholder="City, State or Postal Code"
-                    {...form.register("location")}
-                    data-testid="input-location"
-                  />
-                  {form.formState.errors.location && (
-                    <p className="text-sm text-red-600">{form.formState.errors.location.message as string}</p>
-                  )}
-                </div>
+        <div className="min-h-[200px] flex flex-col justify-center">
+          <form className="space-y-6">
+            {isContactStep && currentContactField ? (
+              // Single contact field
+              <div className="space-y-3">
+                <Label htmlFor={currentContactField.fieldName} className="text-base font-medium">
+                  {currentContactField.label}
+                </Label>
+                <Input
+                  id={currentContactField.fieldName}
+                  type={currentContactField.type}
+                  placeholder={currentContactField.placeholder}
+                  {...form.register(currentContactField.fieldName)}
+                  className="text-base py-3"
+                  data-testid={`input-${currentContactField.fieldName}`}
+                />
+                {form.formState.errors[currentContactField.fieldName] && (
+                  <p className="text-sm text-red-600">
+                    {form.formState.errors[currentContactField.fieldName]?.message}
+                  </p>
+                )}
               </div>
             ) : (
-              // Dynamic form fields based on category
+              // Single dynamic form field
               currentStepFields.map(renderField)
             )}
           </form>
@@ -418,14 +392,14 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
             data-testid="button-next"
           >
             <span>
-              {isContactStep 
+              {currentStep === totalSteps - 1
                 ? submitLeadMutation.isPending 
                   ? "Submitting..." 
                   : "Get Quotes"
-                : "Next"
+                : "Continue"
               }
             </span>
-            {isContactStep ? (
+            {currentStep === totalSteps - 1 ? (
               <Check className="w-4 h-4" />
             ) : (
               <ChevronRight className="w-4 h-4" />

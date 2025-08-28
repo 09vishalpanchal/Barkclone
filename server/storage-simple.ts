@@ -39,6 +39,7 @@ export class SimpleStorage {
 
   constructor() {
     this.initializeData();
+    this.seedFormFields();
   }
 
   private initializeData() {
@@ -1594,6 +1595,66 @@ export class SimpleStorage {
     };
 
     return this.leads[leadIndex];
+  }
+
+  // Seed sample form fields for testing
+  private seedFormFields() {
+    // Get plumbing category ID
+    const plumbingCategory = Array.from(this.serviceCategories.values())
+      .find(cat => cat.name.toLowerCase().includes('plumbing'));
+    
+    if (plumbingCategory) {
+      // Add sample form fields for plumbing
+      const fields = [
+        {
+          id: randomUUID(),
+          categoryId: plumbingCategory.id,
+          fieldName: "problem_type",
+          fieldType: "radio",
+          label: "What type of plumbing issue do you have?",
+          placeholder: "",
+          required: true,
+          options: ["Leaky faucet", "Blocked drain", "Toilet repair", "Pipe installation", "Emergency repair"],
+          stepNumber: 1,
+          orderIndex: 1,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        },
+        {
+          id: randomUUID(),
+          categoryId: plumbingCategory.id,
+          fieldName: "urgency",
+          fieldType: "radio",
+          label: "How urgent is this repair?",
+          placeholder: "",
+          required: true,
+          options: ["Emergency (within 24 hours)", "Within a few days", "Within a week", "No rush"],
+          stepNumber: 2,
+          orderIndex: 2,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        },
+        {
+          id: randomUUID(),
+          categoryId: plumbingCategory.id,
+          fieldName: "description",
+          fieldType: "textarea",
+          label: "Please describe the problem in detail",
+          placeholder: "Tell us more about the issue...",
+          required: true,
+          options: [],
+          stepNumber: 3,
+          orderIndex: 3,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }
+      ];
+
+      this.leadFormFields.push(...fields);
+    }
   }
 
   async seedData(): Promise<void> {
