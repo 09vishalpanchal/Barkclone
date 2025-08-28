@@ -284,6 +284,18 @@ export default function ExploreMenu({ className = "" }: ExploreMenuProps) {
             <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-primary" />
           </button>
         ))}
+        
+        {/* See all categories link */}
+        <div className="px-4 pt-3 border-t mt-3">
+          <Link
+            href={`/${currentCountry?.code || 'us'}`}
+            onClick={() => handleOpenChange(false)}
+            className="text-sm text-primary hover:underline font-medium block py-2"
+            data-testid="menu-see-all-categories"
+          >
+            See all categories →
+          </Link>
+        </div>
       </div>
     </div>
   );
@@ -322,6 +334,18 @@ export default function ExploreMenu({ className = "" }: ExploreMenuProps) {
             <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-primary" />
           </button>
         ))}
+        
+        {/* See all services in this category */}
+        <div className="px-4 pt-3 border-t mt-3">
+          <Link
+            href={`/${currentCountry?.code || 'us'}/${selectedCategory?.name?.toLowerCase().replace(/\s+/g, '-') || selectedCategory?.id}`}
+            onClick={() => handleOpenChange(false)}
+            className="text-sm text-primary hover:underline font-medium block py-2"
+            data-testid={`menu-see-all-${selectedCategory?.id}`}
+          >
+            See all {selectedCategory?.name} services →
+          </Link>
+        </div>
       </div>
     </div>
   );
@@ -372,15 +396,15 @@ export default function ExploreMenu({ className = "" }: ExploreMenuProps) {
           ))}
         </div>
         
-        {/* View all link */}
+        {/* See all in this service category */}
         <div className="px-4 pt-3 border-t mt-3">
           <Link
             href={`/${currentCountry?.code || 'us'}/${selectedSubcategory?.slug}`}
             onClick={() => handleOpenChange(false)}
             className="text-sm text-primary hover:underline font-medium block py-2"
-            data-testid={`menu-view-all-${selectedSubcategory?.id}`}
+            data-testid={`menu-see-all-${selectedSubcategory?.id}`}
           >
-            View all {selectedSubcategory?.name} →
+            See all {selectedSubcategory?.name} →
           </Link>
         </div>
       </div>
