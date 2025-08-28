@@ -405,6 +405,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create professional
+  app.post("/api/admin/professionals", async (req, res) => {
+    try {
+      const professional = await storage.createProfessional(req.body);
+      res.json(professional);
+    } catch (error) {
+      console.error("Error creating professional:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Update professional
+  app.put("/api/admin/professionals/:id", async (req, res) => {
+    try {
+      const professional = await storage.updateProfessional(req.params.id, req.body);
+      if (!professional) {
+        return res.status(404).json({ error: "Professional not found" });
+      }
+      res.json(professional);
+    } catch (error) {
+      console.error("Error updating professional:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Delete professional
+  app.delete("/api/admin/professionals/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteProfessional(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Professional not found" });
+      }
+      res.json({ message: "Professional deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting professional:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   app.patch("/api/admin/professionals/:id", async (req, res) => {
     try {
       const professional = await storage.updateProfessional(req.params.id, req.body);

@@ -14,6 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { useForm } from "react-hook-form";
 import { 
   Plus, Edit, Trash2, MapPin, Settings, ArrowLeft, ChevronRight, 
   BarChart3, User, LogOut, Lock, Home, Menu, X, FileText, ChevronDown, ChevronUp,
@@ -72,6 +73,8 @@ export default function AdminFinal() {
   const [professionalSearchTerm, setProfessionalSearchTerm] = useState("");
   const [professionalVerificationFilter, setProfessionalVerificationFilter] = useState("all");
   const [selectedProfessional, setSelectedProfessional] = useState<Professional | null>(null);
+  const [showAddProfessionalDialog, setShowAddProfessionalDialog] = useState(false);
+  const [editingProfessional, setEditingProfessional] = useState<Professional | null>(null);
   const [contactLeadSearchTerm, setContactLeadSearchTerm] = useState("");
   const [contactLeadStatusFilter, setContactLeadStatusFilter] = useState("all");
   const [selectedContactLead, setSelectedContactLead] = useState<any>(null);
@@ -126,6 +129,52 @@ export default function AdminFinal() {
 
   const { data: contactLeads = [] } = useQuery({
     queryKey: ["/api/admin/contact-leads"],
+  });
+
+  const { mutate: deleteProfessionalMutation } = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest(`/api/admin/professionals/${id}`, "DELETE");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/professionals"] });
+      toast({
+        title: "Success",
+        description: "Professional deleted successfully",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to delete professional",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const { mutate: saveProfessionalMutation } = useMutation({
+    mutationFn: async (professional: any) => {
+      if (professional.id) {
+        return apiRequest(`/api/admin/professionals/${professional.id}`, "PUT", professional);
+      } else {
+        return apiRequest("/api/admin/professionals", "POST", professional);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/professionals"] });
+      setShowAddProfessionalDialog(false);
+      setEditingProfessional(null);
+      toast({
+        title: "Success",
+        description: "Professional saved successfully",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to save professional",
+        variant: "destructive",
+      });
+    },
   });
 
   // Mutations (same as before)
@@ -292,6 +341,16 @@ export default function AdminFinal() {
         deleteCategoryMutation.mutate(id);
         break;
     }
+  };
+
+  const handleDeleteProfessional = (id: string) => {
+    if (confirm("Are you sure you want to delete this professional? This action cannot be undone.")) {
+      deleteProfessionalMutation(id);
+    }
+  };
+
+  const handleSaveProfessional = (professionalData: any) => {
+    saveProfessionalMutation(professionalData);
   };
 
   const handleMenuClick = (menuId: string) => {
@@ -1349,9 +1408,10 @@ export default function AdminFinal() {
 
   const renderProfessionals = () => {
     const filteredProfessionals = professionals.filter((prof: Professional) => {
-      const matchesSearch = prof.businessName.toLowerCase().includes(professionalSearchTerm.toLowerCase()) ||
-                           prof.serviceCategory.toLowerCase().includes(professionalSearchTerm.toLowerCase()) ||
-                           prof.location.toLowerCase().includes(professionalSearchTerm.toLowerCase());
+      const businessName = prof.businessName || '';
+      const services = Array.isArray(prof.services) ? prof.services.join(' ') : (prof.services || '');
+      const matchesSearch = businessName.toLowerCase().includes(professionalSearchTerm.toLowerCase()) ||
+                           services.toLowerCase().includes(professionalSearchTerm.toLowerCase());
       const matchesVerification = professionalVerificationFilter === "all" || 
                                  (professionalVerificationFilter === "verified" && prof.isVerified) ||
                                  (professionalVerificationFilter === "unverified" && !prof.isVerified);
@@ -1359,9 +1419,7 @@ export default function AdminFinal() {
     });
 
     const verifiedCount = professionals.filter((p: Professional) => p.isVerified).length;
-    const avgRating = professionals.length > 0 
-      ? (professionals.reduce((sum: number, p: Professional) => sum + (p.rating || 0), 0) / professionals.length).toFixed(1)
-      : "0.0";
+    const avgRating = 4.5; // Placeholder until we have real ratings
 
     return (
       <div className="space-y-6">
@@ -1370,6 +1428,10 @@ export default function AdminFinal() {
             <h1 className="text-2xl font-bold text-gray-900">Professionals Management</h1>
             <p className="text-gray-600">Manage service professionals and their profiles</p>
           </div>
+          <Button onClick={() => setShowAddProfessionalDialog(true)}>
+            <Plus className="w-4 h-4 mr-2" />
+            Add Professional
+          </Button>
         </div>
 
         {/* Quick Stats */}
@@ -1465,9 +1527,9 @@ export default function AdminFinal() {
                 <TableRow>
                   <TableHead>Professional</TableHead>
                   <TableHead>Business</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Location</TableHead>
-                  <TableHead>Rating</TableHead>
+                  <TableHead>Services</TableHead>
+                  <TableHead>Contact</TableHead>
+                  <TableHead>Rate</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Actions</TableHead>
                 </TableRow>
@@ -1481,25 +1543,30 @@ export default function AdminFinal() {
                           <User className="w-5 h-5 text-gray-600" />
                         </div>
                         <div>
-                          <p className="font-medium text-gray-900">{professional.businessName}</p>
-                          <p className="text-sm text-gray-500">{professional.phone}</p>
+                          <p className="font-medium text-gray-900">{professional.businessName || 'N/A'}</p>
+                          <p className="text-sm text-gray-500">ID: {professional.id.slice(0, 8)}...</p>
                         </div>
                       </div>
                     </TableCell>
                     <TableCell>
                       <div>
-                        <p className="font-medium">{professional.businessName}</p>
-                        <p className="text-sm text-gray-500">${professional.hourlyRate}/hr</p>
+                        <p className="font-medium">{professional.businessName || 'N/A'}</p>
+                        <p className="text-sm text-gray-500">${professional.hourlyRate || 0}/hr</p>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline">{professional.serviceCategory}</Badge>
+                      <Badge variant="outline">{professional.services || 'General'}</Badge>
                     </TableCell>
-                    <TableCell>{professional.location}</TableCell>
                     <TableCell>
-                      <div className="flex items-center space-x-1">
-                        <span className="font-medium">{professional.rating}</span>
-                        <span className="text-sm text-gray-500">({professional.reviewCount})</span>
+                      <div>
+                        <p className="text-sm">{professional.contactPhone || 'N/A'}</p>
+                        <p className="text-sm text-gray-500">{professional.contactEmail || 'N/A'}</p>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div>
+                        <p className="font-medium">${professional.hourlyRate || 0}/hr</p>
+                        <p className="text-sm text-gray-500">{professional.experience || 0} years</p>
                       </div>
                     </TableCell>
                     <TableCell>
@@ -1510,13 +1577,30 @@ export default function AdminFinal() {
                       )}
                     </TableCell>
                     <TableCell>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setSelectedProfessional(professional)}
-                      >
-                        <Eye className="w-4 h-4" />
-                      </Button>
+                      <div className="flex items-center space-x-2">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setSelectedProfessional(professional)}
+                        >
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setEditingProfessional(professional)}
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-red-600 hover:text-red-800"
+                          onClick={() => handleDeleteProfessional(professional.id)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -1529,38 +1613,34 @@ export default function AdminFinal() {
         <Dialog open={!!selectedProfessional} onOpenChange={() => setSelectedProfessional(null)}>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle>{selectedProfessional?.businessName}</DialogTitle>
+              <DialogTitle>{selectedProfessional?.businessName || 'Professional Details'}</DialogTitle>
             </DialogHeader>
             {selectedProfessional && (
               <div className="space-y-6">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label>Business Name</Label>
-                    <p className="font-medium">{selectedProfessional.businessName}</p>
+                    <p className="font-medium">{selectedProfessional.businessName || 'N/A'}</p>
                   </div>
                   <div>
-                    <Label>Service Category</Label>
-                    <p className="font-medium">{selectedProfessional.serviceCategory}</p>
-                  </div>
-                  <div>
-                    <Label>Location</Label>
-                    <p className="font-medium">{selectedProfessional.location}</p>
+                    <Label>Services</Label>
+                    <p className="font-medium">{selectedProfessional.services || 'N/A'}</p>
                   </div>
                   <div>
                     <Label>Phone</Label>
-                    <p className="font-medium">{selectedProfessional.phone}</p>
+                    <p className="font-medium">{selectedProfessional.contactPhone || 'N/A'}</p>
+                  </div>
+                  <div>
+                    <Label>Email</Label>
+                    <p className="font-medium">{selectedProfessional.contactEmail || 'N/A'}</p>
                   </div>
                   <div>
                     <Label>Hourly Rate</Label>
-                    <p className="font-medium">${selectedProfessional.hourlyRate}/hr</p>
+                    <p className="font-medium">${selectedProfessional.hourlyRate || 0}/hr</p>
                   </div>
                   <div>
                     <Label>Experience</Label>
-                    <p className="font-medium">{selectedProfessional.experienceYears} years</p>
-                  </div>
-                  <div>
-                    <Label>Rating</Label>
-                    <p className="font-medium">{selectedProfessional.rating} ({selectedProfessional.reviewCount} reviews)</p>
+                    <p className="font-medium">{selectedProfessional.experience || 0} years</p>
                   </div>
                   <div>
                     <Label>Status</Label>
@@ -1568,23 +1648,42 @@ export default function AdminFinal() {
                       {selectedProfessional.isVerified ? "Verified" : "Unverified"}
                     </p>
                   </div>
+                  <div>
+                    <Label>Active</Label>
+                    <p className="font-medium">
+                      {selectedProfessional.isActive ? "Active" : "Inactive"}
+                    </p>
+                  </div>
                 </div>
                 
                 <div>
                   <Label>Bio</Label>
-                  <p className="text-gray-700 mt-1">{selectedProfessional.bio}</p>
-                </div>
-                
-                <div>
-                  <Label>Service Areas</Label>
-                  <div className="flex flex-wrap gap-2 mt-1">
-                    {selectedProfessional.serviceAreas?.map((area, index) => (
-                      <Badge key={index} variant="outline">{area}</Badge>
-                    ))}
-                  </div>
+                  <p className="text-gray-700 mt-1">{selectedProfessional.bio || 'No bio provided'}</p>
                 </div>
               </div>
             )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Add/Edit Professional Dialog */}
+        <Dialog open={showAddProfessionalDialog || !!editingProfessional} onOpenChange={() => {
+          setShowAddProfessionalDialog(false);
+          setEditingProfessional(null);
+        }}>
+          <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>
+                {editingProfessional ? 'Edit Professional' : 'Add New Professional'}
+              </DialogTitle>
+            </DialogHeader>
+            <ProfessionalForm
+              professional={editingProfessional}
+              onSave={handleSaveProfessional}
+              onCancel={() => {
+                setShowAddProfessionalDialog(false);
+                setEditingProfessional(null);
+              }}
+            />
           </DialogContent>
         </Dialog>
       </div>
@@ -2817,6 +2916,151 @@ function ItemForm({
         </Button>
         <Button type="submit">
           {editingItem ? 'Update' : 'Save'}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+// Professional Form Component
+function ProfessionalForm({ 
+  professional, 
+  onSave, 
+  onCancel 
+}: { 
+  professional: Professional | null; 
+  onSave: (data: any) => void; 
+  onCancel: () => void; 
+}) {
+  const { register, handleSubmit, formState: { errors } } = useForm({
+    defaultValues: {
+      businessName: professional?.businessName || '',
+      bio: professional?.bio || '',
+      services: professional?.services || '',
+      contactPhone: professional?.contactPhone || '',
+      contactEmail: professional?.contactEmail || '',
+      hourlyRate: professional?.hourlyRate || 0,
+      experience: professional?.experience || 0,
+      isVerified: professional?.isVerified || false,
+      isActive: professional?.isActive ?? true,
+    }
+  });
+
+  const onSubmit = (data: any) => {
+    const professionalData = {
+      ...data,
+      ...(professional ? { id: professional.id } : {}),
+      hourlyRate: Number(data.hourlyRate),
+      experience: Number(data.experience),
+    };
+    onSave(professionalData);
+  };
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="businessName">Business Name *</Label>
+          <Input
+            id="businessName"
+            {...register("businessName", { required: "Business name is required" })}
+            placeholder="Enter business name"
+          />
+          {errors.businessName && (
+            <p className="text-sm text-red-600 mt-1">{errors.businessName.message}</p>
+          )}
+        </div>
+        
+        <div>
+          <Label htmlFor="services">Services</Label>
+          <Input
+            id="services"
+            {...register("services")}
+            placeholder="e.g., Plumbing, Electrical, Cleaning"
+          />
+        </div>
+        
+        <div>
+          <Label htmlFor="contactPhone">Phone</Label>
+          <Input
+            id="contactPhone"
+            {...register("contactPhone")}
+            placeholder="Contact phone number"
+          />
+        </div>
+        
+        <div>
+          <Label htmlFor="contactEmail">Email</Label>
+          <Input
+            id="contactEmail"
+            type="email"
+            {...register("contactEmail")}
+            placeholder="Contact email"
+          />
+        </div>
+        
+        <div>
+          <Label htmlFor="hourlyRate">Hourly Rate ($)</Label>
+          <Input
+            id="hourlyRate"
+            type="number"
+            min="0"
+            step="0.01"
+            {...register("hourlyRate")}
+            placeholder="0.00"
+          />
+        </div>
+        
+        <div>
+          <Label htmlFor="experience">Experience (Years)</Label>
+          <Input
+            id="experience"
+            type="number"
+            min="0"
+            {...register("experience")}
+            placeholder="0"
+          />
+        </div>
+      </div>
+      
+      <div>
+        <Label htmlFor="bio">Bio</Label>
+        <Textarea
+          id="bio"
+          {...register("bio")}
+          placeholder="Professional bio and description"
+          rows={4}
+        />
+      </div>
+      
+      <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-2">
+          <input
+            type="checkbox"
+            id="isVerified"
+            {...register("isVerified")}
+            className="rounded"
+          />
+          <Label htmlFor="isVerified">Verified</Label>
+        </div>
+        
+        <div className="flex items-center space-x-2">
+          <input
+            type="checkbox"
+            id="isActive"
+            {...register("isActive")}
+            className="rounded"
+          />
+          <Label htmlFor="isActive">Active</Label>
+        </div>
+      </div>
+      
+      <div className="flex justify-end space-x-3 pt-4 border-t">
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit">
+          {professional ? 'Update Professional' : 'Create Professional'}
         </Button>
       </div>
     </form>
