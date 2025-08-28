@@ -178,6 +178,10 @@ export class SimpleStorage {
     return updated;
   }
 
+  async deleteCountry(id: string): Promise<boolean> {
+    return this.countries.delete(id);
+  }
+
   // Cities
   async getCities(countryId?: string): Promise<City[]> {
     let cities = Array.from(this.cities.values()).filter(c => c.isActive);
@@ -209,6 +213,10 @@ export class SimpleStorage {
     const updated = { ...existing, ...city };
     this.cities.set(id, updated);
     return updated;
+  }
+
+  async deleteCity(id: string): Promise<boolean> {
+    return this.cities.delete(id);
   }
 
   // Localities
@@ -271,6 +279,19 @@ export class SimpleStorage {
     };
     this.serviceCategories.set(id, newCategory);
     return newCategory;
+  }
+
+  async updateServiceCategory(id: string, category: Partial<InsertServiceCategory>): Promise<ServiceCategory | undefined> {
+    const existing = this.serviceCategories.get(id);
+    if (!existing) return undefined;
+    
+    const updated = { ...existing, ...category };
+    this.serviceCategories.set(id, updated);
+    return updated;
+  }
+
+  async deleteServiceCategory(id: string): Promise<boolean> {
+    return this.serviceCategories.delete(id);
   }
 
   // Professionals

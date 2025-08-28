@@ -13,6 +13,7 @@ import ServiceDetailPage from "@/pages/service-detail";
 import CategoryCityPage from "@/pages/category-city";
 import CategoryLocation from "@/pages/category-location";
 import AdminPanel from "@/pages/admin";
+import AdminEnhanced from "@/pages/admin-enhanced";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -22,7 +23,7 @@ function Router() {
       <Switch>
         <Route path="/" component={Home} />
         {/* Admin Panel */}
-        <Route path="/admin" component={AdminPanel} />
+        <Route path="/admin" component={AdminEnhanced} />
         
         {/* Direct Country URL Structure */}
         {/* /gb/ - Country page */}

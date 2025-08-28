@@ -201,6 +201,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put("/api/admin/countries/:id", async (req, res) => {
+    try {
+      const country = await storage.updateCountry(req.params.id, req.body);
+      if (!country) {
+        return res.status(404).json({ message: "Country not found" });
+      }
+      res.json(country);
+    } catch (error) {
+      console.error("Error updating country:", error);
+      res.status(500).json({ message: "Failed to update country" });
+    }
+  });
+
+  app.delete("/api/admin/countries/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteCountry(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Country not found" });
+      }
+      res.json({ message: "Country deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting country:", error);
+      res.status(500).json({ message: "Failed to delete country" });
+    }
+  });
+
   app.get("/api/admin/cities/:countryId?", async (req, res) => {
     try {
       const cities = await storage.getCities(req.params.countryId);
@@ -218,6 +244,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error creating city:", error);
       res.status(500).json({ message: "Failed to create city" });
+    }
+  });
+
+  app.put("/api/admin/cities/:id", async (req, res) => {
+    try {
+      const city = await storage.updateCity(req.params.id, req.body);
+      if (!city) {
+        return res.status(404).json({ message: "City not found" });
+      }
+      res.json(city);
+    } catch (error) {
+      console.error("Error updating city:", error);
+      res.status(500).json({ message: "Failed to update city" });
+    }
+  });
+
+  app.delete("/api/admin/cities/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteCity(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "City not found" });
+      }
+      res.json({ message: "City deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting city:", error);
+      res.status(500).json({ message: "Failed to delete city" });
     }
   });
 
@@ -258,6 +310,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error creating category:", error);
       res.status(500).json({ message: "Failed to create category" });
+    }
+  });
+
+  app.put("/api/admin/categories/:id", async (req, res) => {
+    try {
+      const category = await storage.updateServiceCategory(req.params.id, req.body);
+      if (!category) {
+        return res.status(404).json({ message: "Category not found" });
+      }
+      res.json(category);
+    } catch (error) {
+      console.error("Error updating category:", error);
+      res.status(500).json({ message: "Failed to update category" });
+    }
+  });
+
+  app.delete("/api/admin/categories/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteServiceCategory(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Category not found" });
+      }
+      res.json({ message: "Category deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting category:", error);
+      res.status(500).json({ message: "Failed to delete category" });
     }
   });
 
