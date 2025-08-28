@@ -3,7 +3,7 @@ import { Search, MapPin } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import DynamicQuoteForm from "@/components/dynamic-quote-form-v2";
 
 interface SearchSuggestion {
@@ -157,17 +157,23 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
         )}
       </div>
 
-      <Dialog open={showQuoteForm} onOpenChange={setShowQuoteForm}>
+      <Dialog open={showQuoteForm} onOpenChange={(open) => {
+        // Only allow closing via the close button/escape key, not outside click
+        if (!open) {
+          setShowQuoteForm(false);
+        }
+      }}>
         <DialogContent 
           className="max-w-2xl max-h-[90vh] overflow-y-auto search-popup"
+          onInteractOutside={(e) => e.preventDefault()}
         >
           <DialogHeader>
             <DialogTitle className="text-2xl font-semibold">
               Get Free Quotes for {selectedSuggestion?.name}
             </DialogTitle>
-            <p className="text-gray-600">
+            <DialogDescription className="text-gray-600">
               Tell us about your project and we'll connect you with up to 5 qualified professionals
-            </p>
+            </DialogDescription>
           </DialogHeader>
           {selectedSuggestion && (
             <DynamicQuoteForm
