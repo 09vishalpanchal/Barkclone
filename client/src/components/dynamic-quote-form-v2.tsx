@@ -94,7 +94,7 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
 
   const form = useForm({
     resolver: zodResolver(currentSchema),
-    defaultValues: isContactStep ? contactData : {},
+    defaultValues: {},
     mode: "onChange"
   }) as any;
 
@@ -108,7 +108,7 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
     } else {
       form.reset({});
     }
-  }, [currentStep, isContactStep, contactData, formData, currentContactField, currentStepFields, form]);
+  }, [currentStep]);
 
   // Save incomplete lead data
   const saveIncompleteLeadMutation = useMutation({
@@ -249,7 +249,10 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
         return (
           <div key={field.id} className="space-y-2">
             <Label htmlFor={field.fieldName}>{field.label}</Label>
-            <Select onValueChange={(value) => form.setValue(field.fieldName as any, value)}>
+            <Select onValueChange={(value) => {
+              form.setValue(field.fieldName as any, value);
+              form.trigger(); // Trigger validation after selection
+            }}>
               <SelectTrigger data-testid={`select-${field.fieldName}`}>
                 <SelectValue placeholder="Select an option" />
               </SelectTrigger>
@@ -309,7 +312,7 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
     );
   }
 
-  const isCurrentStepValid = form.formState.isValid;
+  const isCurrentStepValid = form.formState.isValid && Object.keys(form.formState.errors).length === 0;
 
   return (
     <div className="w-full max-h-[70vh] overflow-hidden">
