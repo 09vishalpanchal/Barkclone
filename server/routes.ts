@@ -558,6 +558,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin - Professionals management
+  app.get('/api/admin/professionals', async (req, res) => {
+    try {
+      const professionals = await storage.getProfessionals();
+      res.json(professionals);
+    } catch (error) {
+      console.error('Error fetching professionals:', error);
+      res.status(500).json({ message: 'Failed to fetch professionals' });
+    }
+  });
+
   app.get("/api/admin/leads/category/:categoryId", async (req, res) => {
     try {
       const leads = await storage.getLeadsByCategory(req.params.categoryId);

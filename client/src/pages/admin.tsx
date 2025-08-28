@@ -27,18 +27,351 @@ import {
   Home,
   ChevronDown,
   Eye,
-  AlertCircle
+  AlertCircle,
+  MessageSquare,
+  UserCheck
 } from "lucide-react";
 import type { Country, City, Locality, ServiceCategory, Professional } from "@shared/schema";
 
 const sidebarItems = [
   { id: "overview", label: "Overview", icon: BarChart3 },
+  { id: "contact-leads", label: "Contact Leads", icon: MessageSquare },
+  { id: "professionals", label: "Professionals", icon: UserCheck },
   { id: "countries", label: "Countries", icon: Globe },
   { id: "cities", label: "Cities", icon: MapPin },
   { id: "localities", label: "Localities", icon: Building2 },
   { id: "categories", label: "Categories", icon: Settings },
-  { id: "professionals", label: "Professionals", icon: Users },
 ];
+
+// Contact Leads Section Component
+function ContactLeadsSection() {
+  const [statusFilter, setStatusFilter] = useState("all");
+  const { toast } = useToast();
+  
+  const { data: contactLeads = [], isLoading } = useQuery({
+    queryKey: ["/api/admin/contact-leads"],
+  });
+
+  const updateStatusMutation = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      return await apiRequest("PATCH", `/api/admin/contact-leads/${id}/status`, { status });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/contact-leads"] });
+      toast({
+        title: "Success",
+        description: "Lead status updated successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update lead status",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const filteredLeads = contactLeads.filter((lead: any) => 
+    statusFilter === "all" || lead.status === statusFilter
+  );
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-gray-900">Contact Leads</h2>
+        <p className="text-gray-600">Manage contact form submissions and customer inquiries</p>
+      </div>
+
+      <div className="flex items-center space-x-4">
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-48">
+            <SelectValue placeholder="Filter by status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Status</SelectItem>
+            <SelectItem value="new">New</SelectItem>
+            <SelectItem value="responded">Responded</SelectItem>
+            <SelectItem value="closed">Closed</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <Card>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Subject</TableHead>
+                <TableHead>Country</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center">Loading...</TableCell>
+                </TableRow>
+              ) : filteredLeads.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center">No contact leads found</TableCell>
+                </TableRow>
+              ) : (
+                filteredLeads.map((lead: any) => (
+                  <TableRow key={lead.id}>
+                    <TableCell className="font-medium">{lead.name}</TableCell>
+                    <TableCell>{lead.email}</TableCell>
+                    <TableCell className="max-w-xs truncate">{lead.subject}</TableCell>
+                    <TableCell>{lead.country}</TableCell>
+                    <TableCell>
+                      <Badge 
+                        variant={
+                          lead.status === "new" ? "default" : 
+                          lead.status === "responded" ? "secondary" : 
+                          "outline"
+                        }
+                      >
+                        {lead.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      {lead.createdAt ? new Date(lead.createdAt).toLocaleDateString() : 'N/A'}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex space-x-2">
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button variant="outline" size="sm">
+                              <Eye className="w-4 h-4" />
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="max-w-lg">
+                            <DialogHeader>
+                              <DialogTitle>Contact Lead Details</DialogTitle>
+                            </DialogHeader>
+                            <div className="space-y-4">
+                              <div>
+                                <Label>Name</Label>
+                                <p className="font-medium">{lead.name}</p>
+                              </div>
+                              <div>
+                                <Label>Email</Label>
+                                <p className="font-medium">{lead.email}</p>
+                              </div>
+                              {lead.phone && (
+                                <div>
+                                  <Label>Phone</Label>
+                                  <p className="font-medium">{lead.phone}</p>
+                                </div>
+                              )}
+                              <div>
+                                <Label>Subject</Label>
+                                <p className="font-medium">{lead.subject}</p>
+                              </div>
+                              <div>
+                                <Label>Message</Label>
+                                <p className="whitespace-pre-wrap">{lead.message}</p>
+                              </div>
+                              <div className="flex space-x-2">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => updateStatusMutation.mutate({ id: lead.id, status: "responded" })}
+                                  disabled={updateStatusMutation.isPending}
+                                >
+                                  Mark Responded
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => updateStatusMutation.mutate({ id: lead.id, status: "closed" })}
+                                  disabled={updateStatusMutation.isPending}
+                                >
+                                  Mark Closed
+                                </Button>
+                              </div>
+                            </div>
+                          </DialogContent>
+                        </Dialog>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// Professionals Section Component
+function ProfessionalsSection() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const { toast } = useToast();
+  
+  const { data: professionals = [], isLoading } = useQuery({
+    queryKey: ["/api/admin/professionals"],
+  });
+
+  const filteredProfessionals = professionals.filter((prof: any) => {
+    const matchesSearch = !searchTerm || 
+      prof.businessName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      prof.user?.firstName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      prof.user?.lastName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      prof.user?.email?.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesStatus = statusFilter === "all" || 
+      (statusFilter === "verified" && prof.isVerified) ||
+      (statusFilter === "unverified" && !prof.isVerified);
+    
+    return matchesSearch && matchesStatus;
+  });
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-gray-900">Professionals</h2>
+        <p className="text-gray-600">Manage professional accounts, verification, and profiles</p>
+      </div>
+
+      <div className="flex items-center space-x-4">
+        <div className="flex-1">
+          <Input
+            placeholder="Search professionals..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="max-w-sm"
+          />
+        </div>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-48">
+            <SelectValue placeholder="Filter by status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Status</SelectItem>
+            <SelectItem value="verified">Verified</SelectItem>
+            <SelectItem value="unverified">Unverified</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <Card>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Business</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Phone</TableHead>
+                <TableHead>Verified</TableHead>
+                <TableHead>Rating</TableHead>
+                <TableHead>Join Date</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="text-center">Loading...</TableCell>
+                </TableRow>
+              ) : filteredProfessionals.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="text-center">No professionals found</TableCell>
+                </TableRow>
+              ) : (
+                filteredProfessionals.map((prof: any) => (
+                  <TableRow key={prof.id}>
+                    <TableCell className="font-medium">
+                      {prof.user?.firstName} {prof.user?.lastName}
+                    </TableCell>
+                    <TableCell>{prof.businessName || 'N/A'}</TableCell>
+                    <TableCell>{prof.user?.email}</TableCell>
+                    <TableCell>{prof.phone || 'N/A'}</TableCell>
+                    <TableCell>
+                      <Badge variant={prof.isVerified ? "default" : "secondary"}>
+                        {prof.isVerified ? 'Verified' : 'Unverified'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      {prof.rating ? `${prof.rating.toFixed(1)} ⭐` : 'No rating'}
+                    </TableCell>
+                    <TableCell>
+                      {prof.user?.createdAt ? new Date(prof.user.createdAt).toLocaleDateString() : 'N/A'}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex space-x-2">
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button variant="outline" size="sm">
+                              <Eye className="w-4 h-4" />
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="max-w-2xl">
+                            <DialogHeader>
+                              <DialogTitle>Professional Details</DialogTitle>
+                            </DialogHeader>
+                            <div className="space-y-4">
+                              <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                  <Label>Name</Label>
+                                  <p className="font-medium">{prof.user?.firstName} {prof.user?.lastName}</p>
+                                </div>
+                                <div>
+                                  <Label>Email</Label>
+                                  <p className="font-medium">{prof.user?.email}</p>
+                                </div>
+                                <div>
+                                  <Label>Business Name</Label>
+                                  <p className="font-medium">{prof.businessName || 'N/A'}</p>
+                                </div>
+                                <div>
+                                  <Label>Phone</Label>
+                                  <p className="font-medium">{prof.phone || 'N/A'}</p>
+                                </div>
+                                <div>
+                                  <Label>Hourly Rate</Label>
+                                  <p className="font-medium">${prof.hourlyRate || 'N/A'}</p>
+                                </div>
+                                <div>
+                                  <Label>Experience Years</Label>
+                                  <p className="font-medium">{prof.experienceYears || 'N/A'}</p>
+                                </div>
+                              </div>
+                              {prof.bio && (
+                                <div>
+                                  <Label>Bio</Label>
+                                  <p className="whitespace-pre-wrap">{prof.bio}</p>
+                                </div>
+                              )}
+                              {prof.serviceAreas && prof.serviceAreas.length > 0 && (
+                                <div>
+                                  <Label>Service Areas</Label>
+                                  <p className="font-medium">{prof.serviceAreas.join(', ')}</p>
+                                </div>
+                              )}
+                            </div>
+                          </DialogContent>
+                        </Dialog>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
 
 export default function AdminPanel() {
   const [activeSection, setActiveSection] = useState("overview");
@@ -108,8 +441,37 @@ export default function AdminPanel() {
         {/* Content Area */}
         <div className="flex-1 overflow-auto p-6">
           {activeSection === "overview" && <OverviewSection />}
-          {activeSection === "locations" && (
-            <LocationsSection
+          {activeSection === "contact-leads" && <ContactLeadsSection />}
+          {activeSection === "professionals" && <ProfessionalsSection />}
+          {activeSection === "countries" && (
+            <DataSection
+              type="countries"
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              sortField={sortField}
+              setSortField={setSortField}
+              sortOrder={sortOrder}
+              setSortOrder={setSortOrder}
+              filterStatus={filterStatus}
+              setFilterStatus={setFilterStatus}
+            />
+          )}
+          {activeSection === "cities" && (
+            <DataSection
+              type="cities"
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              sortField={sortField}
+              setSortField={setSortField}
+              sortOrder={sortOrder}
+              setSortOrder={setSortOrder}
+              filterStatus={filterStatus}
+              setFilterStatus={setFilterStatus}
+            />
+          )}
+          {activeSection === "localities" && (
+            <DataSection
+              type="localities"
               searchTerm={searchTerm}
               setSearchTerm={setSearchTerm}
               sortField={sortField}
@@ -123,19 +485,6 @@ export default function AdminPanel() {
           {activeSection === "categories" && (
             <DataSection
               type="categories"
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              sortField={sortField}
-              setSortField={setSortField}
-              sortOrder={sortOrder}
-              setSortOrder={setSortOrder}
-              filterStatus={filterStatus}
-              setFilterStatus={setFilterStatus}
-            />
-          )}
-          {activeSection === "professionals" && (
-            <DataSection
-              type="professionals"
               searchTerm={searchTerm}
               setSearchTerm={setSearchTerm}
               sortField={sortField}
@@ -179,12 +528,18 @@ function getSectionDescription(section: string) {
   switch (section) {
     case "overview":
       return "Platform statistics and quick actions";
-    case "locations":
-      return "Manage countries, cities, and localities with relationships";
+    case "contact-leads":
+      return "Manage contact form submissions and customer inquiries";
+    case "professionals":
+      return "Manage professional accounts, verification, and profiles";
+    case "countries":
+      return "Manage countries and regional settings";
+    case "cities":
+      return "Manage cities within countries";
+    case "localities":
+      return "Manage localities and neighborhoods within cities";
     case "categories":
       return "Manage service categories and subcategories";
-    case "professionals":
-      return "Manage professional accounts and verification";
     default:
       return "";
   }
