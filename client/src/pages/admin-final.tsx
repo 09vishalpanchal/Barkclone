@@ -655,7 +655,7 @@ export default function AdminFinal() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {console.log('Countries data:', countries) || countries.map((country) => {
+              {countries.map((country) => {
                 const cityCount = cities.filter(city => city.countryId === country.id).length;
                 return (
                   <TableRow key={country.id}>
