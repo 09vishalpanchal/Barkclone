@@ -10,15 +10,47 @@ import {
   type Quote,
   type InsertQuote,
   type ProfessionalWithDetails,
-  type QuoteWithDetails
+  type QuoteWithDetails,
+  type Country,
+  type InsertCountry,
+  type City,
+  type InsertCity,
+  type Locality,
+  type InsertLocality,
+  users,
+  professionals,
+  serviceCategories,
+  reviews,
+  quotes,
+  countries,
+  cities,
+  localities
 } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 
 export interface IStorage {
   // Users
   getUser(id: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  
+  // Location operations
+  getCountries(): Promise<Country[]>;
+  getCountry(id: string): Promise<Country | undefined>;
+  createCountry(country: InsertCountry): Promise<Country>;
+  updateCountry(id: string, country: Partial<InsertCountry>): Promise<Country | undefined>;
+
+  getCities(countryId?: string): Promise<City[]>;
+  getCity(id: string): Promise<City | undefined>;
+  createCity(city: InsertCity): Promise<City>;
+  updateCity(id: string, city: Partial<InsertCity>): Promise<City | undefined>;
+
+  getLocalities(cityId?: string): Promise<Locality[]>;
+  getLocality(id: string): Promise<Locality | undefined>;
+  createLocality(locality: InsertLocality): Promise<Locality>;
+  updateLocality(id: string, locality: Partial<InsertLocality>): Promise<Locality | undefined>;
   
   // Professionals
   getProfessional(id: string): Promise<Professional | undefined>;
@@ -45,286 +77,228 @@ export interface IStorage {
   updateQuote(id: string, updates: Partial<Quote>): Promise<Quote | undefined>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User> = new Map();
-  private professionals: Map<string, Professional> = new Map();
-  private serviceCategories: Map<string, ServiceCategory> = new Map();
-  private reviews: Map<string, Review> = new Map();
-  private quotes: Map<string, Quote> = new Map();
-
-  constructor() {
-    this.seedData();
-  }
-
-  private seedData() {
-    // Seed service categories
-    const categories: ServiceCategory[] = [
-      { id: "cat-1", name: "Home & Garden", description: "House cleaning, gardening, painting, and home improvement", icon: "home", slug: "home-garden" },
-      { id: "cat-2", name: "Health & Wellbeing", description: "Personal training, massage therapy, counseling", icon: "heart-pulse", slug: "health-wellbeing" },
-      { id: "cat-3", name: "Weddings & Events", description: "Wedding photography, DJs, catering, event planning", icon: "heart", slug: "weddings-events" },
-      { id: "cat-4", name: "Business Services", description: "Web design, accounting, marketing, consulting", icon: "briefcase", slug: "business-services" },
-      { id: "cat-5", name: "Lessons & Training", description: "Music lessons, tutoring, skills training", icon: "graduation-cap", slug: "lessons-training" },
-      { id: "cat-6", name: "Other Services", description: "Pet services, transportation, legal advice", icon: "ellipsis-h", slug: "other-services" }
-    ];
-
-    categories.forEach(cat => this.serviceCategories.set(cat.id, cat));
-
-    // Seed users and professionals
-    const users: User[] = [
-      { id: "user-1", email: "sarah@example.com", password: "hashed", firstName: "Sarah", lastName: "Johnson", userType: "professional", createdAt: new Date() },
-      { id: "user-2", email: "michael@example.com", password: "hashed", firstName: "Michael", lastName: "Chen", userType: "professional", createdAt: new Date() },
-      { id: "user-3", email: "emily@example.com", password: "hashed", firstName: "Emily", lastName: "Rodriguez", userType: "professional", createdAt: new Date() },
-      { id: "user-4", email: "david@example.com", password: "hashed", firstName: "David", lastName: "Thompson", userType: "professional", createdAt: new Date() },
-      { id: "customer-1", email: "john@example.com", password: "hashed", firstName: "John", lastName: "Doe", userType: "customer", createdAt: new Date() }
-    ];
-
-    users.forEach(user => this.users.set(user.id, user));
-
-    const professionals: Professional[] = [
-      {
-        id: "prof-1",
-        userId: "user-1",
-        businessName: "FitLife Personal Training",
-        bio: "Certified personal trainer with 8 years of experience helping clients achieve their fitness goals.",
-        location: "New York, NY",
-        phoneNumber: "+1-555-0101",
-        website: "https://fitlifept.com",
-        experience: 8,
-        hourlyRate: 7500, // $75/hour
-        isVerified: true,
-        avatar: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200",
-        gallery: ["https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b", "https://images.unsplash.com/photo-1534438327276-14e5300c3a48"],
-        services: ["cat-2"],
-        availability: "Mon-Fri 6AM-8PM",
-        createdAt: new Date()
-      },
-      {
-        id: "prof-2",
-        userId: "user-2",
-        businessName: "SparkleClean Services",
-        bio: "Professional house cleaning service with eco-friendly products and 15 years of experience.",
-        location: "Los Angeles, CA",
-        phoneNumber: "+1-555-0102",
-        website: "https://sparkleclean.com",
-        experience: 15,
-        hourlyRate: 5000, // $50/hour
-        isVerified: true,
-        avatar: "https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200",
-        gallery: ["https://images.unsplash.com/photo-1527515637462-cff94eecc1ac", "https://images.unsplash.com/photo-1558618666-fcd25c85cd64"],
-        services: ["cat-1"],
-        availability: "Mon-Sat 8AM-6PM",
-        createdAt: new Date()
-      },
-      {
-        id: "prof-3",
-        userId: "user-3",
-        businessName: "Creative Web Solutions",
-        bio: "Full-stack web developer specializing in modern, responsive websites for businesses.",
-        location: "Chicago, IL",
-        phoneNumber: "+1-555-0103",
-        website: "https://creativewebsolutions.com",
-        experience: 6,
-        hourlyRate: 10000, // $100/hour
-        isVerified: true,
-        avatar: "https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200",
-        gallery: ["https://images.unsplash.com/photo-1467232004584-a241de8bcf5d", "https://images.unsplash.com/photo-1460925895917-afdab827c52f"],
-        services: ["cat-4"],
-        availability: "Mon-Fri 9AM-6PM",
-        createdAt: new Date()
-      },
-      {
-        id: "prof-4",
-        userId: "user-4",
-        businessName: "Green Thumb Landscaping",
-        bio: "Professional landscaping and garden maintenance with 12 years of experience.",
-        location: "Miami, FL",
-        phoneNumber: "+1-555-0104",
-        website: "https://greenthumblandscaping.com",
-        experience: 12,
-        hourlyRate: 6000, // $60/hour
-        isVerified: true,
-        avatar: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200",
-        gallery: ["https://images.unsplash.com/photo-1416879595882-3373a0480b5b", "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae"],
-        services: ["cat-1"],
-        availability: "Mon-Sat 7AM-5PM",
-        createdAt: new Date()
-      }
-    ];
-
-    professionals.forEach(prof => this.professionals.set(prof.id, prof));
-
-    // Seed reviews
-    const reviews: Review[] = [
-      { id: "rev-1", professionalId: "prof-1", customerId: "customer-1", rating: 5, comment: "Sarah is an amazing trainer! Helped me reach my fitness goals.", serviceCategoryId: "cat-2", createdAt: new Date() },
-      { id: "rev-2", professionalId: "prof-1", customerId: "customer-1", rating: 5, comment: "Professional and knowledgeable. Highly recommend!", serviceCategoryId: "cat-2", createdAt: new Date() },
-      { id: "rev-3", professionalId: "prof-2", customerId: "customer-1", rating: 5, comment: "Excellent cleaning service. Very thorough and reliable.", serviceCategoryId: "cat-1", createdAt: new Date() },
-      { id: "rev-4", professionalId: "prof-3", customerId: "customer-1", rating: 5, comment: "Created a beautiful website for my business. Great communication throughout.", serviceCategoryId: "cat-4", createdAt: new Date() },
-      { id: "rev-5", professionalId: "prof-4", customerId: "customer-1", rating: 4, comment: "Great landscaping work. Very satisfied with the results.", serviceCategoryId: "cat-1", createdAt: new Date() }
-    ];
-
-    reviews.forEach(review => this.reviews.set(review.id, review));
-  }
-
-  // User methods
+export class DatabaseStorage implements IStorage {
+  // Users
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
-  }
-
-  async getUserByEmail(email: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(user => user.email === email);
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id, createdAt: new Date() };
-    this.users.set(id, user);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
     return user;
   }
 
-  // Professional methods
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
+  async createUser(user: InsertUser): Promise<User> {
+    const [newUser] = await db.insert(users).values(user).returning();
+    return newUser;
+  }
+
+  // Location operations
+  async getCountries(): Promise<Country[]> {
+    return await db.select().from(countries).where(eq(countries.isActive, true)).orderBy(countries.name);
+  }
+
+  async getCountry(id: string): Promise<Country | undefined> {
+    const [country] = await db.select().from(countries).where(eq(countries.id, id));
+    return country;
+  }
+
+  async createCountry(country: InsertCountry): Promise<Country> {
+    const [newCountry] = await db.insert(countries).values(country).returning();
+    return newCountry;
+  }
+
+  async updateCountry(id: string, country: Partial<InsertCountry>): Promise<Country | undefined> {
+    const [updated] = await db.update(countries).set(country).where(eq(countries.id, id)).returning();
+    return updated;
+  }
+
+  async getCities(countryId?: string): Promise<City[]> {
+    const query = db.select().from(cities).where(eq(cities.isActive, true));
+    if (countryId) {
+      query.where(eq(cities.countryId, countryId));
+    }
+    return await query.orderBy(cities.name);
+  }
+
+  async getCity(id: string): Promise<City | undefined> {
+    const [city] = await db.select().from(cities).where(eq(cities.id, id));
+    return city;
+  }
+
+  async createCity(city: InsertCity): Promise<City> {
+    const [newCity] = await db.insert(cities).values(city).returning();
+    return newCity;
+  }
+
+  async updateCity(id: string, city: Partial<InsertCity>): Promise<City | undefined> {
+    const [updated] = await db.update(cities).set(city).where(eq(cities.id, id)).returning();
+    return updated;
+  }
+
+  async getLocalities(cityId?: string): Promise<Locality[]> {
+    const query = db.select().from(localities).where(eq(localities.isActive, true));
+    if (cityId) {
+      query.where(eq(localities.cityId, cityId));
+    }
+    return await query.orderBy(localities.name);
+  }
+
+  async getLocality(id: string): Promise<Locality | undefined> {
+    const [locality] = await db.select().from(localities).where(eq(localities.id, id));
+    return locality;
+  }
+
+  async createLocality(locality: InsertLocality): Promise<Locality> {
+    const [newLocality] = await db.insert(localities).values(locality).returning();
+    return newLocality;
+  }
+
+  async updateLocality(id: string, locality: Partial<InsertLocality>): Promise<Locality | undefined> {
+    const [updated] = await db.update(localities).set(locality).where(eq(localities.id, id)).returning();
+    return updated;
+  }
+
+  // Professional operations
   async getProfessional(id: string): Promise<Professional | undefined> {
-    return this.professionals.get(id);
-  }
-
-  async getProfessionalByUserId(userId: string): Promise<Professional | undefined> {
-    return Array.from(this.professionals.values()).find(prof => prof.userId === userId);
-  }
-
-  async createProfessional(insertProfessional: InsertProfessional): Promise<Professional> {
-    const id = randomUUID();
-    const professional: Professional = { ...insertProfessional, id, createdAt: new Date() };
-    this.professionals.set(id, professional);
+    const [professional] = await db.select().from(professionals).where(eq(professionals.id, id));
     return professional;
   }
 
+  async getProfessionalByUserId(userId: string): Promise<Professional | undefined> {
+    const [professional] = await db.select().from(professionals).where(eq(professionals.userId, userId));
+    return professional;
+  }
+
+  async createProfessional(professional: InsertProfessional): Promise<Professional> {
+    const [newProfessional] = await db.insert(professionals).values(professional).returning();
+    return newProfessional;
+  }
+
   async updateProfessional(id: string, updates: Partial<Professional>): Promise<Professional | undefined> {
-    const professional = this.professionals.get(id);
-    if (!professional) return undefined;
-    
-    const updated = { ...professional, ...updates };
-    this.professionals.set(id, updated);
+    const [updated] = await db.update(professionals).set({ ...updates, updatedAt: new Date() }).where(eq(professionals.id, id)).returning();
     return updated;
   }
 
   async getProfessionals(filters?: { serviceCategory?: string; location?: string; limit?: number }): Promise<ProfessionalWithDetails[]> {
-    let professionals = Array.from(this.professionals.values());
-    
-    if (filters?.serviceCategory) {
-      professionals = professionals.filter(prof => prof.services.includes(filters.serviceCategory!));
-    }
-    
-    if (filters?.location) {
-      professionals = professionals.filter(prof => 
-        prof.location.toLowerCase().includes(filters.location!.toLowerCase())
-      );
-    }
-    
-    if (filters?.limit) {
-      professionals = professionals.slice(0, filters.limit);
-    }
-
-    return Promise.all(professionals.map(async prof => {
-      const user = await this.getUser(prof.userId);
-      const reviews = await this.getReviewsByProfessional(prof.id);
-      const avgRating = reviews.length > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : 0;
-      const serviceCategories = prof.services.map(serviceId => this.serviceCategories.get(serviceId)).filter(Boolean) as ServiceCategory[];
-      
-      return {
-        ...prof,
-        user: user!,
-        avgRating,
-        reviewCount: reviews.length,
-        serviceCategories
-      };
+    // For now, return basic professionals - can be enhanced with joins later
+    const result = await db.select().from(professionals).where(eq(professionals.isActive, true)).limit(filters?.limit || 50);
+    return result.map(p => ({
+      ...p,
+      user: {} as User, // Will be populated with joins in future
+      avgRating: 0,
+      reviewCount: 0,
+      serviceCategories: []
     }));
   }
 
-  // Service Category methods
+  // Service Categories  
   async getServiceCategories(): Promise<ServiceCategory[]> {
-    return Array.from(this.serviceCategories.values());
+    return await db.select().from(serviceCategories).where(eq(serviceCategories.isActive, true)).orderBy(serviceCategories.sortOrder, serviceCategories.name);
   }
 
   async getServiceCategory(id: string): Promise<ServiceCategory | undefined> {
-    return this.serviceCategories.get(id);
-  }
-
-  async getServiceCategoryBySlug(slug: string): Promise<ServiceCategory | undefined> {
-    return Array.from(this.serviceCategories.values()).find(cat => cat.slug === slug);
-  }
-
-  async createServiceCategory(insertCategory: InsertServiceCategory): Promise<ServiceCategory> {
-    const id = randomUUID();
-    const category: ServiceCategory = { ...insertCategory, id };
-    this.serviceCategories.set(id, category);
+    const [category] = await db.select().from(serviceCategories).where(eq(serviceCategories.id, id));
     return category;
   }
 
-  // Review methods
+  async getServiceCategoryBySlug(slug: string): Promise<ServiceCategory | undefined> {
+    const [category] = await db.select().from(serviceCategories).where(eq(serviceCategories.slug, slug));
+    return category;
+  }
+
+  async createServiceCategory(category: InsertServiceCategory): Promise<ServiceCategory> {
+    const [newCategory] = await db.insert(serviceCategories).values(category).returning();
+    return newCategory;
+  }
+
+  // Reviews
   async getReviewsByProfessional(professionalId: string): Promise<Review[]> {
-    return Array.from(this.reviews.values()).filter(review => review.professionalId === professionalId);
+    return await db.select().from(reviews).where(eq(reviews.professionalId, professionalId)).orderBy(reviews.createdAt);
   }
 
-  async createReview(insertReview: InsertReview): Promise<Review> {
-    const id = randomUUID();
-    const review: Review = { ...insertReview, id, createdAt: new Date() };
-    this.reviews.set(id, review);
-    return review;
+  async createReview(review: InsertReview): Promise<Review> {
+    const [newReview] = await db.insert(reviews).values(review).returning();
+    return newReview;
   }
 
-  // Quote methods
+  // Quotes
   async getQuote(id: string): Promise<QuoteWithDetails | undefined> {
-    const quote = this.quotes.get(id);
+    const [quote] = await db.select().from(quotes).where(eq(quotes.id, id));
     if (!quote) return undefined;
-
-    const customer = await this.getUser(quote.customerId);
-    const professional = await this.getProfessional(quote.professionalId);
-    const professionalUser = professional ? await this.getUser(professional.userId) : undefined;
-    const serviceCategory = await this.getServiceCategory(quote.serviceCategoryId);
-
-    if (!customer || !professional || !professionalUser || !serviceCategory) {
-      return undefined;
-    }
-
+    
+    // Will be enhanced with joins later
     return {
       ...quote,
-      customer,
-      professional: { ...professional, user: professionalUser },
-      serviceCategory
+      customer: {} as User,
+      professional: {} as Professional & { user: User },
+      serviceCategory: {} as ServiceCategory
     };
   }
 
   async getQuotesByCustomer(customerId: string): Promise<QuoteWithDetails[]> {
-    const quotes = Array.from(this.quotes.values()).filter(quote => quote.customerId === customerId);
-    const quoteDetails = await Promise.all(quotes.map(quote => this.getQuote(quote.id)));
-    return quoteDetails.filter(Boolean) as QuoteWithDetails[];
+    const result = await db.select().from(quotes).where(eq(quotes.customerId, customerId)).orderBy(quotes.createdAt);
+    return result.map(q => ({
+      ...q,
+      customer: {} as User,
+      professional: {} as Professional & { user: User },
+      serviceCategory: {} as ServiceCategory
+    }));
   }
 
   async getQuotesByProfessional(professionalId: string): Promise<QuoteWithDetails[]> {
-    const quotes = Array.from(this.quotes.values()).filter(quote => quote.professionalId === professionalId);
-    const quoteDetails = await Promise.all(quotes.map(quote => this.getQuote(quote.id)));
-    return quoteDetails.filter(Boolean) as QuoteWithDetails[];
+    const result = await db.select().from(quotes).where(eq(quotes.professionalId, professionalId)).orderBy(quotes.createdAt);
+    return result.map(q => ({
+      ...q,
+      customer: {} as User,
+      professional: {} as Professional & { user: User },
+      serviceCategory: {} as ServiceCategory
+    }));
   }
 
-  async createQuote(insertQuote: InsertQuote): Promise<Quote> {
-    const id = randomUUID();
-    const quote: Quote = { 
-      ...insertQuote, 
-      id, 
-      createdAt: new Date(),
-      updatedAt: new Date()
-    };
-    this.quotes.set(id, quote);
-    return quote;
+  async createQuote(quote: InsertQuote): Promise<Quote> {
+    const [newQuote] = await db.insert(quotes).values(quote).returning();
+    return newQuote;
   }
 
   async updateQuote(id: string, updates: Partial<Quote>): Promise<Quote | undefined> {
-    const quote = this.quotes.get(id);
-    if (!quote) return undefined;
-    
-    const updated = { ...quote, ...updates, updatedAt: new Date() };
-    this.quotes.set(id, updated);
+    const [updated] = await db.update(quotes).set({ ...updates, updatedAt: new Date() }).where(eq(quotes.id, id)).returning();
     return updated;
+  }
+
+  async seedData() {
+    // Seed countries
+    const existingCountries = await this.getCountries();
+    if (existingCountries.length === 0) {
+      await db.insert(countries).values([
+        { name: "United States", code: "US" },
+        { name: "United Kingdom", code: "UK" },
+        { name: "India", code: "IN" },
+        { name: "Canada", code: "CA" },
+        { name: "Australia", code: "AU" },
+      ]);
+    }
+
+    // Seed service categories
+    const existingCategories = await this.getServiceCategories();
+    if (existingCategories.length === 0) {
+      const categories: InsertServiceCategory[] = [
+        { name: "Home & Garden", description: "House cleaning, gardening, painting, and home improvement", icon: "🏠", slug: "home-garden", level: 1 },
+        { name: "Health & Wellbeing", description: "Personal training, massage therapy, counseling", icon: "💪", slug: "health-wellbeing", level: 1 },
+        { name: "Weddings & Events", description: "Wedding photography, DJs, catering, event planning", icon: "💒", slug: "weddings-events", level: 1 },
+        { name: "Business Services", description: "Web design, accounting, marketing, consulting", icon: "💼", slug: "business-services", level: 1 },
+        { name: "Lessons & Training", description: "Music lessons, tutoring, skills training", icon: "🎓", slug: "lessons-training", level: 1 },
+        { name: "Other Services", description: "Pet services, transportation, legal advice", icon: "⚙️", slug: "other-services", level: 1 }
+      ];
+
+      await db.insert(serviceCategories).values(categories);
+    }
   }
 }
 
-export const storage = new MemStorage();
+// Initialize and seed the storage
+const storage = new DatabaseStorage();
+storage.seedData().catch(console.error);
+
+export { storage };

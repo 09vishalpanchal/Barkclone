@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp, jsonb, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, jsonb, boolean, decimal, index } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -13,12 +14,43 @@ export const users = pgTable("users", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Location hierarchy: Countries -> Cities -> Localities
+export const countries = pgTable("countries", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  code: text("code").notNull().unique(), // ISO country code
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const cities = pgTable("cities", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  countryId: varchar("country_id").notNull().references(() => countries.id),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const localities = pgTable("localities", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  cityId: varchar("city_id").notNull().references(() => cities.id),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Hierarchical service categories
 export const serviceCategories = pgTable("service_categories", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   description: text("description"),
-  icon: text("icon").notNull(),
+  icon: text("icon"),
   slug: text("slug").notNull().unique(),
+  parentId: varchar("parent_id").references(() => serviceCategories.id),
+  level: integer("level").notNull().default(1), // 1=main, 2=sub, 3=sub-sub, etc.
+  sortOrder: integer("sort_order").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
 export const professionals = pgTable("professionals", {
@@ -26,17 +58,21 @@ export const professionals = pgTable("professionals", {
   userId: varchar("user_id").notNull().references(() => users.id),
   businessName: text("business_name"),
   bio: text("bio"),
-  location: text("location").notNull(),
+  countryId: varchar("country_id").notNull().references(() => countries.id),
+  cityId: varchar("city_id").notNull().references(() => cities.id),
+  localityId: varchar("locality_id").references(() => localities.id),
   phoneNumber: text("phone_number"),
   website: text("website"),
   experience: integer("experience"), // years
   hourlyRate: integer("hourly_rate"), // in cents
   isVerified: boolean("is_verified").default(false),
+  isActive: boolean("is_active").default(true),
   avatar: text("avatar"),
   gallery: jsonb("gallery").$type<string[]>().default([]),
   services: jsonb("services").$type<string[]>().default([]), // category IDs
   availability: text("availability"),
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const reviews = pgTable("reviews", {
@@ -65,8 +101,77 @@ export const quotes = pgTable("quotes", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Relations
+export const countriesRelations = relations(countries, ({ many }) => ({
+  cities: many(cities),
+  professionals: many(professionals),
+}));
+
+export const citiesRelations = relations(cities, ({ one, many }) => ({
+  country: one(countries, {
+    fields: [cities.countryId],
+    references: [countries.id],
+  }),
+  localities: many(localities),
+  professionals: many(professionals),
+}));
+
+export const localitiesRelations = relations(localities, ({ one, many }) => ({
+  city: one(cities, {
+    fields: [localities.cityId],
+    references: [cities.id],
+  }),
+  professionals: many(professionals),
+}));
+
+export const serviceCategoriesRelations = relations(serviceCategories, ({ one, many }) => ({
+  parent: one(serviceCategories, {
+    fields: [serviceCategories.parentId],
+    references: [serviceCategories.id],
+  }),
+  children: many(serviceCategories),
+  reviews: many(reviews),
+  quotes: many(quotes),
+}));
+
+export const professionalsRelations = relations(professionals, ({ one, many }) => ({
+  user: one(users, {
+    fields: [professionals.userId],
+    references: [users.id],
+  }),
+  country: one(countries, {
+    fields: [professionals.countryId],
+    references: [countries.id],
+  }),
+  city: one(cities, {
+    fields: [professionals.cityId],
+    references: [cities.id],
+  }),
+  locality: one(localities, {
+    fields: [professionals.localityId],
+    references: [localities.id],
+  }),
+  reviews: many(reviews),
+  quotes: many(quotes),
+}));
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertCountrySchema = createInsertSchema(countries).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertCitySchema = createInsertSchema(cities).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertLocalitySchema = createInsertSchema(localities).omit({
   id: true,
   createdAt: true,
 });
@@ -74,10 +179,12 @@ export const insertUserSchema = createInsertSchema(users).omit({
 export const insertProfessionalSchema = createInsertSchema(professionals).omit({
   id: true,
   createdAt: true,
+  updatedAt: true,
 });
 
 export const insertServiceCategorySchema = createInsertSchema(serviceCategories).omit({
   id: true,
+  createdAt: true,
 });
 
 export const insertReviewSchema = createInsertSchema(reviews).omit({
@@ -94,6 +201,15 @@ export const insertQuoteSchema = createInsertSchema(quotes).omit({
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
+
+export type Country = typeof countries.$inferSelect;
+export type InsertCountry = z.infer<typeof insertCountrySchema>;
+
+export type City = typeof cities.$inferSelect;
+export type InsertCity = z.infer<typeof insertCitySchema>;
+
+export type Locality = typeof localities.$inferSelect;
+export type InsertLocality = z.infer<typeof insertLocalitySchema>;
 
 export type Professional = typeof professionals.$inferSelect;
 export type InsertProfessional = z.infer<typeof insertProfessionalSchema>;

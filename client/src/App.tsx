@@ -11,6 +11,7 @@ import ProfessionalProfile from "@/pages/professional-profile";
 import LocationPage from "@/pages/location";
 import ServiceDetailPage from "@/pages/service-detail";
 import CategoryCityPage from "@/pages/category-city";
+import AdminPanel from "@/pages/admin";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -25,6 +26,7 @@ function Router() {
         <Route path="/professional/:id" component={ProfessionalProfile} />
         <Route path="/location/:country/:city/:category" component={CategoryCityPage} />
         <Route path="/location/:country/:state?/:city?" component={LocationPage} />
+        <Route path="/admin" component={AdminPanel} />
         <Route component={NotFound} />
       </Switch>
     </div>

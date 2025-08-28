@@ -179,6 +179,107 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin API routes
+  app.get("/api/admin/countries", async (req, res) => {
+    try {
+      const countries = await storage.getCountries();
+      res.json(countries);
+    } catch (error) {
+      console.error("Error fetching countries:", error);
+      res.status(500).json({ message: "Failed to fetch countries" });
+    }
+  });
+
+  app.post("/api/admin/countries", async (req, res) => {
+    try {
+      const country = await storage.createCountry(req.body);
+      res.json(country);
+    } catch (error) {
+      console.error("Error creating country:", error);
+      res.status(500).json({ message: "Failed to create country" });
+    }
+  });
+
+  app.get("/api/admin/cities/:countryId?", async (req, res) => {
+    try {
+      const cities = await storage.getCities(req.params.countryId);
+      res.json(cities);
+    } catch (error) {
+      console.error("Error fetching cities:", error);
+      res.status(500).json({ message: "Failed to fetch cities" });
+    }
+  });
+
+  app.post("/api/admin/cities", async (req, res) => {
+    try {
+      const city = await storage.createCity(req.body);
+      res.json(city);
+    } catch (error) {
+      console.error("Error creating city:", error);
+      res.status(500).json({ message: "Failed to create city" });
+    }
+  });
+
+  app.get("/api/admin/localities/:cityId?", async (req, res) => {
+    try {
+      const localities = await storage.getLocalities(req.params.cityId);
+      res.json(localities);
+    } catch (error) {
+      console.error("Error fetching localities:", error);
+      res.status(500).json({ message: "Failed to fetch localities" });
+    }
+  });
+
+  app.post("/api/admin/localities", async (req, res) => {
+    try {
+      const locality = await storage.createLocality(req.body);
+      res.json(locality);
+    } catch (error) {
+      console.error("Error creating locality:", error);
+      res.status(500).json({ message: "Failed to create locality" });
+    }
+  });
+
+  app.get("/api/admin/categories", async (req, res) => {
+    try {
+      const categories = await storage.getServiceCategories();
+      res.json(categories);
+    } catch (error) {
+      console.error("Error fetching categories:", error);
+      res.status(500).json({ message: "Failed to fetch categories" });
+    }
+  });
+
+  app.post("/api/admin/categories", async (req, res) => {
+    try {
+      const category = await storage.createServiceCategory(req.body);
+      res.json(category);
+    } catch (error) {
+      console.error("Error creating category:", error);
+      res.status(500).json({ message: "Failed to create category" });
+    }
+  });
+
+  app.get("/api/admin/professionals", async (req, res) => {
+    try {
+      const professionals = await storage.getProfessionals();
+      res.json(professionals);
+    } catch (error) {
+      console.error("Error fetching professionals:", error);
+      res.status(500).json({ message: "Failed to fetch professionals" });
+    }
+  });
+
+  app.patch("/api/admin/professionals/:id", async (req, res) => {
+    try {
+      const professional = await storage.updateProfessional(req.params.id, req.body);
+      res.json(professional);
+    } catch (error) {
+      console.error("Error updating professional:", error);
+      res.status(500).json({ message: "Failed to update professional" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
