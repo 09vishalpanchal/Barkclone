@@ -37,19 +37,14 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
     staleTime: 30 * 60 * 1000,
   });
 
-  // Filter categories based on search query using real database data
-  const filteredSuggestions = query.length > 0 && categories
-    ? categories
-        .filter((cat: any) => cat.name.toLowerCase().includes(query.toLowerCase()) && cat.isActive)
-        .map((cat: any) => ({
-          id: cat.id,
-          name: cat.name,
-          type: "service" as const,
-          category: cat.parentId ? "Subcategory" : "Main Category",
-          parentName: categories.find((p: any) => p.id === cat.parentId)?.name
-        }))
-        .slice(0, 8)
-    : [];
+  // Use suggestions from API when available, fallback to categories for search functionality
+  const filteredSuggestions = query.length > 2 ? suggestions : [];
+  
+  // Debug logging
+  console.log("Query:", query, "Length:", query.length);
+  console.log("Suggestions:", suggestions);
+  console.log("Filtered suggestions:", filteredSuggestions);
+  console.log("Is open:", isOpen);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -110,7 +105,11 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
-              setIsOpen(e.target.value.length > 2);
+              if (e.target.value.length > 2) {
+                setIsOpen(true);
+              } else {
+                setIsOpen(false);
+              }
             }}
             onKeyPress={handleKeyPress}
             onFocus={() => query.length > 2 && setIsOpen(true)}
@@ -127,7 +126,7 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
           </Button>
         </div>
 
-        {isOpen && filteredSuggestions.length > 0 && (
+        {isOpen && filteredSuggestions && filteredSuggestions.length > 0 && (
           <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-64 overflow-y-auto">
             {filteredSuggestions.map((suggestion) => (
               <button

@@ -385,6 +385,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Search suggestions endpoint for autocomplete
+  app.get("/api/search/suggestions/:query", async (req, res) => {
+    try {
+      const query = req.params.query.toLowerCase();
+      const categories = await storage.getServiceCategories();
+      
+      // Filter categories that match the query and are active
+      const suggestions = categories
+        .filter(cat => cat.isActive && cat.name.toLowerCase().includes(query))
+        .map(cat => ({
+          id: cat.id,
+          name: cat.name,
+          type: "service",
+          category: cat.parentId ? "Subcategory" : "Main Category",
+          parentName: cat.parentId ? categories.find(p => p.id === cat.parentId)?.name : null
+        }))
+        .slice(0, 6);
+      
+      res.json(suggestions);
+    } catch (error) {
+      console.error("Error fetching search suggestions:", error);
+      res.status(500).json({ message: "Failed to fetch suggestions" });
+    }
+  });
+
   // Seed dummy data route
   app.post("/api/seed", async (req, res) => {
     try {
