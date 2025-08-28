@@ -27,7 +27,7 @@ export default function Header() {
 
             {/* Center - Search */}
             <div className="flex-1 max-w-lg mx-8">
-              <AutocompleteSearch placeholder="What service do you need?" />
+              <AutocompleteSearch placeholder="Search for services..." />
             </div>
 
             {/* Right side - Login and Join */}
