@@ -3026,11 +3026,11 @@ function ProfessionalForm({
       
       <div>
         <Label htmlFor="bio">Bio</Label>
-        <Textarea
-          id="bio"
-          {...register("bio")}
+        <RichTextEditor
+          value={watch("bio") || ''}
+          onChange={(value) => setValue("bio", value)}
           placeholder="Professional bio and description"
-          rows={4}
+          className="mt-1"
         />
       </div>
       
