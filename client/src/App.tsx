@@ -13,7 +13,6 @@ import LocationPage from "@/pages/location";
 import ServiceDetailPage from "@/pages/service-detail";
 import CategoryCityPage from "@/pages/category-city";
 import CategoryLocation from "@/pages/category-location";
-import BarkStructure from "@/pages/bark-structure";
 import AdminPanel from "@/pages/admin";
 import AdminEnhanced from "@/pages/admin-enhanced";
 import AdminSimple from "@/pages/admin-simple";
@@ -38,19 +37,19 @@ function Router() {
         
         {/* Direct Country URL Structure - All with Header */}
         <Route path="/:country" component={() => (
-          <div><Header /><BarkStructure /><Footer /></div>
+          <div><Header /><CategoryLocation /><Footer /></div>
         )} />
         
         <Route path="/:country/:category" component={() => (
-          <div><Header /><BarkStructure /><Footer /></div>
+          <div><Header /><CategoryLocation /><Footer /></div>
         )} />
         
         <Route path="/:country/:category/:city" component={() => (
-          <div><Header /><BarkStructure /><Footer /></div>
+          <div><Header /><CategoryLocation /><Footer /></div>
         )} />
         
         <Route path="/:country/:category/:city/:locality" component={() => (
-          <div><Header /><BarkStructure /><Footer /></div>
+          <div><Header /><CategoryLocation /><Footer /></div>
         )} />
         
         {/* Legacy routes - All with Header */}

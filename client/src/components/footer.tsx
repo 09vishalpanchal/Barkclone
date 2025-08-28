@@ -1,72 +1,169 @@
 import { Link } from "wouter";
+import { Zap, Globe } from "lucide-react";
+import { SiFacebook, SiX, SiInstagram, SiLinkedin } from "react-icons/si";
+import CountrySelector from "@/components/country-selector";
 
 export default function Footer() {
+  const currentYear = new Date().getFullYear();
+
   return (
-    <footer className="bg-gray-900 text-white py-12">
-      <div className="container mx-auto px-4">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-          {/* Company */}
+    <footer className="bg-foreground text-background py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           <div>
-            <h3 className="font-semibold text-lg mb-4">Company</h3>
-            <ul className="space-y-2 text-gray-300">
-              <li><Link href="/about" className="hover:text-white">About</Link></li>
-              <li><Link href="/careers" className="hover:text-white">Careers</Link></li>
-              <li><Link href="/press" className="hover:text-white">Press</Link></li>
-              <li><Link href="/blog" className="hover:text-white">Blog</Link></li>
+            <div className="flex items-center mb-4">
+              <Zap className="text-2xl mr-2" />
+              <span className="text-xl font-bold">BarkClone</span>
+            </div>
+            <p className="text-background/80 mb-4">
+              Connecting customers with the best local professionals across all service categories.
+            </p>
+            <div className="flex space-x-4">
+              <a 
+                href="#" 
+                className="text-background/80 hover:text-background transition-colors"
+                data-testid="link-facebook"
+              >
+                <SiFacebook className="text-xl" />
+              </a>
+              <a 
+                href="#" 
+                className="text-background/80 hover:text-background transition-colors"
+                data-testid="link-twitter"
+              >
+                <SiX className="text-xl" />
+              </a>
+              <a 
+                href="#" 
+                className="text-background/80 hover:text-background transition-colors"
+                data-testid="link-instagram"
+              >
+                <SiInstagram className="text-xl" />
+              </a>
+              <a 
+                href="#" 
+                className="text-background/80 hover:text-background transition-colors"
+                data-testid="link-linkedin"
+              >
+                <SiLinkedin className="text-xl" />
+              </a>
+            </div>
+          </div>
+          
+          <div>
+            <h3 className="font-semibold mb-4">For Customers</h3>
+            <ul className="space-y-2">
+              <li>
+                <Link href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-how-it-works">
+                  How it works
+                </Link>
+              </li>
+              <li>
+                <Link href="/professionals" className="text-background/80 hover:text-background transition-colors" data-testid="link-browse-services">
+                  Browse services
+                </Link>
+              </li>
+              <li>
+                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-get-quotes">
+                  Get quotes
+                </a>
+              </li>
+              <li>
+                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-customer-reviews">
+                  Customer reviews
+                </a>
+              </li>
+              <li>
+                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-help-center">
+                  Help Center
+                </a>
+              </li>
             </ul>
           </div>
-
-          {/* For Customers */}
+          
           <div>
-            <h3 className="font-semibold text-lg mb-4">For Customers</h3>
-            <ul className="space-y-2 text-gray-300">
-              <li><Link href="/how-it-works" className="hover:text-white">How it works</Link></li>
-              <li><Link href="/help" className="hover:text-white">Help</Link></li>
-              <li><Link href="/safety" className="hover:text-white">Safety</Link></li>
-              <li><Link href="/reviews" className="hover:text-white">Reviews</Link></li>
+            <h3 className="font-semibold mb-4">For Professionals</h3>
+            <ul className="space-y-2">
+              <li>
+                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-join-as-pro">
+                  Join as a Pro
+                </a>
+              </li>
+              <li>
+                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-pricing">
+                  Pricing
+                </a>
+              </li>
+              <li>
+                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-success-stories">
+                  Success stories
+                </a>
+              </li>
+              <li>
+                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-professional-resources">
+                  Professional resources
+                </a>
+              </li>
+              <li>
+                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-pro-support">
+                  Pro support
+                </a>
+              </li>
             </ul>
           </div>
-
-          {/* For Professionals */}
+          
           <div>
-            <h3 className="font-semibold text-lg mb-4">For Professionals</h3>
-            <ul className="space-y-2 text-gray-300">
-              <li><Link href="/join-as-professional" className="hover:text-white">Join as a professional</Link></li>
-              <li><Link href="/professional-help" className="hover:text-white">Help</Link></li>
-              <li><Link href="/professional-resources" className="hover:text-white">Resources</Link></li>
-              <li><Link href="/professional-app" className="hover:text-white">Mobile app</Link></li>
-            </ul>
-          </div>
-
-          {/* Legal */}
-          <div>
-            <h3 className="font-semibold text-lg mb-4">Legal</h3>
-            <ul className="space-y-2 text-gray-300">
-              <li><Link href="/terms" className="hover:text-white">Terms</Link></li>
-              <li><Link href="/privacy" className="hover:text-white">Privacy</Link></li>
-              <li><Link href="/cookies" className="hover:text-white">Cookies</Link></li>
-              <li><Link href="/accessibility" className="hover:text-white">Accessibility</Link></li>
+            <h3 className="font-semibold mb-4">Company</h3>
+            <ul className="space-y-2">
+              <li>
+                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-about-us">
+                  About us
+                </a>
+              </li>
+              <li>
+                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-careers">
+                  Careers
+                </a>
+              </li>
+              <li>
+                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-press">
+                  Press
+                </a>
+              </li>
+              <li>
+                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-contact">
+                  Contact
+                </a>
+              </li>
+              <li>
+                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-privacy-policy">
+                  Privacy policy
+                </a>
+              </li>
             </ul>
           </div>
         </div>
-
-        {/* Bottom Bar */}
-        <div className="border-t border-gray-700 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
-          <div className="flex items-center space-x-2 mb-4 md:mb-0">
-            <div className="w-6 h-6 bg-blue-600 rounded flex items-center justify-center">
-              <span className="text-white font-bold text-sm">B</span>
+        
+        <div className="border-t border-background/20 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
+          <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6">
+            <p className="text-background/60 text-sm">
+              © {currentYear} BarkClone. All rights reserved.
+            </p>
+            <div className="flex items-center space-x-2">
+              <Globe className="w-4 h-4 text-background/60" />
+              <CountrySelector />
             </div>
-            <span className="font-bold text-lg">Bark</span>
           </div>
-          
-          <div className="text-gray-400 text-sm">
-            © 2025 Bark. All rights reserved.
-          </div>
-          
-          <div className="flex space-x-4 mt-4 md:mt-0">
-            <a href="#" className="text-gray-400 hover:text-white text-sm">Facebook</a>
-            <a href="#" className="text-gray-400 hover:text-white text-sm">Twitter</a>
-            <a href="#" className="text-gray-400 hover:text-white text-sm">Instagram</a>
+          <div className="flex space-x-6 mt-4 md:mt-0">
+            <a href="#" className="text-background/60 hover:text-background text-sm transition-colors" data-testid="link-terms-of-service">
+              Terms of Service
+            </a>
+            <a href="#" className="text-background/60 hover:text-background text-sm transition-colors" data-testid="link-privacy-policy-footer">
+              Privacy Policy
+            </a>
+            <a href="#" className="text-background/60 hover:text-background text-sm transition-colors" data-testid="link-cookie-policy">
+              Cookie Policy
+            </a>
           </div>
         </div>
       </div>
