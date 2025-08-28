@@ -37,26 +37,33 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
     staleTime: 30 * 60 * 1000,
   });
 
+  // Service categories for autocomplete
+  const serviceCategories = [
+    { id: "house-cleaning", name: "House Cleaning", category: "Home & Garden" },
+    { id: "web-design", name: "Web Design", category: "Technology" },
+    { id: "personal-training", name: "Personal Training", category: "Health & Wellness" },
+    { id: "accounting", name: "Accounting", category: "Business" },
+    { id: "plumbing", name: "Plumbing", category: "Home & Garden" },
+    { id: "photography", name: "Photography", category: "Events" },
+    { id: "massage-therapy", name: "Massage Therapy", category: "Health & Wellness" },
+    { id: "tutoring", name: "Tutoring", category: "Education" },
+    { id: "catering", name: "Catering", category: "Events" },
+    { id: "gardening", name: "Gardening", category: "Home & Garden" },
+    { id: "graphic-design", name: "Graphic Design", category: "Technology" },
+    { id: "legal-services", name: "Legal Services", category: "Business" }
+  ];
+
   // Filter categories based on search query
-  const filteredSuggestions = query.length > 2 
-    ? [
-        ...(Array.isArray(categories) ? categories : [])
-          .filter((cat: any) => cat.name.toLowerCase().includes(query.toLowerCase()))
-          .map((cat: any) => ({
-            id: cat.id,
-            name: cat.name,
-            type: "service" as const,
-            category: cat.slug
-          })),
-        // Mock location suggestions
-        ...["New York", "Los Angeles", "Chicago", "Houston", "Phoenix"]
-          .filter(city => city.toLowerCase().includes(query.toLowerCase()))
-          .map(city => ({
-            id: city.toLowerCase().replace(" ", "-"),
-            name: city,
-            type: "location" as const
-          }))
-      ]
+  const filteredSuggestions = query.length > 0 
+    ? serviceCategories
+        .filter((cat) => cat.name.toLowerCase().includes(query.toLowerCase()))
+        .map((cat) => ({
+          id: cat.id,
+          name: cat.name,
+          type: "service" as const,
+          category: cat.category
+        }))
+        .slice(0, 6)
     : [];
 
   useEffect(() => {
@@ -84,7 +91,7 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
   const handleSearch = () => {
     if (query.trim()) {
       // If it matches a service category, show quote form
-      const serviceMatch = (Array.isArray(categories) ? categories : []).find((cat: any) => 
+      const serviceMatch = serviceCategories.find((cat) => 
         cat.name.toLowerCase().includes(query.toLowerCase())
       );
       
@@ -93,7 +100,7 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
           id: serviceMatch.id,
           name: serviceMatch.name,
           type: "service",
-          category: serviceMatch.slug
+          category: serviceMatch.category
         });
         setShowQuoteForm(true);
       } else {
