@@ -18,9 +18,9 @@ export default function CountrySelector() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
-          className="h-8 px-3 text-sm border-gray-300 hover:bg-gray-50"
+          className="h-8 px-3 text-sm text-background/80 hover:text-background hover:bg-background/10 border border-background/20 rounded-md transition-colors"
           data-testid="country-selector"
         >
           <span className="mr-2">{currentCountry.flag}</span>
@@ -29,13 +29,13 @@ export default function CountrySelector() {
           <ChevronDown className="w-3 h-3 ml-1" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
+      <DropdownMenuContent align="end" className="w-48 bg-white border border-gray-200 shadow-lg">
         {supportedCountries.map((country) => (
           <DropdownMenuItem
             key={country.code}
             onClick={() => changeCountry(country.code)}
-            className={`flex items-center space-x-2 cursor-pointer ${
-              currentCountry.code === country.code ? 'bg-primary/5' : ''
+            className={`flex items-center space-x-2 cursor-pointer px-3 py-2 hover:bg-gray-50 ${
+              currentCountry.code === country.code ? 'bg-primary/5 text-primary' : 'text-gray-700'
             }`}
             data-testid={`country-option-${country.code}`}
           >
