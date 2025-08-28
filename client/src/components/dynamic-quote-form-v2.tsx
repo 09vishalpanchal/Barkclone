@@ -100,12 +100,15 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
 
   // Reset form when step changes
   useEffect(() => {
-    if (isContactStep) {
-      form.reset(contactData);
+    if (isContactStep && currentContactField) {
+      form.reset({ [currentContactField.fieldName]: contactData[currentContactField.fieldName as keyof typeof contactData] || "" });
+    } else if (currentStepFields.length > 0) {
+      const field = currentStepFields[0];
+      form.reset({ [field.fieldName]: formData[field.fieldName] || "" });
     } else {
       form.reset({});
     }
-  }, [currentStep, isContactStep, contactData, form]);
+  }, [currentStep, isContactStep, contactData, formData, currentContactField, currentStepFields, form]);
 
   // Save incomplete lead data
   const saveIncompleteLeadMutation = useMutation({
@@ -271,7 +274,10 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
           <div key={field.id} className="space-y-2">
             <Label>{field.label}</Label>
             <RadioGroup
-              onValueChange={(value) => form.setValue(field.fieldName, value)}
+              onValueChange={(value) => {
+                form.setValue(field.fieldName as any, value);
+                form.trigger(); // Trigger validation after selection
+              }}
               data-testid={`radio-group-${field.fieldName}`}
             >
               {(field.options || []).map((option, index) => (
@@ -361,50 +367,45 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
           </form>
         </div>
 
-        {/* Validation Message */}
-        {!isCurrentStepValid && Object.keys(form.formState.errors).length > 0 && (
-          <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-md">
-            <p className="text-sm text-red-600">
-              Please fill in all required fields to continue.
-            </p>
+
+
+        {/* Navigation Buttons - Fixed position for mobile */}
+        <div className="sticky bottom-0 bg-white pt-4 border-t border-gray-200 mt-6">
+          <div className="flex justify-between">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handlePrev}
+              disabled={currentStep === 0}
+              className="flex items-center space-x-2"
+              data-testid="button-prev"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>Previous</span>
+            </Button>
+
+            <Button
+              type="button"
+              onClick={handleNext}
+              disabled={submitLeadMutation.isPending || !isCurrentStepValid}
+              className="flex items-center space-x-2"
+              data-testid="button-next"
+            >
+              <span>
+                {currentStep === totalSteps - 1
+                  ? submitLeadMutation.isPending 
+                    ? "Submitting..." 
+                    : "Get Quotes"
+                  : "Continue"
+                }
+              </span>
+              {currentStep === totalSteps - 1 ? (
+                <Check className="w-4 h-4" />
+              ) : (
+                <ChevronRight className="w-4 h-4" />
+              )}
+            </Button>
           </div>
-        )}
-
-        {/* Navigation Buttons */}
-        <div className="flex justify-between mt-6">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handlePrev}
-            disabled={currentStep === 0}
-            className="flex items-center space-x-2"
-            data-testid="button-prev"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            <span>Previous</span>
-          </Button>
-
-          <Button
-            type="button"
-            onClick={handleNext}
-            disabled={submitLeadMutation.isPending || !isCurrentStepValid}
-            className="flex items-center space-x-2"
-            data-testid="button-next"
-          >
-            <span>
-              {currentStep === totalSteps - 1
-                ? submitLeadMutation.isPending 
-                  ? "Submitting..." 
-                  : "Get Quotes"
-                : "Continue"
-              }
-            </span>
-            {currentStep === totalSteps - 1 ? (
-              <Check className="w-4 h-4" />
-            ) : (
-              <ChevronRight className="w-4 h-4" />
-            )}
-          </Button>
         </div>
       </div>
     </div>
