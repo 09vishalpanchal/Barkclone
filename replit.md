@@ -9,6 +9,13 @@ BarkClone is a service marketplace platform that connects customers with local s
 - **Dashboard Interface**: Stats overview with quick action cards for easy navigation
 - **Clean Navigation**: Breadcrumb navigation and mobile-responsive design
 - **URL Structure**: Maintained direct country code URLs (/gb/business format) without header on admin panel
+- **Collapsible Sidebar**: Added toggle functionality with smooth animations and tooltips in collapsed state
+- **Dynamic Lead Form Builder**: Complete form builder for each category with:
+  - Side-by-side layout (fields builder | live preview)
+  - Collapsible field settings with expand/collapse functionality
+  - Multiple field types (text, email, phone, textarea, select, checkbox, radio)
+  - Real-time preview showing multi-step form appearance
+  - Professional gradient design with numbered steps
 
 # User Preferences
 
