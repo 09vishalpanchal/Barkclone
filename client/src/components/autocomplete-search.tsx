@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import QuoteForm from "@/components/quote-form";
+import MultistepQuoteForm from "@/components/multistep-quote-form";
 
 interface SearchSuggestion {
   id: string;
@@ -37,33 +37,18 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
     staleTime: 30 * 60 * 1000,
   });
 
-  // Service categories for autocomplete
-  const serviceCategories = [
-    { id: "house-cleaning", name: "House Cleaning", category: "Home & Garden" },
-    { id: "web-design", name: "Web Design", category: "Technology" },
-    { id: "personal-training", name: "Personal Training", category: "Health & Wellness" },
-    { id: "accounting", name: "Accounting", category: "Business" },
-    { id: "plumbing", name: "Plumbing", category: "Home & Garden" },
-    { id: "photography", name: "Photography", category: "Events" },
-    { id: "massage-therapy", name: "Massage Therapy", category: "Health & Wellness" },
-    { id: "tutoring", name: "Tutoring", category: "Education" },
-    { id: "catering", name: "Catering", category: "Events" },
-    { id: "gardening", name: "Gardening", category: "Home & Garden" },
-    { id: "graphic-design", name: "Graphic Design", category: "Technology" },
-    { id: "legal-services", name: "Legal Services", category: "Business" }
-  ];
-
-  // Filter categories based on search query
-  const filteredSuggestions = query.length > 0 
-    ? serviceCategories
-        .filter((cat) => cat.name.toLowerCase().includes(query.toLowerCase()))
-        .map((cat) => ({
+  // Filter categories based on search query using real database data
+  const filteredSuggestions = query.length > 0 && categories
+    ? categories
+        .filter((cat: any) => cat.name.toLowerCase().includes(query.toLowerCase()) && cat.isActive)
+        .map((cat: any) => ({
           id: cat.id,
           name: cat.name,
           type: "service" as const,
-          category: cat.category
+          category: cat.parentId ? "Subcategory" : "Main Category",
+          parentName: categories.find((p: any) => p.id === cat.parentId)?.name
         }))
-        .slice(0, 6)
+        .slice(0, 8)
     : [];
 
   useEffect(() => {
@@ -91,8 +76,8 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
   const handleSearch = () => {
     if (query.trim()) {
       // If it matches a service category, show quote form
-      const serviceMatch = serviceCategories.find((cat) => 
-        cat.name.toLowerCase().includes(query.toLowerCase())
+      const serviceMatch = categories?.find((cat: any) => 
+        cat.name.toLowerCase().includes(query.toLowerCase()) && cat.isActive
       );
       
       if (serviceMatch) {
@@ -100,7 +85,7 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
           id: serviceMatch.id,
           name: serviceMatch.name,
           type: "service",
-          category: serviceMatch.category
+          category: serviceMatch.parentId ? "Subcategory" : "Main Category"
         });
         setShowQuoteForm(true);
       } else {
@@ -159,7 +144,10 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
                 <div>
                   <div className="font-medium text-gray-900">{suggestion.name}</div>
                   <div className="text-sm text-gray-500">
-                    {suggestion.type === "service" ? "Service category" : "Location"}
+                    {suggestion.type === "service" 
+                      ? `${suggestion.category}${suggestion.parentName ? ` in ${suggestion.parentName}` : ''}`
+                      : "Location"
+                    }
                   </div>
                 </div>
               </button>
@@ -179,8 +167,9 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
             </p>
           </DialogHeader>
           {selectedSuggestion && (
-            <QuoteForm
-              serviceCategoryId={selectedSuggestion.id}
+            <MultistepQuoteForm
+              serviceName={selectedSuggestion.name}
+              serviceCategory={selectedSuggestion.id}
               onSuccess={() => setShowQuoteForm(false)}
             />
           )}

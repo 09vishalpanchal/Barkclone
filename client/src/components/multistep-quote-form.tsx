@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { z } from "zod";
-import { Check, ChevronLeft, ChevronRight, MapPin, Calendar, DollarSign, MessageCircle } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, MapPin, Calendar, DollarSign, MessageCircle, Home as HomeIcon, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -65,16 +65,33 @@ interface MultistepQuoteFormProps {
   onSuccess?: () => void;
 }
 
-const steps = [
-  { id: 1, name: "Service Details", icon: MessageCircle },
-  { id: 2, name: "Budget & Timeline", icon: Calendar },
-  { id: 3, name: "Location", icon: MapPin },
-  { id: 4, name: "Contact Info", icon: DollarSign }
-];
+// Dynamic steps based on service type
+const getStepsForService = (serviceCategory: string) => {
+  const baseSteps = [
+    { id: 1, name: "Project Type", icon: MessageCircle, field: "projectType" },
+    { id: 2, name: "Budget", icon: DollarSign, field: "budget" },
+    { id: 3, name: "Timeline", icon: Calendar, field: "timeline" },
+    { id: 4, name: "Location", icon: MapPin, field: "location" },
+    { id: 5, name: "Description", icon: MessageCircle, field: "description" },
+    { id: 6, name: "Contact Info", icon: MessageCircle, field: "contact" }
+  ];
+  
+  // Customize steps based on service
+  if (serviceCategory.includes("web") || serviceCategory.includes("design")) {
+    baseSteps[0] = { id: 1, name: "Project Type", icon: MessageCircle, field: "projectType" };
+    baseSteps.splice(2, 0, { id: 3, name: "Features", icon: MessageCircle, field: "features" });
+  } else if (serviceCategory.includes("cleaning")) {
+    baseSteps[0] = { id: 1, name: "Service Type", icon: MessageCircle, field: "serviceType" };
+    baseSteps.splice(1, 0, { id: 2, name: "Home Size", icon: MessageCircle, field: "homeSize" });
+  }
+  
+  return baseSteps.map((step, index) => ({ ...step, id: index + 1 }));
+};
 
 export default function MultistepQuoteForm({ serviceName, serviceCategory, onSuccess }: MultistepQuoteFormProps) {
   const [currentStep, setCurrentStep] = useState(1);
   const { toast } = useToast();
+  const steps = getStepsForService(serviceCategory);
 
   // Choose schema based on service type
   const getSchema = () => {
@@ -172,241 +189,243 @@ export default function MultistepQuoteForm({ serviceName, serviceCategory, onSuc
   };
 
   const renderStepContent = () => {
-    switch (currentStep) {
-      case 1:
-        return renderServiceDetails();
-      case 2:
-        return renderBudgetTimeline();
-      case 3:
+    const currentStepData = steps[currentStep - 1];
+    if (!currentStepData) return null;
+
+    switch (currentStepData.field) {
+      case "projectType":
+      case "serviceType":
+        return renderProjectType();
+      case "homeSize":
+        return renderHomeSize();
+      case "features":
+        return renderFeatures();
+      case "budget":
+        return renderBudget();
+      case "timeline":
+        return renderTimeline();
+      case "location":
         return renderLocation();
-      case 4:
+      case "description":
+        return renderDescription();
+      case "contact":
         return renderContactInfo();
       default:
         return null;
     }
   };
 
-  const renderServiceDetails = () => {
-    if (serviceCategory === "web-design") {
-      return (
-        <div className="space-y-6">
-          <div>
-            <Label className="text-base font-medium">What type of project is this?</Label>
-            <RadioGroup 
-              value={form.watch("projectType")} 
-              onValueChange={(value) => form.setValue("projectType", value as any)}
-              className="mt-3"
-            >
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="new-website" id="new-website" />
-                <Label htmlFor="new-website">Brand new website</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="redesign" id="redesign" />
-                <Label htmlFor="redesign">Redesign existing website</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="maintenance" id="maintenance" />
-                <Label htmlFor="maintenance">Website maintenance/updates</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="ecommerce" id="ecommerce" />
-                <Label htmlFor="ecommerce">E-commerce website</Label>
-              </div>
-            </RadioGroup>
-          </div>
-
-          <div>
-            <Label className="text-base font-medium">What features do you need?</Label>
-            <div className="mt-3 space-y-2">
-              {["Responsive Design", "SEO Optimization", "Contact Forms", "Blog", "Gallery", "Online Store", "Custom CMS", "Third-party Integrations"].map((feature) => (
-                <div key={feature} className="flex items-center space-x-2">
-                  <Checkbox
-                    id={feature}
-                    checked={form.watch("features")?.includes(feature)}
-                    onCheckedChange={(checked) => {
-                      const current = form.watch("features") || [];
-                      if (checked) {
-                        form.setValue("features", [...current, feature]);
-                      } else {
-                        form.setValue("features", current.filter(f => f !== feature));
-                      }
-                    }}
-                  />
-                  <Label htmlFor={feature}>{feature}</Label>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    if (serviceCategory === "house-cleaning") {
-      return (
-        <div className="space-y-6">
-          <div>
-            <Label className="text-base font-medium">What type of cleaning service?</Label>
-            <RadioGroup 
-              value={form.watch("serviceType")} 
-              onValueChange={(value) => form.setValue("serviceType", value as any)}
-              className="mt-3"
-            >
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="one-time" id="one-time" />
-                <Label htmlFor="one-time">One-time cleaning</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="weekly" id="weekly" />
-                <Label htmlFor="weekly">Weekly cleaning</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="bi-weekly" id="bi-weekly" />
-                <Label htmlFor="bi-weekly">Bi-weekly cleaning</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="monthly" id="monthly" />
-                <Label htmlFor="monthly">Monthly cleaning</Label>
-              </div>
-            </RadioGroup>
-          </div>
-
-          <div>
-            <Label className="text-base font-medium">What's the size of your home?</Label>
-            <RadioGroup 
-              value={form.watch("homeSize")} 
-              onValueChange={(value) => form.setValue("homeSize", value as any)}
-              className="mt-3"
-            >
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="studio" id="studio" />
-                <Label htmlFor="studio">Studio apartment</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="1-bedroom" id="1-bedroom" />
-                <Label htmlFor="1-bedroom">1 bedroom</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="2-bedroom" id="2-bedroom" />
-                <Label htmlFor="2-bedroom">2 bedroom</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="3-bedroom" id="3-bedroom" />
-                <Label htmlFor="3-bedroom">3 bedroom</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="4-plus-bedroom" id="4-plus-bedroom" />
-                <Label htmlFor="4-plus-bedroom">4+ bedrooms</Label>
-              </div>
-            </RadioGroup>
-          </div>
-        </div>
-      );
-    }
-
-    // Personal Training
+  const renderProjectType = () => {
+    const isWebDesign = serviceName.toLowerCase().includes("web") || serviceName.toLowerCase().includes("design");
+    const isCleaning = serviceName.toLowerCase().includes("clean");
+    
     return (
       <div className="space-y-6">
-        <div>
-          <Label className="text-base font-medium">What are your fitness goals?</Label>
-          <div className="mt-3 space-y-2">
-            {["Weight Loss", "Muscle Building", "General Fitness", "Sports Training", "Injury Recovery", "Flexibility/Mobility"].map((goal) => (
-              <div key={goal} className="flex items-center space-x-2">
-                <Checkbox
-                  id={goal}
-                  checked={form.watch("fitnessGoals")?.includes(goal)}
-                  onCheckedChange={(checked) => {
-                    const current = form.watch("fitnessGoals") || [];
-                    if (checked) {
-                      form.setValue("fitnessGoals", [...current, goal]);
-                    } else {
-                      form.setValue("fitnessGoals", current.filter(g => g !== goal));
-                    }
-                  }}
-                />
-                <Label htmlFor={goal}>{goal}</Label>
-              </div>
-            ))}
+        <div className="text-center mb-6">
+          <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <MessageCircle className="w-8 h-8 text-primary" />
           </div>
+          <h3 className="text-xl font-semibold">
+            {isWebDesign ? "What type of project is this?" : 
+             isCleaning ? "What type of cleaning service?" : 
+             "What type of service do you need?"}
+          </h3>
         </div>
-
-        <div>
-          <Label className="text-base font-medium">What's your experience level?</Label>
-          <RadioGroup 
-            value={form.watch("experience")} 
-            onValueChange={(value) => form.setValue("experience", value as any)}
-            className="mt-3"
-          >
-            <div className="flex items-center space-x-2">
-              <RadioGroupItem value="beginner" id="beginner" />
-              <Label htmlFor="beginner">Beginner</Label>
-            </div>
-            <div className="flex items-center space-x-2">
-              <RadioGroupItem value="intermediate" id="intermediate" />
-              <Label htmlFor="intermediate">Intermediate</Label>
-            </div>
-            <div className="flex items-center space-x-2">
-              <RadioGroupItem value="advanced" id="advanced" />
-              <Label htmlFor="advanced">Advanced</Label>
-            </div>
-          </RadioGroup>
-        </div>
-      </div>
-    );
-  };
-
-  const renderBudgetTimeline = () => (
-    <div className="space-y-6">
-      <div>
-        <Label className="text-base font-medium">What's your budget range?</Label>
+        
         <RadioGroup 
-          value={form.watch("budget")} 
-          onValueChange={(value) => form.setValue("budget", value as any)}
-          className="mt-3"
+          value={form.watch(isWebDesign ? "projectType" : "serviceType")} 
+          onValueChange={(value) => form.setValue(isWebDesign ? "projectType" : "serviceType", value as any)}
+          className="space-y-3"
         >
-          {serviceCategory === "web-design" ? (
+          {isWebDesign ? (
             <>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="under-1000" id="under-1000" />
-                <Label htmlFor="under-1000">Under $1,000</Label>
+              <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+                <RadioGroupItem value="new-website" id="new-website" />
+                <Label htmlFor="new-website" className="flex-1 cursor-pointer">Brand new website</Label>
               </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="1000-5000" id="1000-5000" />
-                <Label htmlFor="1000-5000">$1,000 - $5,000</Label>
+              <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+                <RadioGroupItem value="redesign" id="redesign" />
+                <Label htmlFor="redesign" className="flex-1 cursor-pointer">Redesign existing website</Label>
               </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="5000-10000" id="5000-10000" />
-                <Label htmlFor="5000-10000">$5,000 - $10,000</Label>
+              <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+                <RadioGroupItem value="maintenance" id="maintenance" />
+                <Label htmlFor="maintenance" className="flex-1 cursor-pointer">Website maintenance/updates</Label>
               </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="10000-plus" id="10000-plus" />
-                <Label htmlFor="10000-plus">$10,000+</Label>
+              <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+                <RadioGroupItem value="ecommerce" id="ecommerce" />
+                <Label htmlFor="ecommerce" className="flex-1 cursor-pointer">E-commerce website</Label>
               </div>
             </>
-          ) : serviceCategory === "house-cleaning" ? (
+          ) : isCleaning ? (
             <>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="under-100" id="under-100" />
-                <Label htmlFor="under-100">Under $100</Label>
+              <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+                <RadioGroupItem value="one-time" id="one-time" />
+                <Label htmlFor="one-time" className="flex-1 cursor-pointer">One-time cleaning</Label>
               </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="100-200" id="100-200" />
-                <Label htmlFor="100-200">$100 - $200</Label>
+              <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+                <RadioGroupItem value="weekly" id="weekly" />
+                <Label htmlFor="weekly" className="flex-1 cursor-pointer">Weekly cleaning</Label>
               </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="200-400" id="200-400" />
-                <Label htmlFor="200-400">$200 - $400</Label>
+              <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+                <RadioGroupItem value="bi-weekly" id="bi-weekly" />
+                <Label htmlFor="bi-weekly" className="flex-1 cursor-pointer">Bi-weekly cleaning</Label>
               </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="400-plus" id="400-plus" />
-                <Label htmlFor="400-plus">$400+</Label>
+              <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+                <RadioGroupItem value="monthly" id="monthly" />
+                <Label htmlFor="monthly" className="flex-1 cursor-pointer">Monthly cleaning</Label>
               </div>
             </>
           ) : (
             <>
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+                <RadioGroupItem value="consultation" id="consultation" />
+                <Label htmlFor="consultation" className="flex-1 cursor-pointer">Initial consultation</Label>
+              </div>
+              <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+                <RadioGroupItem value="project-based" id="project-based" />
+                <Label htmlFor="project-based" className="flex-1 cursor-pointer">Project-based work</Label>
+              </div>
+              <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+                <RadioGroupItem value="ongoing" id="ongoing" />
+                <Label htmlFor="ongoing" className="flex-1 cursor-pointer">Ongoing service</Label>
+              </div>
+            </>
+          )}
+        </RadioGroup>
+      </div>
+    );
+  };
+
+  const renderHomeSize = () => (
+    <div className="space-y-6">
+      <div className="text-center mb-6">
+        <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+          <HomeIcon className="w-8 h-8 text-primary" />
+        </div>
+        <h3 className="text-xl font-semibold">What's the size of your home?</h3>
+      </div>
+      
+      <RadioGroup 
+        value={form.watch("homeSize")} 
+        onValueChange={(value) => form.setValue("homeSize", value as any)}
+        className="space-y-3"
+      >
+        <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+          <RadioGroupItem value="studio" id="studio" />
+          <Label htmlFor="studio" className="flex-1 cursor-pointer">Studio apartment</Label>
+        </div>
+        <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+          <RadioGroupItem value="1-bedroom" id="1-bedroom" />
+          <Label htmlFor="1-bedroom" className="flex-1 cursor-pointer">1 bedroom</Label>
+        </div>
+        <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+          <RadioGroupItem value="2-bedroom" id="2-bedroom" />
+          <Label htmlFor="2-bedroom" className="flex-1 cursor-pointer">2 bedroom</Label>
+        </div>
+        <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+          <RadioGroupItem value="3-bedroom" id="3-bedroom" />
+          <Label htmlFor="3-bedroom" className="flex-1 cursor-pointer">3 bedroom</Label>
+        </div>
+        <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+          <RadioGroupItem value="4-plus-bedroom" id="4-plus-bedroom" />
+          <Label htmlFor="4-plus-bedroom" className="flex-1 cursor-pointer">4+ bedrooms</Label>
+        </div>
+      </RadioGroup>
+    </div>
+  );
+
+  const renderFeatures = () => (
+    <div className="space-y-6">
+      <div className="text-center mb-6">
+        <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+          <CheckCircle className="w-8 h-8 text-primary" />
+        </div>
+        <h3 className="text-xl font-semibold">What features do you need?</h3>
+      </div>
+      
+      <div className="space-y-3">
+        {["Responsive Design", "SEO Optimization", "Contact Forms", "Blog", "Gallery", "Online Store", "Custom CMS", "Third-party Integrations"].map((feature) => (
+          <div key={feature} className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+            <Checkbox
+              id={feature}
+              checked={form.watch("features")?.includes(feature)}
+              onCheckedChange={(checked) => {
+                const current = form.watch("features") || [];
+                if (checked) {
+                  form.setValue("features", [...current, feature]);
+                } else {
+                  form.setValue("features", current.filter(f => f !== feature));
+                }
+              }}
+            />
+            <Label htmlFor={feature} className="flex-1 cursor-pointer">{feature}</Label>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  const renderBudget = () => {
+    const isWebDesign = serviceName.toLowerCase().includes("web") || serviceName.toLowerCase().includes("design");
+    const isCleaning = serviceName.toLowerCase().includes("clean");
+    
+    return (
+      <div className="space-y-6">
+        <div className="text-center mb-6">
+          <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <DollarSign className="w-8 h-8 text-primary" />
+          </div>
+          <h3 className="text-xl font-semibold">What's your budget range?</h3>
+        </div>
+        
+        <RadioGroup 
+          value={form.watch("budget")} 
+          onValueChange={(value) => form.setValue("budget", value as any)}
+          className="space-y-3"
+        >
+          {isWebDesign ? (
+            <>
+              <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+                <RadioGroupItem value="under-1000" id="under-1000" />
+                <Label htmlFor="under-1000" className="flex-1 cursor-pointer">Under $1,000</Label>
+              </div>
+              <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+                <RadioGroupItem value="1000-5000" id="1000-5000" />
+                <Label htmlFor="1000-5000" className="flex-1 cursor-pointer">$1,000 - $5,000</Label>
+              </div>
+              <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+                <RadioGroupItem value="5000-10000" id="5000-10000" />
+                <Label htmlFor="5000-10000" className="flex-1 cursor-pointer">$5,000 - $10,000</Label>
+              </div>
+              <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+                <RadioGroupItem value="10000-plus" id="10000-plus" />
+                <Label htmlFor="10000-plus" className="flex-1 cursor-pointer">$10,000+</Label>
+              </div>
+            </>
+          ) : isCleaning ? (
+            <>
+              <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+                <RadioGroupItem value="under-100" id="under-100" />
+                <Label htmlFor="under-100" className="flex-1 cursor-pointer">Under $100</Label>
+              </div>
+              <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+                <RadioGroupItem value="100-200" id="100-200" />
+                <Label htmlFor="100-200" className="flex-1 cursor-pointer">$100 - $200</Label>
+              </div>
+              <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+                <RadioGroupItem value="200-400" id="200-400" />
+                <Label htmlFor="200-400" className="flex-1 cursor-pointer">$200 - $400</Label>
+              </div>
+              <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+                <RadioGroupItem value="400-plus" id="400-plus" />
+                <Label htmlFor="400-plus" className="flex-1 cursor-pointer">$400+</Label>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
                 <RadioGroupItem value="under-50" id="under-50" />
-                <Label htmlFor="under-50">Under $50/session</Label>
+                <Label htmlFor="under-50" className="flex-1 cursor-pointer">Under $50/session</Label>
               </div>
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="50-100" id="50-100" />
@@ -424,46 +443,83 @@ export default function MultistepQuoteForm({ serviceName, serviceCategory, onSuc
           )}
         </RadioGroup>
       </div>
+    );
+  };
 
+  const renderTimeline = () => (
+    <div className="space-y-6">
+      <div className="text-center mb-6">
+        <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+          <Calendar className="w-8 h-8 text-primary" />
+        </div>
+        <h3 className="text-xl font-semibold">When do you need this completed?</h3>
+      </div>
+      
+      <RadioGroup 
+        value={form.watch("timeline")} 
+        onValueChange={(value) => form.setValue("timeline", value as any)}
+        className="space-y-3"
+      >
+        <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+          <RadioGroupItem value="asap" id="asap" />
+          <Label htmlFor="asap" className="flex-1 cursor-pointer">ASAP</Label>
+        </div>
+        <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+          <RadioGroupItem value="this-week" id="this-week" />
+          <Label htmlFor="this-week" className="flex-1 cursor-pointer">This week</Label>
+        </div>
+        <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+          <RadioGroupItem value="next-week" id="next-week" />
+          <Label htmlFor="next-week" className="flex-1 cursor-pointer">Next week</Label>
+        </div>
+        <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50">
+          <RadioGroupItem value="flexible" id="flexible" />
+          <Label htmlFor="flexible" className="flex-1 cursor-pointer">I'm flexible</Label>
+        </div>
+      </RadioGroup>
+    </div>
+  );
+
+  const renderDescription = () => (
+    <div className="space-y-6">
+      <div className="text-center mb-6">
+        <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+          <MessageCircle className="w-8 h-8 text-primary" />
+        </div>
+        <h3 className="text-xl font-semibold">Tell us more about your project</h3>
+        <p className="text-gray-600 mt-2">The more details you provide, the better we can match you with the right professionals.</p>
+      </div>
+      
       <div>
-        <Label className="text-base font-medium">When do you need this completed?</Label>
-        <RadioGroup 
-          value={form.watch("timeline")} 
-          onValueChange={(value) => form.setValue("timeline", value as any)}
-          className="mt-3"
-        >
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="asap" id="asap" />
-            <Label htmlFor="asap">ASAP</Label>
-          </div>
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="this-week" id="this-week" />
-            <Label htmlFor="this-week">This week</Label>
-          </div>
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="next-week" id="next-week" />
-            <Label htmlFor="next-week">Next week</Label>
-          </div>
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="flexible" id="flexible" />
-            <Label htmlFor="flexible">I'm flexible</Label>
-          </div>
-        </RadioGroup>
+        <Textarea
+          placeholder="Please provide more details about your project, timeline, special requirements, or any other relevant information..."
+          {...form.register("description")}
+          className="min-h-32 text-base"
+          data-testid="textarea-description"
+        />
+        {form.formState.errors.description && (
+          <p className="text-sm text-red-600 mt-1">
+            {form.formState.errors.description.message}
+          </p>
+        )}
       </div>
     </div>
   );
 
   const renderLocation = () => (
-    <div className="space-y-4">
+    <div className="space-y-6">
+      <div className="text-center mb-6">
+        <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+          <MapPin className="w-8 h-8 text-primary" />
+        </div>
+        <h3 className="text-xl font-semibold">Where do you need this service?</h3>
+      </div>
+      
       <div>
-        <Label htmlFor="location" className="text-base font-medium">
-          Where do you need this service?
-        </Label>
         <Input
-          id="location"
-          placeholder="Enter your city and state"
+          placeholder="Enter your city and state (e.g., London, UK or New York, NY)"
           {...form.register("location")}
-          className="mt-2"
+          className="text-base h-12"
           data-testid="input-location"
         />
         {form.formState.errors.location && (
@@ -476,73 +532,59 @@ export default function MultistepQuoteForm({ serviceName, serviceCategory, onSuc
   );
 
   const renderContactInfo = () => (
-    <div className="space-y-4">
-      <div>
-        <Label htmlFor="name" className="text-base font-medium">Full Name</Label>
-        <Input
-          id="name"
-          placeholder="Your full name"
-          {...form.register("contactInfo.name")}
-          className="mt-2"
-          data-testid="input-name"
-        />
-        {form.formState.errors.contactInfo?.name && (
-          <p className="text-sm text-red-600 mt-1">
-            {form.formState.errors.contactInfo.name.message}
-          </p>
-        )}
+    <div className="space-y-6">
+      <div className="text-center mb-6">
+        <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+          <MessageCircle className="w-8 h-8 text-primary" />
+        </div>
+        <h3 className="text-xl font-semibold">Almost done! How can we contact you?</h3>
+        <p className="text-gray-600 mt-2">We'll use this information to connect you with qualified professionals.</p>
       </div>
+      
+      <div className="space-y-4">
+        <div>
+          <Input
+            placeholder="Full Name"
+            {...form.register("contactInfo.name")}
+            className="text-base h-12"
+            data-testid="input-name"
+          />
+          {form.formState.errors.contactInfo?.name && (
+            <p className="text-sm text-red-600 mt-1">
+              {form.formState.errors.contactInfo.name.message}
+            </p>
+          )}
+        </div>
 
-      <div>
-        <Label htmlFor="email" className="text-base font-medium">Email</Label>
-        <Input
-          id="email"
-          type="email"
-          placeholder="your.email@example.com"
-          {...form.register("contactInfo.email")}
-          className="mt-2"
-          data-testid="input-email"
-        />
-        {form.formState.errors.contactInfo?.email && (
-          <p className="text-sm text-red-600 mt-1">
-            {form.formState.errors.contactInfo.email.message}
-          </p>
-        )}
-      </div>
+        <div>
+          <Input
+            type="email"
+            placeholder="Email Address"
+            {...form.register("contactInfo.email")}
+            className="text-base h-12"
+            data-testid="input-email"
+          />
+          {form.formState.errors.contactInfo?.email && (
+            <p className="text-sm text-red-600 mt-1">
+              {form.formState.errors.contactInfo.email.message}
+            </p>
+          )}
+        </div>
 
-      <div>
-        <Label htmlFor="phone" className="text-base font-medium">Phone Number</Label>
-        <Input
-          id="phone"
-          type="tel"
-          placeholder="(555) 123-4567"
-          {...form.register("contactInfo.phone")}
-          className="mt-2"
-          data-testid="input-phone"
-        />
-        {form.formState.errors.contactInfo?.phone && (
-          <p className="text-sm text-red-600 mt-1">
-            {form.formState.errors.contactInfo.phone.message}
-          </p>
-        )}
-      </div>
-
-      <div>
-        <Label htmlFor="description" className="text-base font-medium">
-          Additional Details
-        </Label>
-        <Textarea
-          id="description"
-          placeholder="Please provide more details about your project..."
-          {...form.register("description")}
-          className="mt-2 min-h-24"
-          data-testid="textarea-description"
-        />
-        {form.formState.errors.description && (
-          <p className="text-sm text-red-600 mt-1">
-            {form.formState.errors.description.message}
-          </p>
-        )}
+        <div>
+          <Input
+            type="tel"
+            placeholder="Phone Number"
+            {...form.register("contactInfo.phone")}
+            className="text-base h-12"
+            data-testid="input-phone"
+          />
+          {form.formState.errors.contactInfo?.phone && (
+            <p className="text-sm text-red-600 mt-1">
+              {form.formState.errors.contactInfo.phone.message}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );
