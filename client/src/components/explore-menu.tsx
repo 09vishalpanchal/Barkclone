@@ -28,12 +28,12 @@ export default function ExploreMenu({ className = "" }: ExploreMenuProps) {
     staleTime: 30 * 60 * 1000,
   });
 
-  const { data: dbCities = [] } = useQuery({
+  const { data: dbCities = [] } = useQuery<any[]>({
     queryKey: ["/api/admin/cities"],
     staleTime: 30 * 60 * 1000,
   });
 
-  const { data: dbCountries = [] } = useQuery({
+  const { data: dbCountries = [] } = useQuery<any[]>({
     queryKey: ["/api/admin/countries"], 
     staleTime: 30 * 60 * 1000,
   });
@@ -302,21 +302,31 @@ export default function ExploreMenu({ className = "" }: ExploreMenuProps) {
 
   const renderCategoryView = () => (
     <div className="w-[320px] max-h-96 overflow-y-auto">
-      {/* Header with back button */}
-      <div className="flex items-center p-3 border-b bg-gray-50">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={handleBack}
-          className="mr-2 p-1 h-auto"
-          data-testid="menu-back-button"
-        >
-          <ArrowLeft className="w-4 h-4" />
-        </Button>
-        <div className="flex items-center space-x-2">
-          <span className="text-lg">{selectedCategory?.icon}</span>
-          <span className="font-medium text-sm">{selectedCategory?.name}</span>
+      {/* Header with back button and See all */}
+      <div className="flex items-center justify-between p-3 border-b bg-gray-50">
+        <div className="flex items-center">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleBack}
+            className="mr-2 p-1 h-auto"
+            data-testid="menu-back-button"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </Button>
+          <div className="flex items-center space-x-2">
+            <span className="text-lg">{selectedCategory?.icon}</span>
+            <span className="font-medium text-sm">{selectedCategory?.name}</span>
+          </div>
         </div>
+        <Link
+          href={`/${currentCountry?.code || 'us'}/${selectedCategory?.name?.toLowerCase().replace(/\s+/g, '-') || selectedCategory?.id}`}
+          onClick={() => handleOpenChange(false)}
+          className="text-xs text-primary hover:underline font-medium px-2 py-1 border border-primary rounded"
+          data-testid={`menu-see-all-${selectedCategory?.id}`}
+        >
+          See all
+        </Link>
       </div>
 
       {/* Subcategories */}
@@ -334,39 +344,37 @@ export default function ExploreMenu({ className = "" }: ExploreMenuProps) {
             <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-primary" />
           </button>
         ))}
-        
-        {/* See all services in this category */}
-        <div className="px-4 pt-3 border-t mt-3">
-          <Link
-            href={`/${currentCountry?.code || 'us'}/${selectedCategory?.name?.toLowerCase().replace(/\s+/g, '-') || selectedCategory?.id}`}
-            onClick={() => handleOpenChange(false)}
-            className="text-sm text-primary hover:underline font-medium block py-2"
-            data-testid={`menu-see-all-${selectedCategory?.id}`}
-          >
-            See all {selectedCategory?.name} services →
-          </Link>
-        </div>
       </div>
     </div>
   );
 
   const renderSubcategoryView = () => (
     <div className="w-[320px] max-h-96 overflow-y-auto">
-      {/* Header with back button */}
-      <div className="flex items-center p-3 border-b bg-gray-50">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={handleBack}
-          className="mr-2 p-1 h-auto"
-          data-testid="menu-back-button"
-        >
-          <ArrowLeft className="w-4 h-4" />
-        </Button>
-        <div className="flex flex-col">
-          <span className="font-medium text-sm">{selectedSubcategory?.name}</span>
-          <span className="text-xs text-gray-500">{selectedCategory?.name}</span>
+      {/* Header with back button and See all */}
+      <div className="flex items-center justify-between p-3 border-b bg-gray-50">
+        <div className="flex items-center">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleBack}
+            className="mr-2 p-1 h-auto"
+            data-testid="menu-back-button"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </Button>
+          <div className="flex flex-col">
+            <span className="font-medium text-sm">{selectedSubcategory?.name}</span>
+            <span className="text-xs text-gray-500">{selectedCategory?.name}</span>
+          </div>
         </div>
+        <Link
+          href={`/${currentCountry?.code || 'us'}/${selectedSubcategory?.slug}`}
+          onClick={() => handleOpenChange(false)}
+          className="text-xs text-primary hover:underline font-medium px-2 py-1 border border-primary rounded"
+          data-testid={`menu-see-all-${selectedSubcategory?.id}`}
+        >
+          See all
+        </Link>
       </div>
 
       {/* Location menu - cities */}
@@ -394,18 +402,6 @@ export default function ExploreMenu({ className = "" }: ExploreMenuProps) {
               {selectedSubcategory?.name} in {city.name}
             </Link>
           ))}
-        </div>
-        
-        {/* See all in this service category */}
-        <div className="px-4 pt-3 border-t mt-3">
-          <Link
-            href={`/${currentCountry?.code || 'us'}/${selectedSubcategory?.slug}`}
-            onClick={() => handleOpenChange(false)}
-            className="text-sm text-primary hover:underline font-medium block py-2"
-            data-testid={`menu-see-all-${selectedSubcategory?.id}`}
-          >
-            See all {selectedSubcategory?.name} →
-          </Link>
         </div>
       </div>
     </div>
