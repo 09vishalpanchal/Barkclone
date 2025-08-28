@@ -1348,7 +1348,6 @@ export class SimpleStorage {
   // Service Categories
   async getServiceCategories(): Promise<ServiceCategory[]> {
     return Array.from(this.serviceCategories.values())
-
       .sort((a, b) => {
         if (a.sortOrder !== b.sortOrder) return (a.sortOrder || 0) - (b.sortOrder || 0);
         return a.name.localeCompare(b.name);
