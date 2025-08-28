@@ -54,23 +54,13 @@ export default function Footer() {
             <h3 className="font-semibold mb-4">For Customers</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-how-it-works">
-                  How it works
-                </Link>
-              </li>
-              <li>
-                <Link href="/professionals" className="text-background/80 hover:text-background transition-colors" data-testid="link-browse-services">
+                <Link href="/ca/services" className="text-background/80 hover:text-background transition-colors" data-testid="link-browse-services">
                   Browse services
                 </Link>
               </li>
               <li>
                 <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-get-quotes">
                   Get quotes
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-customer-reviews">
-                  Customer reviews
                 </a>
               </li>
               <li>
@@ -94,21 +84,6 @@ export default function Footer() {
                   Pricing
                 </a>
               </li>
-              <li>
-                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-success-stories">
-                  Success stories
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-professional-resources">
-                  Professional resources
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-pro-support">
-                  Pro support
-                </a>
-              </li>
             </ul>
           </div>
           
@@ -116,29 +91,19 @@ export default function Footer() {
             <h3 className="font-semibold mb-4">Company</h3>
             <ul className="space-y-2">
               <li>
-                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-about-us">
-                  About us
-                </a>
+                <Link href="/contact" className="text-background/80 hover:text-background transition-colors" data-testid="link-contact">
+                  Contact Us
+                </Link>
               </li>
               <li>
-                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-careers">
-                  Careers
-                </a>
+                <Link href="/privacy" className="text-background/80 hover:text-background transition-colors" data-testid="link-privacy-policy">
+                  Privacy Policy
+                </Link>
               </li>
               <li>
-                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-press">
-                  Press
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-contact">
-                  Contact
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-privacy-policy">
-                  Privacy policy
-                </a>
+                <Link href="/terms" className="text-background/80 hover:text-background transition-colors" data-testid="link-terms">
+                  Terms of Service
+                </Link>
               </li>
             </ul>
           </div>

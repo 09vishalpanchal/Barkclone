@@ -13,7 +13,7 @@ import CategoryPage from "@/pages/category-page";
 import CityPage from "@/pages/city-page";
 import PrivacyPolicy from "@/pages/privacy-policy";
 import TermsOfService from "@/pages/terms-of-service";
-import About from "@/pages/about";
+
 import Contact from "@/pages/contact";
 import Professionals from "@/pages/professionals";
 import ProfessionalProfile from "@/pages/professional-profile";
@@ -93,9 +93,7 @@ function Router() {
           <div><Header /><TermsOfService /><Footer /></div>
         )} />
         
-        <Route path="/about" component={() => (
-          <div><Header /><About /><Footer /></div>
-        )} />
+
         
         <Route path="/contact" component={() => (
           <div><Header /><Contact /><Footer /></div>
