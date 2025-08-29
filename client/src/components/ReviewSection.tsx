@@ -52,10 +52,10 @@ export function ReviewSection({
 
   // Auto-play functionality
   useEffect(() => {
-    if (!isAutoPlaying || reviews.length <= 3) return;
+    if (!isAutoPlaying || reviews.length <= 1) return;
     
     const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % Math.max(1, reviews.length - 2));
+      setCurrentIndex((prev) => (prev + 1) % reviews.length);
     }, 4000);
     
     return () => clearInterval(interval);
@@ -64,12 +64,12 @@ export function ReviewSection({
   // Navigation functions
   const goToNext = () => {
     setIsAutoPlaying(false);
-    setCurrentIndex((prev) => (prev + 1) % Math.max(1, reviews.length - 2));
+    setCurrentIndex((prev) => (prev + 1) % reviews.length);
   };
 
   const goToPrev = () => {
     setIsAutoPlaying(false);
-    setCurrentIndex((prev) => (prev - 1 + Math.max(1, reviews.length - 2)) % Math.max(1, reviews.length - 2));
+    setCurrentIndex((prev) => (prev - 1 + reviews.length) % reviews.length);
   };
 
   const goToSlide = (index: number) => {
@@ -104,31 +104,29 @@ export function ReviewSection({
           
           <div className="overflow-hidden rounded-2xl">
             <div className="flex">
-              {[...Array(3)].map((_, i) => (
-                <div key={i} className="flex-shrink-0 px-4 w-1/3">
-                  <div className="bg-white/10 backdrop-blur-sm rounded-3xl p-8 border border-white/20 animate-pulse h-full">
-                    <div className="flex items-center justify-center mb-6">
-                      <div className="flex space-x-1">
-                        {[...Array(5)].map((_, j) => (
-                          <div key={j} className="w-6 h-6 bg-white/20 rounded"></div>
-                        ))}
-                      </div>
+              <div className="flex-shrink-0 px-8 lg:px-16 w-full">
+                <div className="bg-white/10 backdrop-blur-sm rounded-3xl p-8 lg:p-12 border border-white/20 animate-pulse max-w-2xl mx-auto">
+                  <div className="flex items-center justify-center mb-6">
+                    <div className="flex space-x-1">
+                      {[...Array(5)].map((_, j) => (
+                        <div key={j} className="w-6 h-6 bg-white/20 rounded"></div>
+                      ))}
                     </div>
-                    <div className="space-y-3 mb-8 min-h-[120px]">
-                      <div className="w-full h-4 bg-white/20 rounded"></div>
-                      <div className="w-5/6 h-4 bg-white/20 rounded"></div>
-                      <div className="w-4/6 h-4 bg-white/20 rounded"></div>
-                    </div>
-                    <div className="flex items-center justify-center space-x-4">
-                      <div className="w-14 h-14 bg-white/20 rounded-full"></div>
-                      <div>
-                        <div className="w-24 h-4 bg-white/20 rounded mb-2"></div>
-                        <div className="w-16 h-3 bg-white/20 rounded"></div>
-                      </div>
+                  </div>
+                  <div className="space-y-4 mb-10">
+                    <div className="w-full h-6 bg-white/20 rounded"></div>
+                    <div className="w-5/6 h-6 bg-white/20 rounded mx-auto"></div>
+                    <div className="w-4/6 h-6 bg-white/20 rounded mx-auto"></div>
+                  </div>
+                  <div className="flex items-center justify-center space-x-4">
+                    <div className="w-16 h-16 bg-white/20 rounded-full"></div>
+                    <div>
+                      <div className="w-32 h-5 bg-white/20 rounded mb-2"></div>
+                      <div className="w-24 h-4 bg-white/20 rounded"></div>
                     </div>
                   </div>
                 </div>
-              ))}
+              </div>
             </div>
           </div>
         </div>
@@ -200,7 +198,7 @@ export function ReviewSection({
         {/* Reviews Slider */}
         <div className="relative">
           {/* Navigation Buttons */}
-          {reviews.length > 3 && (
+          {reviews.length > 1 && (
             <>
               <button
                 onClick={goToPrev}
@@ -229,19 +227,19 @@ export function ReviewSection({
             <div 
               className="flex transition-transform duration-700 ease-in-out"
               style={{ 
-                transform: `translateX(-${currentIndex * (100 / 3)}%)`,
-                width: `${Math.ceil(reviews.length / 3) * 100}%`
+                transform: `translateX(-${currentIndex * 100}%)`,
+                width: `${reviews.length * 100}%`
               }}
             >
               {reviews.map((review, index) => (
                 <div
                   key={review.id}
-                  className="flex-shrink-0 px-4"
-                  style={{ width: `${100 / Math.ceil(reviews.length / 3) / 3}%` }}
+                  className="flex-shrink-0 px-8 lg:px-16"
+                  style={{ width: `${100 / reviews.length}%` }}
                   data-testid={`review-card-${review.id}`}
                 >
                   {/* Card Background with Glassmorphism */}
-                  <div className="group relative bg-white/10 backdrop-blur-md rounded-3xl p-8 border border-white/20 hover:bg-white/15 transition-all duration-500 shadow-2xl hover:shadow-blue-500/10 h-full">
+                  <div className="group relative bg-white/10 backdrop-blur-md rounded-3xl p-8 lg:p-12 border border-white/20 hover:bg-white/15 transition-all duration-500 shadow-2xl hover:shadow-blue-500/10 max-w-2xl mx-auto">
                     
                     {/* Gradient Border Effect on Hover */}
                     <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10 blur-sm"></div>
@@ -270,7 +268,7 @@ export function ReviewSection({
                     </div>
 
                     {/* Review Text */}
-                    <blockquote className="text-white/95 text-lg leading-relaxed mb-8 font-medium text-center italic min-h-[120px] flex items-center justify-center">
+                    <blockquote className="text-white/95 text-xl lg:text-2xl leading-relaxed mb-10 font-medium text-center italic flex items-center justify-center">
                       <span>
                         <span className="text-2xl text-blue-300 font-serif">"</span>
                         <span data-testid={`review-text-${review.id}`}>
@@ -315,9 +313,9 @@ export function ReviewSection({
           </div>
 
           {/* Slider Indicators */}
-          {reviews.length > 3 && (
+          {reviews.length > 1 && (
             <div className="flex justify-center mt-8 space-x-3">
-              {Array.from({ length: Math.max(1, reviews.length - 2) }).map((_, index) => (
+              {reviews.map((_, index) => (
                 <button
                   key={index}
                   onClick={() => goToSlide(index)}
