@@ -71,25 +71,9 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
     }
   };
 
-  // Fetch form fields for this category
-  const { data: formFields = [], isLoading } = useQuery<LeadFormField[]>({
-    queryKey: ["/api/categories", categoryId, "form-fields"],
-    enabled: !!categoryId,
-  });
-
-  // Group fields by step
-  const steps = formFields.reduce((acc, field) => {
-    const stepNum = field.stepNumber || 1;
-    if (!acc[stepNum]) {
-      acc[stepNum] = [];
-    }
-    acc[stepNum].push(field);
-    return acc;
-  }, {} as Record<number, LeadFormField[]>);
-
-  const stepNumbers = Object.keys(steps).map(Number).sort();
-  const totalSteps = stepNumbers.length + 1; // +1 for contact info step
-  const currentStepFields = steps[stepNumbers[currentStep]] || [];
+  // Simple static form - no dynamic fields needed
+  const totalSteps = 1; // Only contact form step
+  const currentStepFields: never[] = [];
 
   // Create validation schema for current step
   const createStepSchema = (fields: LeadFormField[]) => {

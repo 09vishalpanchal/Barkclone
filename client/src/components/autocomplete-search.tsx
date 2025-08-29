@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import DynamicQuoteForm from "@/components/dynamic-quote-form";
+import SimpleContactForm from "@/components/simple-contact-form";
 
 interface SearchSuggestion {
   id: string;
@@ -175,7 +175,7 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
             </DialogDescription>
           </DialogHeader>
           {selectedSuggestion && (
-            <DynamicQuoteForm
+            <SimpleContactForm
               categoryId={selectedSuggestion.id}
               categoryName={selectedSuggestion.name}
               onClose={() => setShowQuoteForm(false)}
