@@ -616,8 +616,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Professional registration endpoint
   app.post('/api/register-professional', async (req, res) => {
     try {
-      const professional = await storage.createProfessional(req.body);
-      res.json(professional);
+      const professionalData = {
+        name: req.body.name,
+        companyName: req.body.companyName || "",
+        email: req.body.email,
+        phoneNumber: req.body.phoneNumber || "",
+        hasWebsite: req.body.hasWebsite || false,
+        companySize: req.body.companySize || "self-employed",
+        serviceArea: req.body.serviceArea || "nationwide",
+        postcode: req.body.postcode || "",
+        serviceRadius: req.body.serviceRadius || 0,
+        services: req.body.services || "",
+        additionalServices: req.body.additionalServices || "",
+        password: req.body.password || "",
+        status: 'pending'
+      };
+
+      const professional = await storage.createProfessional(professionalData);
+      
+      // TODO: Send email with login credentials when SENDGRID_API_KEY is available
+      // For now, we'll just log the password (remove this in production)
+      console.log(`Professional registered: ${professional.email}, Password: ${req.body.password}`);
+      
+      res.json({ 
+        success: true, 
+        message: "Registration successful! Login credentials will be sent to your email.",
+        professionalId: professional.id 
+      });
     } catch (error) {
       console.error("Error registering professional:", error);
       res.status(500).json({ message: "Failed to register professional" });

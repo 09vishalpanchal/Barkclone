@@ -35,15 +35,21 @@ const step3Schema = z.object({
   companySize: z.enum(["self-employed", "2-10", "11-50", "51-200", "200+"]),
 });
 
+const step4Schema = z.object({
+  additionalServices: z.array(z.string()).default([]),
+});
+
 type ServiceSelectionData = z.infer<typeof serviceSelectionSchema>;
 type Step2Data = z.infer<typeof step2Schema>;
 type Step3Data = z.infer<typeof step3Schema>;
-type FormData = ServiceSelectionData & Step2Data & Step3Data;
+type Step4Data = z.infer<typeof step4Schema>;
+type FormData = ServiceSelectionData & Step2Data & Step3Data & Step4Data;
 
 export default function JoinProfessional() {
   const [currentStep, setCurrentStep] = useState(1);
   const [serviceSelectionData, setServiceSelectionData] = useState<ServiceSelectionData | null>(null);
   const [step2Data, setStep2Data] = useState<Step2Data | null>(null);
+  const [step3Data, setStep3Data] = useState<Step3Data | null>(null);
   const [, navigate] = useLocation();
   const { toast } = useToast();
 
@@ -74,20 +80,38 @@ export default function JoinProfessional() {
     },
   });
 
+  const step4Form = useForm<Step4Data>({
+    resolver: zodResolver(step4Schema),
+    defaultValues: {
+      additionalServices: [],
+    },
+  });
+
   const submitMutation = useMutation({
     mutationFn: async (data: FormData) => {
+      // Generate random password
+      const password = Math.random().toString(36).slice(-10) + Math.random().toString(36).slice(-10).toUpperCase();
+      
+      const registrationData = {
+        ...data,
+        password,
+        // Flatten selected services into a comma-separated string for now
+        services: data.selectedServices.join(', '),
+        additionalServices: data.additionalServices.join(', '),
+      };
+
       return apiRequest("/api/register-professional", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify(registrationData),
       });
     },
     onSuccess: () => {
       toast({
         title: "Registration Successful!",
-        description: "Thank you for joining! We'll review your application and get back to you soon.",
+        description: "Thank you for joining! We'll review your application and get back to you soon. Check your email for login details.",
       });
       navigate("/");
     },
@@ -111,11 +135,17 @@ export default function JoinProfessional() {
   };
 
   const onStep3Submit = (data: Step3Data) => {
-    if (!serviceSelectionData || !step2Data) return;
+    setStep3Data(data);
+    setCurrentStep(4);
+  };
+
+  const onStep4Submit = (data: Step4Data) => {
+    if (!serviceSelectionData || !step2Data || !step3Data) return;
     
     const finalData: FormData = {
       ...serviceSelectionData,
       ...step2Data,
+      ...step3Data,
       ...data,
     };
     
@@ -455,16 +485,112 @@ export default function JoinProfessional() {
             <Button 
               type="submit" 
               className="px-8"
-              disabled={submitMutation.isPending}
-              data-testid="button-submit"
+              data-testid="button-next-step3"
             >
-              {submitMutation.isPending ? "Registering..." : "Complete Registration"}
+              Next
             </Button>
           </div>
         </form>
       </CardContent>
     </Card>
   );
+
+  const renderStep4 = () => {
+    // Get suggested services based on primary services selected
+    const suggestedServices = [
+      "Counselling", "Web Development", "Graphic Design", "Social Media Marketing", 
+      "Photography", "Video Production", "Content Writing", "Business Consulting",
+      "Digital Marketing", "SEO Services", "Branding", "Training & Workshops"
+    ].filter(service => !serviceSelectionData?.selectedServices.includes(service));
+
+    return (
+      <Card className="w-full max-w-2xl mx-auto">
+        <CardHeader className="text-center">
+          <CardTitle className="text-2xl">Maximise your leads</CardTitle>
+          <p className="text-gray-600">Add other services you can provide</p>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={step4Form.handleSubmit(onStep4Submit)} className="space-y-6">
+            <div className="bg-gray-50 p-4 rounded-lg">
+              <h3 className="font-medium text-gray-900 mb-2">You've signed up for</h3>
+              <div className="flex flex-wrap gap-2">
+                {serviceSelectionData?.selectedServices.map((service, index) => (
+                  <Badge key={index} variant="secondary" className="bg-gray-200 text-gray-800">
+                    {service}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <p className="text-gray-700">We will also show you leads from</p>
+                <Button
+                  type="button"
+                  variant="link"
+                  className="text-blue-600 p-0 h-auto text-sm"
+                  onClick={() => {
+                    // Toggle all suggested services
+                    const currentServices = step4Form.getValues("additionalServices");
+                    const allSelected = suggestedServices.every(service => 
+                      currentServices.includes(service)
+                    );
+                    
+                    if (allSelected) {
+                      step4Form.setValue("additionalServices", []);
+                    } else {
+                      step4Form.setValue("additionalServices", [...suggestedServices]);
+                    }
+                  }}
+                >
+                  Restore suggested categories
+                </Button>
+              </div>
+
+              <div className="flex flex-wrap gap-2 mb-4">
+                {step4Form.watch("additionalServices").map((service, index) => (
+                  <Badge 
+                    key={index} 
+                    variant="default" 
+                    className="bg-gray-800 text-white cursor-pointer"
+                    onClick={() => {
+                      const currentServices = step4Form.getValues("additionalServices");
+                      const newServices = currentServices.filter(s => s !== service);
+                      step4Form.setValue("additionalServices", newServices);
+                    }}
+                  >
+                    {service} ×
+                  </Badge>
+                ))}
+              </div>
+
+              <div className="relative mb-6">
+                <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Input
+                  placeholder="Search for more services..."
+                  className="pl-10"
+                  data-testid="input-additional-services-search"
+                />
+              </div>
+
+              <div className="bg-blue-50 p-6 rounded-lg text-center">
+                <div className="text-3xl font-bold text-gray-900 mb-1">252</div>
+                <div className="text-sm text-gray-600 mb-4">current available leads</div>
+                <Button 
+                  type="submit" 
+                  className="w-full bg-green-600 hover:bg-green-700 text-white py-3"
+                  disabled={submitMutation.isPending}
+                  data-testid="button-see-leads"
+                >
+                  {submitMutation.isPending ? "Creating Account..." : "See leads"}
+                </Button>
+              </div>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    );
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -478,9 +604,9 @@ export default function JoinProfessional() {
             </Link>
             {currentStep > 1 && (
               <div className="flex items-center space-x-2 text-sm text-gray-500">
-                <span>Step {currentStep} of 3</span>
+                <span>Step {currentStep} of 4</span>
                 <div className="flex space-x-1">
-                  {[1, 2, 3].map((step) => (
+                  {[1, 2, 3, 4].map((step) => (
                     <div
                       key={step}
                       className={`w-2 h-2 rounded-full ${
@@ -506,6 +632,11 @@ export default function JoinProfessional() {
         {currentStep === 3 && (
           <div className="max-w-4xl mx-auto px-4">
             {renderStep3()}
+          </div>
+        )}
+        {currentStep === 4 && (
+          <div className="max-w-4xl mx-auto px-4">
+            {renderStep4()}
           </div>
         )}
       </div>

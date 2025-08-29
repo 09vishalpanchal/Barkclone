@@ -67,6 +67,9 @@ export const professionals = pgTable("professionals", {
   serviceArea: varchar("service_area"), // "nationwide" or "local"
   postcode: text("postcode"),
   serviceRadius: integer("service_radius"), // miles for local service
+  services: text("services"), // Primary services selected
+  additionalServices: text("additional_services"), // Additional services from step 4
+  password: text("password"), // Auto-generated password
   status: varchar("status").default("pending"), // pending, approved, rejected
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow(),
