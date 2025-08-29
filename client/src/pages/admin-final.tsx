@@ -2194,6 +2194,233 @@ export default function AdminFinal() {
     </div>
   );
 
+  const renderAdvancedForms = () => {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <nav className="flex items-center space-x-2 text-sm text-gray-500 mb-2">
+              <button onClick={() => setViewState({ type: 'dashboard' })} className="hover:text-purple-600">
+                Dashboard
+              </button>
+              <span>/</span>
+              <span className="text-gray-900">Advanced Forms</span>
+            </nav>
+            <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
+              <Zap className="w-6 h-6 text-blue-600" />
+              <span>Advanced Form System</span>
+              <Badge className="bg-blue-600">Bark.com Style</Badge>
+            </h1>
+            <p className="text-gray-600 mt-2">
+              Create sophisticated multi-step forms with conditional logic, dynamic questioning, and smart progression
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Card className="hover:shadow-lg transition-shadow border-blue-200">
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Zap className="w-5 h-5 text-yellow-500" />
+                <span>Conditional Logic</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-gray-600 mb-4">
+                Dynamic questioning based on user responses with rule-based form flow
+              </p>
+              <div className="space-y-2">
+                <div className="p-2 border-l-4 border-blue-400 bg-blue-50">
+                  <div className="font-medium text-xs">Show/Hide Questions</div>
+                </div>
+                <div className="p-2 border-l-4 border-green-400 bg-green-50">
+                  <div className="font-medium text-xs">Rule-based Branching</div>
+                </div>
+                <div className="p-2 border-l-4 border-purple-400 bg-purple-50">
+                  <div className="font-medium text-xs">Smart Progression</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-shadow border-green-200">
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Settings className="w-5 h-5 text-blue-500" />
+                <span>Form Builder</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-gray-600 mb-4">
+                Visual form designer with rule configuration and real-time preview
+              </p>
+              <div className="text-sm space-y-1 text-gray-600">
+                <div>• Multi-step organization</div>
+                <div>• Field type selection</div>
+                <div>• Validation rules</div>
+                <div>• Conditional logic editor</div>
+                <div>• Live preview mode</div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-shadow border-purple-200">
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Eye className="w-5 h-5 text-green-500" />
+                <span>User Experience</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-gray-600 mb-4">
+                Professional user experience with smart features and data persistence
+              </p>
+              <div className="text-sm space-y-1 text-gray-600">
+                <div>• Smart progress tracking</div>
+                <div>• Auto-save functionality</div>
+                <div>• Exit confirmation</div>
+                <div>• Field validation</div>
+                <div>• Lead capture</div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Card className="border-green-200 bg-green-50">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2 text-green-800">
+              <CheckSquare className="w-6 h-6" />
+              <span>Implementation Status</span>
+              <Badge className="bg-green-600">Complete</Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <h4 className="font-medium text-green-800">✅ Core Components:</h4>
+                  <div className="text-sm space-y-1 text-green-700">
+                    <div>• FormEngine class for conditional logic</div>
+                    <div>• AdvancedQuoteForm with multi-step flow</div>
+                    <div>• EnhancedFormBuilder with visual editor</div>
+                    <div>• Enhanced database schema with rules</div>
+                    <div>• API endpoints for form management</div>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <h4 className="font-medium text-green-800">✅ Features Implemented:</h4>
+                  <div className="text-sm space-y-1 text-green-700">
+                    <div>• Smart progress calculation algorithm</div>
+                    <div>• Form state persistence with localStorage</div>
+                    <div>• Exit confirmation dialogs</div>
+                    <div>• Custom field validation patterns</div>
+                    <div>• Professional lead data collection</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>🏗️ Live Demo Experience</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-gray-600 mb-4">
+                Experience the complete Bark.com-style roofing form with real conditional logic,
+                smart progression, and professional data collection.
+              </p>
+              <Button 
+                onClick={() => window.open('/bark-demo', '_blank')}
+                className="w-full bg-blue-600 hover:bg-blue-700"
+              >
+                <Eye className="w-4 h-4 mr-2" />
+                Open Demo Experience
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>⚡ Technical Implementation</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-gray-600 mb-4">
+                Complete technical implementation ready for production with
+                conditional logic engine, form builder, and data persistence.
+              </p>
+              <div className="space-y-2">
+                <div className="text-xs bg-gray-100 p-2 rounded font-mono">
+                  FormEngine.processRules(answers, fields)
+                </div>
+                <div className="text-xs bg-gray-100 p-2 rounded font-mono">
+                  /api/categories/:id/advanced-form-fields
+                </div>
+                <div className="text-xs bg-gray-100 p-2 rounded font-mono">
+                  SmartProgressCalculation((step × 60%) + (answers × 40%))
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>📋 Bark.com Example Implementation</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <p className="text-sm text-gray-600">
+                The roofing form example demonstrates real conditional logic from the Bark.com API:
+              </p>
+              
+              <div className="grid grid-cols-4 gap-3">
+                <div className="text-center p-3 bg-blue-50 rounded border">
+                  <div className="text-lg font-bold text-blue-600">Step 1</div>
+                  <div className="text-xs text-gray-600">Work Type</div>
+                  <Badge variant="secondary" className="mt-1 text-xs">Conditional</Badge>
+                </div>
+                <div className="text-center p-3 bg-blue-50 rounded border">
+                  <div className="text-lg font-bold text-blue-600">Step 2</div>
+                  <div className="text-xs text-gray-600">Property Details</div>
+                  <Badge variant="outline" className="mt-1 text-xs">Hide/Show</Badge>
+                </div>
+                <div className="text-center p-3 bg-blue-50 rounded border">
+                  <div className="text-lg font-bold text-blue-600">Step 3</div>
+                  <div className="text-xs text-gray-600">Roof Specs</div>
+                  <Badge variant="default" className="mt-1 text-xs">Multi-select</Badge>
+                </div>
+                <div className="text-center p-3 bg-blue-50 rounded border">
+                  <div className="text-lg font-bold text-blue-600">Step 4</div>
+                  <div className="text-xs text-gray-600">Contact & Location</div>
+                  <Badge variant="secondary" className="mt-1 text-xs">Validation</Badge>
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <h4 className="font-medium">Conditional Logic Examples:</h4>
+                <div className="p-3 border-l-4 border-blue-500 bg-blue-50">
+                  <div className="font-medium text-sm">Rule: Repair Questions</div>
+                  <div className="text-xs text-gray-600">
+                    IF user selects "Repair roof" → THEN show "What are the repair reasons?" with checkboxes
+                  </div>
+                </div>
+                <div className="p-3 border-l-4 border-green-500 bg-green-50">
+                  <div className="font-medium text-sm">Rule: Commercial Property</div>
+                  <div className="text-xs text-gray-600">
+                    IF user selects "Commercial property" → THEN hide "How many bedrooms?" (not applicable)
+                  </div>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  };
+
   const renderLocalities = () => {
     const cityId = viewState.type === 'localities' ? viewState.cityId : '';
     const cityName = viewState.type === 'localities' ? viewState.cityName : '';

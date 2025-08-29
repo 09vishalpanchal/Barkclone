@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Admin Access</title>
+</head>
+<body>
+    <h1>Testing Admin Panel Access</h1>
+    <p>Visit <a href="http://localhost:5000/admin">Admin Panel</a></p>
+    
+    <script>
+        // Test if admin panel loads
+        fetch('/admin')
+            .then(response => response.text())
+            .then(html => {
+                console.log('Admin panel response length:', html.length);
+                if (html.includes('Advanced Forms')) {
+                    console.log('✅ Advanced Forms menu found');
+                } else {
+                    console.log('❌ Advanced Forms menu not found');
+                }
+            })
+            .catch(error => {
+                console.error('❌ Error accessing admin:', error);
+            });
+    </script>
+</body>
+</html>
