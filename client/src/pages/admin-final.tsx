@@ -1751,7 +1751,6 @@ export default function AdminFinal() {
                     <TableHead>Rating</TableHead>
                     <TableHead>Country</TableHead>
                     <TableHead>Category</TableHead>
-                    <TableHead>Position</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
@@ -1792,11 +1791,7 @@ export default function AdminFinal() {
                             {reviewCategory ? reviewCategory.name : 'No Category'}
                           </p>
                         </TableCell>
-                        <TableCell>
-                          <Badge variant="outline">
-                            {review.position === 'home' ? 'Home Page' : 'Category Page'}
-                          </Badge>
-                        </TableCell>
+
                         <TableCell>
                           <Badge 
                             className={review.isActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}
@@ -2869,7 +2864,7 @@ function ProfessionalForm({
   );
 }
 
-// Category Single-Select Component
+// Category Single-Select Component (Subcategories Only)
 function CategorySelect({ 
   categories, 
   selectedCategory, 
@@ -2879,17 +2874,18 @@ function CategorySelect({
   selectedCategory: string;
   onSelectionChange: (selected: string) => void;
 }) {
+  // Filter to show only subcategories (those with parentId)
+  const subcategories = categories.filter(category => category.parentId);
+  
   return (
     <Select value={selectedCategory} onValueChange={onSelectionChange}>
       <SelectTrigger data-testid="select-category">
-        <SelectValue placeholder="Select a category" />
+        <SelectValue placeholder="Select a subcategory" />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="none">No Category</SelectItem>
-        {categories.map((category) => (
+        {subcategories.map((category) => (
           <SelectItem key={category.id} value={category.id}>
-            {category.parentId ? `  ${category.name}` : category.name}
-            {category.parentId && <span className="text-xs text-gray-500 ml-1">(Subcategory)</span>}
+            {category.name}
           </SelectItem>
         ))}
       </SelectContent>
@@ -2919,7 +2915,6 @@ function SimpleReviewForm({
     serviceName: review?.serviceName || '',
     countryId: review?.countryId || '',
     categoryId: review?.categoryIds && review.categoryIds.length > 0 ? review.categoryIds[0] : '',
-    position: review?.position || 'home',
     isActive: review?.isActive ?? true,
     id: review?.id || null
   });
@@ -2935,7 +2930,6 @@ function SimpleReviewForm({
         serviceName: review.serviceName || '',
         countryId: review.countryId || '',
         categoryId: review.categoryIds && review.categoryIds.length > 0 ? review.categoryIds[0] : '',
-        position: review.position || 'home',
         isActive: review.isActive ?? true,
         id: review.id || null
       });
@@ -2945,11 +2939,23 @@ function SimpleReviewForm({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
+    // Validate required fields
+    if (!formData.countryId) {
+      alert('Please select a country');
+      return;
+    }
+    
+    if (!formData.categoryId) {
+      alert('Please select a category');
+      return;
+    }
+    
     // Clean the data before sending
     const cleanedData = {
       ...formData,
-      countryId: formData.countryId || null,
-      categoryIds: formData.categoryId && formData.categoryId !== 'none' ? [formData.categoryId] : null,
+      countryId: formData.countryId,
+      categoryIds: [formData.categoryId],
+      position: 'home', // Default position since we removed the field
     };
     
     // Remove the old categoryId field since we're using categoryIds now
@@ -3027,21 +3033,7 @@ function SimpleReviewForm({
       </div>
 
       <div className="grid grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="position">Display Position</Label>
-          <Select
-            value={formData.position}
-            onValueChange={(value) => setFormData({ ...formData, position: value })}
-          >
-            <SelectTrigger data-testid="select-position">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="home">Home Page</SelectItem>
-              <SelectItem value="category">Category Page</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+
         <div>
           <Label htmlFor="isActive">Status</Label>
           <Select
@@ -3081,7 +3073,7 @@ function SimpleReviewForm({
           </Select>
         </div>
         <div>
-          <Label htmlFor="category">Category (Optional)</Label>
+          <Label htmlFor="category">Category *</Label>
           <CategorySelect
             categories={categories || []}
             selectedCategory={formData.categoryId}
