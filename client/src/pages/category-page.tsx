@@ -43,6 +43,13 @@ interface Professional {
   isVerified: boolean;
 }
 
+interface City {
+  id: string;
+  name: string;
+  slug: string;
+  countryId: string;
+}
+
 export default function CategoryPage() {
   const { country, category: categorySlug } = useParams();
   const [searchQuery, setSearchQuery] = useState("");
@@ -70,6 +77,12 @@ export default function CategoryPage() {
   const { data: professionals = [] } = useQuery<Professional[]>({
     queryKey: ["/api/professionals", categorySlug, country],
     enabled: !!categorySlug && !!country,
+  });
+
+  // Fetch cities for city links
+  const { data: cities = [] } = useQuery<City[]>({
+    queryKey: ["/api/admin/cities"],
+    retry: false,
   });
 
   // Get subcategories for this category
@@ -492,9 +505,42 @@ export default function CategoryPage() {
           </section>
         )}
 
-        {/* Customer Reviews Section */}
+        {/* Popular Cities Section */}
         {category && countryData && (
-          <div className="border-t pt-16 mt-8">
+          <section className="mb-16">
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">
+              {category.name} Services by City in {countryData.name}
+            </h2>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {cities
+                .filter(city => city.countryId === countryData.id)
+                .slice(0, 8)
+                .map((city) => (
+                  <Card key={city.id} className="hover:shadow-md transition-shadow cursor-pointer">
+                    <CardContent className="p-4">
+                      <a 
+                        href={`/${country}/${categorySlug}/${city.slug}`}
+                        className="block text-center hover:text-primary transition-colors"
+                        data-testid={`link-city-${city.slug}`}
+                      >
+                        <div className="text-2xl mb-2">🏙️</div>
+                        <h3 className="font-semibold text-sm mb-1">{city.name}</h3>
+                        <div className="text-xs text-gray-600">
+                          {category?.name} Services
+                        </div>
+                      </a>
+                    </CardContent>
+                  </Card>
+                ))}
+            </div>
+          </section>
+        )}
+      </div>
+
+      {/* Customer Reviews Section - Full Width */}
+      {category && countryData && (
+        <div className="bg-gray-50 border-t pt-16 mt-8">
+          <div className="container mx-auto px-4">
             <ReviewSection 
               title={`${category.name} Reviews in ${countryData.name}`}
               categoryId={category.id}
@@ -502,8 +548,8 @@ export default function CategoryPage() {
               limit={9}
             />
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
