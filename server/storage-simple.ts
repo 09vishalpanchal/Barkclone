@@ -17,10 +17,11 @@ import {
   type InsertCity,
   type Locality,
   type InsertLocality,
-  type LeadFormField,
-  type InsertLeadFormField,
+  // Removed LeadFormField and InsertLeadFormField imports
   type Lead,
   type InsertLead,
+  type ContactLead,
+  type InsertContactLead,
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -34,13 +35,13 @@ export class SimpleStorage {
   private countries = new Map<string, Country>();
   private cities = new Map<string, City>();
   private localities = new Map<string, Locality>();
-  private leadFormFields: LeadFormField[] = [];
+  // Removed leadFormFields - form generation functionality removed
   private leads: Lead[] = [];
   private contactLeads: Map<string, ContactLead> = new Map();
 
   constructor() {
     this.initializeData();
-    this.seedFormFields();
+    // Removed seedFormFields - form generation functionality removed
     this.seedProfessionals();
     this.seedSampleLeads();
   }
@@ -1798,47 +1799,13 @@ export class SimpleStorage {
   }
 
   // Lead Form Fields Management
-  async createLeadFormField(data: InsertLeadFormField): Promise<LeadFormField> {
-    const field: LeadFormField = {
-      id: randomUUID(),
-      ...data,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
+  // Removed createLeadFormField method - form generation functionality removed
 
-    this.leadFormFields.push(field);
-    return field;
-  }
+  // Removed getLeadFormFieldsByCategory method - form generation functionality removed
 
-  async getLeadFormFieldsByCategory(categoryId: string): Promise<LeadFormField[]> {
-    return this.leadFormFields
-      .filter(f => f.categoryId === categoryId && f.isActive)
-      .sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0));
-  }
+  // Removed updateLeadFormField method - form generation functionality removed
 
-  async updateLeadFormField(id: string, updates: Partial<InsertLeadFormField>): Promise<LeadFormField> {
-    const fieldIndex = this.leadFormFields.findIndex(f => f.id === id);
-    if (fieldIndex === -1) {
-      throw new Error("Form field not found");
-    }
-
-    this.leadFormFields[fieldIndex] = {
-      ...this.leadFormFields[fieldIndex],
-      ...updates,
-      updatedAt: new Date(),
-    };
-
-    return this.leadFormFields[fieldIndex];
-  }
-
-  async deleteLeadFormField(id: string): Promise<void> {
-    const index = this.leadFormFields.findIndex(f => f.id === id);
-    if (index === -1) {
-      throw new Error("Form field not found");
-    }
-
-    this.leadFormFields.splice(index, 1);
-  }
+  // Removed deleteLeadFormField method - form generation functionality removed
 
   // Leads Management
   async createLead(data: InsertLead): Promise<Lead> {
@@ -1876,6 +1843,15 @@ export class SimpleStorage {
     };
 
     return this.leads[leadIndex];
+  }
+
+  async deleteLead(id: string): Promise<void> {
+    const leadIndex = this.leads.findIndex(l => l.id === id);
+    if (leadIndex === -1) {
+      throw new Error("Lead not found");
+    }
+
+    this.leads.splice(leadIndex, 1);
   }
 
   // Seed sample leads for testing
@@ -1988,64 +1964,7 @@ export class SimpleStorage {
   }
 
   // Seed sample form fields for testing
-  private seedFormFields() {
-    // Get plumbing category ID
-    const plumbingCategory = Array.from(this.serviceCategories.values())
-      .find(cat => cat.name.toLowerCase().includes('plumbing'));
-    
-    if (plumbingCategory) {
-      // Add sample form fields for plumbing
-      const fields = [
-        {
-          id: randomUUID(),
-          categoryId: plumbingCategory.id,
-          fieldName: "problem_type",
-          fieldType: "radio",
-          label: "What type of plumbing issue do you have?",
-          placeholder: "",
-          required: true,
-          options: ["Leaky faucet", "Blocked drain", "Toilet repair", "Pipe installation", "Emergency repair"],
-          stepNumber: 1,
-          orderIndex: 1,
-          isActive: true,
-          createdAt: new Date(),
-          updatedAt: new Date()
-        },
-        {
-          id: randomUUID(),
-          categoryId: plumbingCategory.id,
-          fieldName: "urgency",
-          fieldType: "radio",
-          label: "How urgent is this repair?",
-          placeholder: "",
-          required: true,
-          options: ["Emergency (within 24 hours)", "Within a few days", "Within a week", "No rush"],
-          stepNumber: 2,
-          orderIndex: 2,
-          isActive: true,
-          createdAt: new Date(),
-          updatedAt: new Date()
-        },
-        {
-          id: randomUUID(),
-          categoryId: plumbingCategory.id,
-          fieldName: "description",
-          fieldType: "textarea",
-          label: "Please describe the problem in detail",
-          placeholder: "Tell us more about the issue...",
-          required: true,
-          options: [],
-          stepNumber: 3,
-          orderIndex: 3,
-          isActive: true,
-          createdAt: new Date(),
-          updatedAt: new Date()
-        }
-      ];
-
-      this.leadFormFields.push(...fields);
-    }
-  }
+  // Removed seedFormFields method - form generation functionality removed
 
   async seedData(): Promise<void> {
     // Data is already seeded in constructor, this is for API compatibility

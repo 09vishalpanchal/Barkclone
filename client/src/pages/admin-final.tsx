@@ -81,27 +81,7 @@ export default function AdminFinal() {
   const [selectedContactLead, setSelectedContactLead] = useState<any>(null);
   const [viewingLead, setViewingLead] = useState<any>(null);
   const [editingLead, setEditingLead] = useState<any>(null);
-  const [leadFormDialog, setLeadFormDialog] = useState<{
-    open: boolean;
-    categoryId: string;
-    categoryName: string;
-    fields: Array<{
-      id: string;
-      label: string;
-      placeholder: string;
-      type: 'text' | 'email' | 'phone' | 'textarea' | 'select' | 'checkbox' | 'radio';
-      required: boolean;
-      options?: string[];
-      expanded?: boolean;
-    }>;
-  }>({
-    open: false,
-    categoryId: '',
-    categoryName: '',
-    fields: []
-  });
-  const [expandedField, setExpandedField] = useState<string | null>(null);
-  const [expandedDropdown, setExpandedDropdown] = useState<string | null>(null);
+  // Removed leadFormDialog, expandedField, expandedDropdown - form generation functionality removed
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [sortBy, setSortBy] = useState<'date' | 'name' | 'category'>('date');
