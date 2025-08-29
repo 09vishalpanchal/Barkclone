@@ -699,7 +699,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/reviews", async (req, res) => {
     try {
-      const review = await storage.createReview(req.body);
+      // Clean up the data to handle empty strings for foreign keys
+      const reviewData = {
+        ...req.body,
+        countryId: req.body.countryId || null,
+        categoryId: req.body.categoryId || null,
+      };
+      
+      const review = await storage.createReview(reviewData);
       res.status(201).json(review);
     } catch (error) {
       console.error("Error creating review:", error);
@@ -709,7 +716,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put("/api/admin/reviews/:id", async (req, res) => {
     try {
-      const review = await storage.updateReview(req.params.id, req.body);
+      // Clean up the data to handle empty strings for foreign keys
+      const reviewData = {
+        ...req.body,
+        countryId: req.body.countryId || null,
+        categoryId: req.body.categoryId || null,
+      };
+      
+      const review = await storage.updateReview(req.params.id, reviewData);
       if (!review) {
         return res.status(404).json({ message: "Review not found" });
       }
