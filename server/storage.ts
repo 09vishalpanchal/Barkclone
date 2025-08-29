@@ -262,40 +262,28 @@ export class DatabaseStorage implements IStorage {
   // Reviews operations
   async getReviews(): Promise<Review[]> {
     try {
-      const result = await db.select({
-        id: reviews.id,
-        customerName: reviews.customerName,
-        customerLocation: reviews.customerLocation,
-        rating: reviews.rating,
-        reviewText: reviews.reviewText,
-        serviceName: reviews.serviceName,
-        countryId: reviews.countryId,
-        categoryId: reviews.categoryId,
-        position: reviews.position,
-        isActive: reviews.isActive,
-        createdAt: reviews.createdAt,
-        updatedAt: reviews.updatedAt,
-        countryName: countries.name,
-        categoryName: serviceCategories.name,
-      })
-      .from(reviews)
-      .leftJoin(countries, eq(reviews.countryId, countries.id))
-      .leftJoin(serviceCategories, eq(reviews.categoryId, serviceCategories.id))
-      .orderBy(desc(reviews.createdAt));
+      // Use raw SQL to avoid Drizzle issues with array fields
+      const result = await db.execute(sql`
+        SELECT id, customer_name, customer_location, rating, review_text, 
+               service_name, country_id, category_ids, position, is_active, 
+               created_at, updated_at
+        FROM reviews 
+        ORDER BY created_at DESC
+      `);
       
-      return result.map(row => ({
+      return result.rows.map((row: any) => ({
         id: row.id,
-        customerName: row.customerName,
-        customerLocation: row.customerLocation,
+        customerName: row.customer_name,
+        customerLocation: row.customer_location,
         rating: row.rating,
-        reviewText: row.reviewText,
-        serviceName: row.serviceName,
-        countryId: row.countryId,
-        categoryId: row.categoryId,
+        reviewText: row.review_text,
+        serviceName: row.service_name,
+        countryId: row.country_id,
+        categoryIds: row.category_ids,
         position: row.position,
-        isActive: row.isActive,
-        createdAt: row.createdAt,
-        updatedAt: row.updatedAt,
+        isActive: row.is_active,
+        createdAt: new Date(row.created_at),
+        updatedAt: new Date(row.updated_at),
       }));
     } catch (error) {
       console.error("Error fetching reviews:", error);
@@ -309,13 +297,34 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createReview(reviewData: InsertReview): Promise<Review> {
-    const [review] = await db.insert(reviews).values(reviewData).returning();
-    return review;
+    try {
+      const cleanData = {
+        ...reviewData,
+        countryId: reviewData.countryId || null,
+        categoryIds: reviewData.categoryIds || null,
+      };
+      const [review] = await db.insert(reviews).values(cleanData).returning();
+      return review;
+    } catch (error) {
+      console.error("Error creating review:", error);
+      throw error;
+    }
   }
 
   async updateReview(id: string, updates: Partial<InsertReview>): Promise<Review | undefined> {
-    const [updated] = await db.update(reviews).set({ ...updates, updatedAt: new Date() }).where(eq(reviews.id, id)).returning();
-    return updated;
+    try {
+      const cleanUpdates = {
+        ...updates,
+        countryId: updates.countryId || null,
+        categoryIds: updates.categoryIds || null,
+        updatedAt: new Date(),
+      };
+      const [updated] = await db.update(reviews).set(cleanUpdates).where(eq(reviews.id, id)).returning();
+      return updated;
+    } catch (error) {
+      console.error("Error updating review:", error);
+      throw error;
+    }
   }
 
   async deleteReview(id: string): Promise<boolean> {
