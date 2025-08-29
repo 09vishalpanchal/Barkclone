@@ -4,9 +4,9 @@ BarkClone is a service marketplace platform that connects customers with local s
 
 ## Recent Changes (August 29, 2025)
 - **Massive Category Expansion from Document**: Added comprehensive category structure from 2,551-line document
-  - **New Major Categories**: Arts & Crafts Lessons, Business Essentials, HR and Recruitment Services, Sports & Fitness, Children's Entertainment, Craftsmen, Legal
-  - **30+ Major Categories Total**: Now covering every professional service sector from creative arts to legal services
-  - **400+ Total Subcategories**: Complete marketplace structure with specific service classifications
+  - **New Major Categories**: Arts & Crafts Lessons, Business Essentials, HR and Recruitment Services, Sports & Fitness, Children's Entertainment, Craftsmen, Legal, Bricklayer & Stonemason, Food Services, Bathrooms, Design Services, Flooring, Handyman Services, Cleaners and Cleaning Services, Weddings, Financial Planning, Office and Business Services, Insurance Services, Telecommunication Services, Branding, Removals & Property Management, Kitchens
+  - **40+ Major Categories Total**: Now covering every professional service sector from creative arts to legal services
+  - **570+ Total Categories**: Complete marketplace structure with specific service classifications across all sectors
   - **Arts & Crafts**: 25+ subcategories including Audio Production, Calligraphy, Drawing, Photography, Pottery, Sculpting
   - **Business Essentials**: 10+ subcategories including Data Analytics, AI/ML, Payroll, Tax services, Statistical Analysis
   - **Sports & Fitness**: 20+ subcategories including Personal Trainers, Martial Arts, Yoga, Swimming, Tennis
@@ -41,7 +41,7 @@ BarkClone is a service marketplace platform that connects customers with local s
   - Admin panel now displays live database data instead of sample data
   - Fixed category API to read from database with proper hierarchical relationships
   - Disabled automatic sample data seeding to preserve user-added categories
-- **Complete Category Structure Implementation**: Added comprehensive category hierarchy with 30+ parent categories and 400+ subcategories total covering every professional service sector
+- **Complete Category Structure Implementation**: Added comprehensive category hierarchy with 40+ parent categories and 570+ total categories covering every professional service sector from the marketplace document
 - **Database Cleanup - Removed Unused Tables**: Dropped professionals, reviews, quotes tables to optimize database
   - Database now focuses purely on lead generation with essential tables only
   - Design & Web (25 subcategories): 3D Modeling, Animation, Brand Design, Web Development, UX/UI Design, etc.
