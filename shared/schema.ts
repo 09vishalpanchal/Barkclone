@@ -124,9 +124,13 @@ export const leadFormFields = pgTable("lead_form_fields", {
 export const leads = pgTable("leads", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   categoryId: varchar("category_id").references(() => serviceCategories.id).notNull(),
+  customerName: text("customer_name").notNull(),
+  customerEmail: text("customer_email").notNull(),
+  customerPhone: text("customer_phone"),
+  location: text("location"),
+  postcode: text("postcode"),
   formData: jsonb("form_data").$type<Record<string, any>>().notNull(), // Stores all form field responses
-  contactInfo: jsonb("contact_info").$type<{name: string, email: string, phone: string}>().notNull(),
-  status: varchar("status").default("new"), // new, contacted, quoted, closed
+  status: varchar("status").default("new"), // new, contacted, quoted, closed, incomplete
   priority: varchar("priority").default("medium"), // low, medium, high
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow(),

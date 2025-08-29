@@ -2,24 +2,27 @@
 
 BarkClone is a service marketplace platform that connects customers with local service professionals across multiple categories. The platform allows customers to search for professionals, request quotes, and leave reviews, while enabling service providers to showcase their services and manage their business profiles. It's built as a full-stack web application with a modern React frontend and Express.js backend.
 
-## Recent Changes (August 28, 2025)
+## Recent Changes (August 29, 2025)
+- **Fixed Critical Lead Form Submission Bug**: Resolved issue where frontend form submissions were creating blank entries in admin panel
+  - Updated backend API endpoints (/api/leads and /api/leads/incomplete) to properly transform nested contactInfo data structure
+  - Fixed data mapping between frontend form (contactInfo.name) and admin panel expectations (customerName)
+  - Added comprehensive sample lead data with realistic customer information across multiple service categories
+  - Enhanced admin panel to display complete customer details: names, emails, phones, locations, service requests
+- **Complete Rich Text Editor Integration**: Implemented RichTextEditor across all admin forms with formatting capabilities
+- **Enhanced Popup Leads Management**: Fixed leads display system with proper customer data mapping and detailed popup view
+- **Consistent Data Schema**: Updated leads table schema to use flat structure (customerName, customerEmail, customerPhone) matching admin panel expectations
+
+## Previous Changes (August 28, 2025)
 - **Automatic Country Detection & Redirect**: Implemented seamless country detection on homepage with automatic redirect to country-specific pages (/ca, /uk, /us format)
 - **Country Selection Popup**: Added fallback popup for undetected countries with manual selection option
-- **Dynamic Explore Menu**: Made navigation menu completely country-specific with:
-  - Database-driven categories with smart fallbacks
-  - Country-specific cities and locations
-  - Personalized messaging with country flags
-  - "See all" links positioned in top-right corner matching Bark.com design
+- **Dynamic Explore Menu**: Made navigation menu completely country-specific with database-driven categories and smart fallbacks
 - **Clean URL Structure**: Removed "location" string from URLs, using /ca/business instead of /location/ca/business
 - **Enhanced Footer**: Country selector with proper dark theme styling and improved UX
 - **Header Search**: Updated placeholder text to "Search for services..." for better clarity
-- **Complete Admin Panel Implementation**: Built comprehensive admin management system with sidebar navigation (Dashboard, Locations, Categories)
-- **Admin Header**: Dedicated admin header with logo and user dropdown (Edit Profile, Change Password, Logout) - separate from main site
+- **Complete Admin Panel Implementation**: Built comprehensive admin management system with sidebar navigation
 - **Hierarchical Data Management**: Full CRUD operations for Countries → Cities → Localities and Parent Categories → Child Categories
-- **Dashboard Interface**: Stats overview with quick action cards for easy navigation
 - **Dynamic Lead Form Builder**: Complete form builder for each category with side-by-side layout and real-time preview
 - **Complete Leads Management System**: Simplified leads dashboard with stats widgets and filtering
-- **Settings Management Panel**: Dropdown menu system for site, notification, and payment settings
 
 # User Preferences
 

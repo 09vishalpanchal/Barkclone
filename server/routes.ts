@@ -526,7 +526,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Leads API endpoints
   app.post("/api/leads", async (req, res) => {
     try {
-      const lead = await storage.createLead(req.body);
+      const { contactInfo, formData, categoryId, status = "new", priority = "medium" } = req.body;
+      
+      // Transform nested contactInfo to flat structure for consistency with admin panel
+      const leadData = {
+        categoryId,
+        customerName: contactInfo?.name || "N/A",
+        customerEmail: contactInfo?.email || "N/A", 
+        customerPhone: contactInfo?.phone || "",
+        location: contactInfo?.location || "",
+        postcode: "", // Not provided in contactInfo, keep empty for now
+        formData: formData || {},
+        status,
+        priority
+      };
+      
+      const lead = await storage.createLead(leadData);
       res.json(lead);
     } catch (error) {
       console.error("Error creating lead:", error);
@@ -537,10 +552,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Save incomplete lead data
   app.post("/api/leads/incomplete", async (req, res) => {
     try {
-      const lead = await storage.createLead({
-        ...req.body,
-        status: "incomplete"
-      });
+      const { contactInfo, formData, categoryId } = req.body;
+      
+      // Transform nested contactInfo to flat structure for consistency
+      const leadData = {
+        categoryId,
+        customerName: contactInfo?.name || "",
+        customerEmail: contactInfo?.email || "",
+        customerPhone: contactInfo?.phone || "",
+        location: contactInfo?.location || "",
+        postcode: "",
+        formData: formData || {},
+        status: "incomplete",
+        priority: "medium"
+      };
+      
+      const lead = await storage.createLead(leadData);
       res.json(lead);
     } catch (error) {
       console.error("Error creating incomplete lead:", error);
