@@ -80,6 +80,7 @@ export default function AdminFinal() {
   const [contactLeadStatusFilter, setContactLeadStatusFilter] = useState("all");
   const [selectedContactLead, setSelectedContactLead] = useState<any>(null);
   const [viewingLead, setViewingLead] = useState<any>(null);
+  const [editingLead, setEditingLead] = useState<any>(null);
   const [leadFormDialog, setLeadFormDialog] = useState<{
     open: boolean;
     categoryId: string;
@@ -182,6 +183,60 @@ export default function AdminFinal() {
       });
     },
   });
+
+  // Lead mutations
+  const { mutate: deleteLeadMutation } = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest(`/api/leads/${id}`, "DELETE");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/leads"] });
+      toast({
+        title: "Success",
+        description: "Lead deleted successfully",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to delete lead",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const { mutate: updateLeadMutation } = useMutation({
+    mutationFn: async (lead: any) => {
+      return apiRequest(`/api/leads/${lead.id}`, "PUT", lead);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/leads"] });
+      setEditingLead(null);
+      toast({
+        title: "Success",
+        description: "Lead updated successfully",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to update lead",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Lead handlers
+  const handleDeleteLead = async (leadId: string) => {
+    if (confirm('Are you sure you want to delete this lead? This action cannot be undone.')) {
+      deleteLeadMutation(leadId);
+      setViewingLead(null);
+    }
+  };
+
+  const handleSaveLead = (updatedLead: any) => {
+    updateLeadMutation(updatedLead);
+  };
 
   // Mutations (same as before)
   const createCountryMutation = useMutation({
@@ -1406,13 +1461,36 @@ export default function AdminFinal() {
             </div>
           )}
           
-          <div className="flex justify-end space-x-3 pt-4 border-t">
-            <Button variant="outline" onClick={() => setViewingLead(null)}>
-              Close
-            </Button>
-            <Button>
-              Contact Customer
-            </Button>
+          <div className="flex justify-between pt-4 border-t">
+            <div className="flex space-x-3">
+              <Button 
+                variant="outline" 
+                onClick={() => {
+                  setEditingLead(viewingLead);
+                  setViewingLead(null);
+                }}
+                className="flex items-center space-x-2"
+              >
+                <Edit className="w-4 h-4" />
+                <span>Edit Lead</span>
+              </Button>
+              <Button 
+                variant="outline" 
+                onClick={() => handleDeleteLead(viewingLead.id)}
+                className="flex items-center space-x-2 text-red-600 hover:text-red-800 border-red-200 hover:border-red-300"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>Delete Lead</span>
+              </Button>
+            </div>
+            <div className="flex space-x-3">
+              <Button variant="outline" onClick={() => setViewingLead(null)}>
+                Close
+              </Button>
+              <Button>
+                Contact Customer
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
@@ -2194,6 +2272,124 @@ export default function AdminFinal() {
     );
   };
 
+  // Lead Edit Form Component
+  const LeadEditForm = ({ lead, onSave, onCancel }: { 
+    lead: any; 
+    onSave: (lead: any) => void; 
+    onCancel: () => void; 
+  }) => {
+    const [formData, setFormData] = useState({
+      customerName: lead.customerName || '',
+      customerEmail: lead.customerEmail || '',
+      customerPhone: lead.customerPhone || '',
+      location: lead.location || '',
+      status: lead.status || 'new',
+      priority: lead.priority || 'medium',
+      notes: lead.notes || ''
+    });
+
+    const handleSubmit = (e: React.FormEvent) => {
+      e.preventDefault();
+      onSave({
+        ...lead,
+        ...formData
+      });
+    };
+
+    return (
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="customerName">Customer Name</Label>
+            <Input
+              id="customerName"
+              value={formData.customerName}
+              onChange={(e) => setFormData(prev => ({ ...prev, customerName: e.target.value }))}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="customerEmail">Email</Label>
+            <Input
+              id="customerEmail"
+              type="email"
+              value={formData.customerEmail}
+              onChange={(e) => setFormData(prev => ({ ...prev, customerEmail: e.target.value }))}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="customerPhone">Phone</Label>
+            <Input
+              id="customerPhone"
+              value={formData.customerPhone}
+              onChange={(e) => setFormData(prev => ({ ...prev, customerPhone: e.target.value }))}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="location">Location</Label>
+            <Input
+              id="location"
+              value={formData.location}
+              onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="status">Status</Label>
+            <Select value={formData.status} onValueChange={(value) => setFormData(prev => ({ ...prev, status: value }))}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="new">New</SelectItem>
+                <SelectItem value="contacted">Contacted</SelectItem>
+                <SelectItem value="in_progress">In Progress</SelectItem>
+                <SelectItem value="completed">Completed</SelectItem>
+                <SelectItem value="cancelled">Cancelled</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="priority">Priority</Label>
+            <Select value={formData.priority} onValueChange={(value) => setFormData(prev => ({ ...prev, priority: value }))}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="low">Low</SelectItem>
+                <SelectItem value="medium">Medium</SelectItem>
+                <SelectItem value="high">High</SelectItem>
+                <SelectItem value="urgent">Urgent</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        
+        <div className="space-y-2">
+          <Label htmlFor="notes">Notes</Label>
+          <Textarea
+            id="notes"
+            value={formData.notes}
+            onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
+            rows={3}
+            placeholder="Add any notes about this lead..."
+          />
+        </div>
+
+        <div className="flex justify-end space-x-3">
+          <Button type="button" variant="outline" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button type="submit">
+            Save Changes
+          </Button>
+        </div>
+      </form>
+    );
+  };
+
   const renderContent = () => {
     switch (viewState.type) {
       case 'dashboard':
@@ -2244,6 +2440,22 @@ export default function AdminFinal() {
 
       {/* Lead Detail Popup */}
       {renderLeadDetailPopup()}
+      
+      {/* Lead Edit Dialog */}
+      <Dialog open={!!editingLead} onOpenChange={() => setEditingLead(null)}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Lead - {editingLead?.customerName}</DialogTitle>
+          </DialogHeader>
+          {editingLead && (
+            <LeadEditForm
+              lead={editingLead}
+              onSave={handleSaveLead}
+              onCancel={() => setEditingLead(null)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Add/Edit Dialog */}
       <Dialog open={showAddDialog || !!editingItem} onOpenChange={() => {

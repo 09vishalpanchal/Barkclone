@@ -598,6 +598,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update lead
+  app.put("/api/leads/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updatedLead = await storage.updateLead(id, req.body);
+      if (!updatedLead) {
+        return res.status(404).json({ message: "Lead not found" });
+      }
+      res.json(updatedLead);
+    } catch (error) {
+      console.error("Error updating lead:", error);
+      res.status(500).json({ message: "Failed to update lead" });
+    }
+  });
+
+  // Delete lead
+  app.delete("/api/leads/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteLead(id);
+      if (!success) {
+        return res.status(404).json({ message: "Lead not found" });
+      }
+      res.json({ message: "Lead deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting lead:", error);
+      res.status(500).json({ message: "Failed to delete lead" });
+    }
+  });
+
   // Contact form endpoint
   app.post('/api/contact', async (req, res) => {
     try {
