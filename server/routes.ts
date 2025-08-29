@@ -562,6 +562,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { contactInfo, formData, categoryId, leadId, currentStep, status = "incomplete", priority = "low" } = req.body;
       
+      console.log("Incomplete lead request:", { leadId, categoryId, hasContactInfo: !!contactInfo });
+      
       // Transform nested contactInfo to flat structure for consistency
       const leadData = {
         categoryId,
@@ -577,15 +579,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       let lead;
       if (leadId) {
-        // Update existing incomplete lead
-        lead = await storage.updateLead(leadId, leadData);
-        if (!lead) {
-          // If lead doesn't exist, create new one
+        try {
+          // Always try to update existing lead first
+          console.log("Attempting to update existing lead:", leadId);
+          lead = await storage.updateLead(leadId, leadData);
+          console.log("Successfully updated lead:", leadId);
+        } catch (error) {
+          console.log("Update failed, lead not found:", leadId);
+          // If update fails, create new lead
           lead = await storage.createLead(leadData);
+          console.log("Created new lead:", lead.id);
         }
       } else {
         // Create new incomplete lead
+        console.log("Creating new incomplete lead");
         lead = await storage.createLead(leadData);
+        console.log("Created new lead:", lead.id);
       }
       
       res.json(lead);
