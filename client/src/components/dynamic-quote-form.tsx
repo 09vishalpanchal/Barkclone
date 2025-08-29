@@ -31,8 +31,7 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
     phone: "",
     location: ""
   });
-  const [leadId, setLeadId] = useState<string | null>(null);
-  const leadIdRef = useRef<string | null>(null);
+  // Removed leadId tracking since form only saves at final submission
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -137,35 +136,7 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
     },
   });
 
-  // Save incomplete lead data
-  const saveIncompleteLeadMutation = useMutation({
-    mutationFn: async (data: any) => {
-      const currentLeadId = leadIdRef.current || leadId;
-      console.log("API call with leadId:", currentLeadId);
-      
-      const response = await apiRequest("POST", "/api/leads/incomplete", {
-        categoryId,
-        formData: data.formData,
-        contactInfo: data.contactInfo,
-        leadId: currentLeadId,
-        currentStep,
-        status: "incomplete",
-        priority: "low"
-      });
-      
-      const result = await response.json();
-      console.log("API response:", result);
-      
-      // Immediately update leadId if this was the first call
-      if (!currentLeadId && result.id) {
-        console.log("First save - setting leadId immediately to:", result.id);
-        leadIdRef.current = result.id;
-        setLeadId(result.id);
-      }
-      
-      return result;
-    }
-  });
+  // Removed saveIncompleteLeadMutation - form now only saves at final submission to prevent duplicates
 
   const handleNext = () => {
     form.handleSubmit((data) => {
@@ -174,42 +145,22 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
         const finalContactData = { ...contactData, ...data };
         setContactData(finalContactData);
         
-        const currentLeadId = leadIdRef.current || leadId;
-        console.log("Final submission with leadId:", currentLeadId);
-        if (currentLeadId) {
-          // Update existing incomplete lead to completed
-          console.log("Updating existing lead with ID:", currentLeadId);
-          submitLeadMutation.mutate({
-            leadId: currentLeadId,
-            categoryId,
-            formData,
-            contactInfo: finalContactData,
-            status: "new",
-            priority: "medium"
-          });
-        } else {
-          // Create new lead (fallback if no previous saves)
-          console.log("Creating new lead (no previous leadId)");
-          submitLeadMutation.mutate({
-            categoryId,
-            formData,
-            contactInfo: finalContactData,
-            status: "new",
-            priority: "medium"
-          });
-        }
+        // Single final submission - no need to track leadId since no intermediate saves
+        console.log("Final form submission - creating single lead");
+        submitLeadMutation.mutate({
+          categoryId,
+          formData,
+          contactInfo: finalContactData,
+          status: "new",
+          priority: "medium"
+        });
       } else {
         // Save current step data and move to next
         const updatedFormData = { ...formData, ...data };
         setFormData(updatedFormData);
         
-        // Save incomplete lead data
-        console.log("Saving step with leadId:", leadIdRef.current || leadId);
-        saveIncompleteLeadMutation.mutate({
-          formData: updatedFormData,
-          contactInfo: contactData
-        });
-        
+        // Just move to next step - NO API CALL to prevent duplicates
+        console.log("Moving to next step - data saved locally only");
         setCurrentStep(prev => prev + 1);
         form.reset(); // Reset form for next step
       }
