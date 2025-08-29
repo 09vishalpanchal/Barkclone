@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { ArrowLeft, CheckCircle, MapPin, User, Building, Search, Home, Paintbrush, Camera, Hammer, Users, Wrench, Sparkles, Shield, Building2 } from "lucide-react";
+import { ArrowLeft, CheckCircle, MapPin, User, Building, Search, Home, Paintbrush, Camera, Hammer, Users, Wrench, Sparkles, Shield, Building2, Target, Award, TrendingUp, Clock, Phone, Mail, Play, Star } from "lucide-react";
 import { Link } from "wouter";
 
 // Form validation schemas
@@ -593,7 +593,7 @@ export default function JoinProfessional() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Header Navigation */}
       <div className="bg-white border-b">
         <div className="max-w-7xl mx-auto px-4 py-4">
@@ -621,25 +621,241 @@ export default function JoinProfessional() {
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="py-8">
-        {currentStep === 1 && renderServiceSelection()}
-        {currentStep === 2 && (
-          <div className="max-w-4xl mx-auto px-4">
-            {renderStep2()}
+      {/* Show beautiful sections only on first step, then show form steps */}
+      {currentStep === 1 ? (
+        <div>
+          {/* Hero Section */}
+          {renderServiceSelection()}
+          
+          {/* Features Section */}
+          <div className="bg-white py-16">
+            <div className="max-w-7xl mx-auto px-4">
+              <div className="grid md:grid-cols-3 gap-8">
+                <div className="text-center">
+                  <div className="inline-flex items-center justify-center w-12 h-12 bg-blue-100 rounded-lg mb-4">
+                    <Target className="h-6 w-6 text-blue-600" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-900 mb-3">Get quality leads</h3>
+                  <ul className="text-gray-600 space-y-2 text-left">
+                    <li>• View leads locally or nationwide</li>
+                    <li>• Review leads for free</li>
+                    <li>• Get leads sent to you in real time</li>
+                  </ul>
+                  <Button variant="link" className="text-blue-600 mt-4 p-0">
+                    How it works
+                  </Button>
+                </div>
+                
+                <div className="text-center">
+                  <div className="inline-flex items-center justify-center w-12 h-12 bg-orange-100 rounded-lg mb-4">
+                    <Award className="h-6 w-6 text-orange-600" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-900 mb-3">Win new clients</h3>
+                  <ul className="text-gray-600 space-y-2 text-left">
+                    <li>• Pick the best leads for your business</li>
+                    <li>• Unlock verified contact details</li>
+                    <li>• Call or email them to win the job</li>
+                  </ul>
+                  <Button variant="link" className="text-blue-600 mt-4 p-0">
+                    See an example lead
+                  </Button>
+                </div>
+                
+                <div className="text-center">
+                  <div className="inline-flex items-center justify-center w-12 h-12 bg-green-100 rounded-lg mb-4">
+                    <TrendingUp className="h-6 w-6 text-green-600" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-900 mb-3">Grow your business</h3>
+                  <ul className="text-gray-600 space-y-2 text-left">
+                    <li>• Keep 100% of what you earn</li>
+                    <li>• No commission or hidden fees</li>
+                    <li>• Get Hired Guarantee on first leads</li>
+                  </ul>
+                  <Button variant="link" className="text-blue-600 mt-4 p-0">
+                    See more about pricing
+                  </Button>
+                </div>
+              </div>
+            </div>
           </div>
-        )}
-        {currentStep === 3 && (
-          <div className="max-w-4xl mx-auto px-4">
-            {renderStep3()}
+
+          {/* Marketplace Stats Section */}
+          <div className="bg-gray-50 py-16">
+            <div className="max-w-7xl mx-auto px-4">
+              <div className="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                  <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                    Join a buzzing marketplace
+                  </h2>
+                  <p className="text-gray-600 mb-6">
+                    Hundreds of thousands of small businesses have found new customers on Bark
+                  </p>
+                  <Button className="bg-blue-600 hover:bg-blue-700">
+                    Join them
+                  </Button>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-8">
+                  <div className="text-center">
+                    <div className="inline-flex items-center justify-center w-12 h-12 bg-blue-100 rounded-lg mb-3">
+                      <Clock className="h-6 w-6 text-blue-600" />
+                    </div>
+                    <div className="text-3xl font-bold text-gray-900">10,000s</div>
+                    <div className="text-gray-600">leads a day</div>
+                  </div>
+                  
+                  <div className="text-center">
+                    <div className="inline-flex items-center justify-center w-12 h-12 bg-green-100 rounded-lg mb-3">
+                      <TrendingUp className="h-6 w-6 text-green-600" />
+                    </div>
+                    <div className="text-3xl font-bold text-gray-900">£1M+</div>
+                    <div className="text-gray-600">daily business done on Bark</div>
+                  </div>
+                  
+                  <div className="text-center">
+                    <div className="inline-flex items-center justify-center w-12 h-12 bg-purple-100 rounded-lg mb-3">
+                      <Building className="h-6 w-6 text-purple-600" />
+                    </div>
+                    <div className="text-3xl font-bold text-gray-900">1,000+</div>
+                    <div className="text-gray-600">services offered</div>
+                  </div>
+                  
+                  <div className="text-center">
+                    <div className="inline-flex items-center justify-center w-12 h-12 bg-orange-100 rounded-lg mb-3">
+                      <Users className="h-6 w-6 text-orange-600" />
+                    </div>
+                    <div className="text-3xl font-bold text-gray-900">500K+</div>
+                    <div className="text-gray-600">small businesses</div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        )}
-        {currentStep === 4 && (
-          <div className="max-w-4xl mx-auto px-4">
-            {renderStep4()}
+
+          {/* Customer Success Stories */}
+          <div className="bg-white py-16">
+            <div className="max-w-7xl mx-auto px-4">
+              <div className="text-center mb-12">
+                <h2 className="text-3xl font-bold text-gray-900 mb-4">Customer success stories</h2>
+                <p className="text-gray-600">
+                  See what other small businesses have to say about Bark
+                </p>
+              </div>
+              
+              <div className="grid md:grid-cols-3 gap-8">
+                <div className="bg-gray-50 p-6 rounded-lg relative">
+                  <div className="flex items-center mb-4">
+                    <img
+                      src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80"
+                      alt="Stefan Wesley"
+                      className="w-12 h-12 rounded-full mr-4"
+                    />
+                    <div className="absolute top-4 right-4">
+                      <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                        <Play className="h-4 w-4 text-white ml-0.5" />
+                      </div>
+                    </div>
+                  </div>
+                  <blockquote className="text-gray-700 mb-4">
+                    "Our biggest client contacted us through Bark and we'll continue to bring on new clients through the platform."
+                  </blockquote>
+                  <div className="border-b-2 border-blue-500 w-12 mb-2"></div>
+                  <div className="text-sm">
+                    <div className="font-medium text-gray-900">Stefan Wesley</div>
+                    <div className="text-gray-600">Sigma Digital</div>
+                  </div>
+                </div>
+                
+                <div className="bg-gray-50 p-6 rounded-lg relative">
+                  <div className="flex items-center mb-4">
+                    <img
+                      src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80"
+                      alt="Leanne Osbourne"
+                      className="w-12 h-12 rounded-full mr-4"
+                    />
+                    <div className="absolute top-4 right-4">
+                      <div className="w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center">
+                        <Play className="h-4 w-4 text-white ml-0.5" />
+                      </div>
+                    </div>
+                  </div>
+                  <blockquote className="text-gray-700 mb-4">
+                    "We get 82% of our clients through Bark. They are coming to us and we can choose who we want to take on."
+                  </blockquote>
+                  <div className="border-b-2 border-orange-500 w-12 mb-2"></div>
+                  <div className="text-sm">
+                    <div className="font-medium text-gray-900">Leanne Osbourne</div>
+                    <div className="text-gray-600">Paradigm Cleaning Solution</div>
+                  </div>
+                </div>
+                
+                <div className="bg-gray-50 p-6 rounded-lg relative">
+                  <div className="flex items-center mb-4">
+                    <img
+                      src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80"
+                      alt="Richard Gray"
+                      className="w-12 h-12 rounded-full mr-4"
+                    />
+                    <div className="absolute top-4 right-4">
+                      <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+                        <Play className="h-4 w-4 text-white ml-0.5" />
+                      </div>
+                    </div>
+                  </div>
+                  <blockquote className="text-gray-700 mb-4">
+                    "Bark has been far the most effective website I've used. It gives me a solid flow of potential work."
+                  </blockquote>
+                  <div className="border-b-2 border-green-500 w-12 mb-2"></div>
+                  <div className="text-sm">
+                    <div className="font-medium text-gray-900">Richard Gray</div>
+                    <div className="text-gray-600">Ragfoot Photography</div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        )}
-      </div>
+
+          {/* Company Logos Section */}
+          <div className="bg-gray-50 py-12">
+            <div className="max-w-7xl mx-auto px-4">
+              <div className="text-center mb-8">
+                <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                  Larger businesses use Bark too
+                </h2>
+              </div>
+              
+              <div className="flex justify-center items-center space-x-12 opacity-60">
+                <div className="text-2xl font-bold text-gray-400 tracking-wider">CAPITA</div>
+                <div className="text-xl text-gray-400 flex items-center">
+                  <Building2 className="h-6 w-6 mr-2" />
+                  <span>Home Office</span>
+                </div>
+                <div className="text-xl font-bold text-gray-400">deliveroo</div>
+                <div className="text-xl text-gray-400 tracking-wider">VERANDI GROUP</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        // Show form steps
+        <div className="bg-gray-50 py-8">
+          {currentStep === 2 && (
+            <div className="max-w-4xl mx-auto px-4">
+              {renderStep2()}
+            </div>
+          )}
+          {currentStep === 3 && (
+            <div className="max-w-4xl mx-auto px-4">
+              {renderStep3()}
+            </div>
+          )}
+          {currentStep === 4 && (
+            <div className="max-w-4xl mx-auto px-4">
+              {renderStep4()}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
