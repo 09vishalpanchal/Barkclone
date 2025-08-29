@@ -177,7 +177,7 @@ export default function CategoryPage() {
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbPage>{category.name}</BreadcrumbPage>
+                <BreadcrumbPage>{category?.name}</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
@@ -189,12 +189,12 @@ export default function CategoryPage() {
         <div className="container mx-auto px-4 py-12">
           <div className="max-w-4xl mx-auto">
             <div className="flex items-center space-x-4 mb-6">
-              <div className="text-5xl">{category.icon || "🔧"}</div>
+              <div className="text-5xl">{category?.icon || "🔧"}</div>
               <div>
                 <h1 className="text-4xl font-bold text-gray-900 mb-2">
-                  {category.name} in {countryData?.name || country?.toUpperCase()}
+                  {category?.name} in {countryData?.name || country?.toUpperCase()}
                 </h1>
-                {category.description && (
+                {category?.description && (
                   <p className="text-lg text-gray-600 leading-relaxed">
                     {category.description}
                   </p>
@@ -228,7 +228,7 @@ export default function CategoryPage() {
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <Input
                   type="text"
-                  placeholder={`Search ${category.name.toLowerCase()} services...`}
+                  placeholder={`Search ${category?.name?.toLowerCase()} services...`}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-10 pr-4 h-12 text-lg border-2 border-gray-200 focus:border-primary"
@@ -246,7 +246,7 @@ export default function CategoryPage() {
           <section className="mb-12">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold text-gray-900">
-                {category.name} Services
+                {category?.name} Services
               </h2>
               <div className="flex items-center space-x-2">
                 <Button
@@ -366,7 +366,7 @@ export default function CategoryPage() {
         {professionals.length > 0 && (
           <section className="mb-12">
             <h2 className="text-2xl font-bold text-gray-900 mb-6">
-              Top {category.name} Professionals
+              Top {category?.name} Professionals
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {professionals.slice(0, 6).map((professional) => (
@@ -426,7 +426,7 @@ export default function CategoryPage() {
             {professionals.length > 6 && (
               <div className="text-center mt-6">
                 <Button variant="outline">
-                  View All {category.name} Professionals
+                  View All {category?.name} Professionals
                 </Button>
               </div>
             )}
@@ -436,7 +436,7 @@ export default function CategoryPage() {
         {/* How It Works for This Category */}
         <section className="bg-white rounded-lg border p-8 mb-12">
           <h2 className="text-2xl font-bold text-gray-900 text-center mb-8">
-            How to Get {category.name} Services
+            How to Get {category?.name} Services
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="text-center">
@@ -445,7 +445,7 @@ export default function CategoryPage() {
               </div>
               <h3 className="font-semibold text-lg mb-2">1. Describe Your Project</h3>
               <p className="text-gray-600">
-                Tell us what {category.name.toLowerCase()} service you need and your requirements.
+                Tell us what {category?.name?.toLowerCase()} service you need and your requirements.
               </p>
             </div>
             <div className="text-center">
@@ -454,7 +454,7 @@ export default function CategoryPage() {
               </div>
               <h3 className="font-semibold text-lg mb-2">2. Get Matched</h3>
               <p className="text-gray-600">
-                We'll connect you with up to 5 qualified {category.name.toLowerCase()} professionals.
+                We'll connect you with up to 5 qualified {category?.name?.toLowerCase()} professionals.
               </p>
             </div>
             <div className="text-center">
@@ -470,12 +470,12 @@ export default function CategoryPage() {
         </section>
 
         {/* Related Categories */}
-        {isMainCategory && allCategories.filter(cat => cat.level === 1 && cat.id !== category.id).length > 0 && (
+        {isMainCategory && allCategories.filter(cat => cat.level === 1 && cat.id !== category?.id).length > 0 && (
           <section>
             <h2 className="text-2xl font-bold text-gray-900 mb-6">Related Services</h2>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {allCategories
-                .filter(cat => cat.level === 1 && cat.id !== category.id)
+                .filter(cat => cat.level === 1 && cat.id !== category?.id)
                 .slice(0, 8)
                 .map((relatedCategory) => (
                   <Card key={relatedCategory.id} className="hover:shadow-md transition-shadow cursor-pointer">
