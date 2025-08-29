@@ -224,12 +224,11 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
         // Save locally
         localStorage.setItem(`form_progress_${categoryId}`, JSON.stringify(progressData));
         
-        // Save to database for admin tracking (with unique key to prevent duplicates)
+        // Save to database for admin tracking (with proper sessionId)
         saveIncompleteLeadMutation.mutate({
           formData: updatedFormData,
           contactInfo: contactData,
-          currentStep: newStep,
-          sessionId: `${categoryId}_${Date.now()}` // Unique session per category + timestamp
+          currentStep: newStep
         });
         
         console.log("Progress saved both locally and to database");

@@ -555,9 +555,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         );
         
         if (incompleteLead) {
-          console.log("Converting incomplete lead to complete:", incompleteLead.id);
-          lead = await storage.updateLead(incompleteLead.id, leadData);
-          console.log("Successfully converted incomplete lead to complete");
+          console.log("Deleting incomplete lead and creating new complete lead:", incompleteLead.id);
+          await storage.deleteLead(incompleteLead.id);
+          lead = await storage.createLead(leadData);
+          console.log("Successfully deleted incomplete and created new complete lead");
         } else {
           console.log("No matching incomplete lead found, creating new lead");
           lead = await storage.createLead(leadData);
