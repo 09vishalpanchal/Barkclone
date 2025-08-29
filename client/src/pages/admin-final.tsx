@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -2876,12 +2876,30 @@ function SimpleReviewForm({
     rating: review?.rating || 5,
     reviewText: review?.reviewText || '',
     serviceName: review?.serviceName || '',
-    countryId: review?.countryId || '',
-    categoryId: review?.categoryId || '',
+    countryId: review?.countryId || 'none',
+    categoryId: review?.categoryId || 'none',
     position: review?.position || 'home',
     isActive: review?.isActive ?? true,
     id: review?.id || null
   });
+
+  // Update form data when review changes (for editing)
+  useEffect(() => {
+    if (review) {
+      setFormData({
+        customerName: review.customerName || '',
+        customerLocation: review.customerLocation || '',
+        rating: review.rating || 5,
+        reviewText: review.reviewText || '',
+        serviceName: review.serviceName || '',
+        countryId: review.countryId || 'none',
+        categoryId: review.categoryId || 'none',
+        position: review.position || 'home',
+        isActive: review.isActive ?? true,
+        id: review.id || null
+      });
+    }
+  }, [review]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -2889,8 +2907,8 @@ function SimpleReviewForm({
     // Clean the data before sending
     const cleanedData = {
       ...formData,
-      countryId: formData.countryId || null,
-      categoryId: formData.categoryId || null,
+      countryId: formData.countryId === 'none' || !formData.countryId ? null : formData.countryId,
+      categoryId: formData.categoryId === 'none' || !formData.categoryId ? null : formData.categoryId,
     };
     
     onSave(cleanedData);
@@ -3009,9 +3027,9 @@ function SimpleReviewForm({
               <SelectValue placeholder="Select Country" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">No specific country</SelectItem>
-              {countries.map((country) => (
-                <SelectItem key={country.id} value={country.id}>
+              <SelectItem value="none">No specific country</SelectItem>
+              {(countries || []).map((country) => (
+                <SelectItem key={country.id} value={country.id || ""}>
                   {country.name}
                 </SelectItem>
               ))}
@@ -3028,9 +3046,9 @@ function SimpleReviewForm({
               <SelectValue placeholder="Select Category" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">No specific category</SelectItem>
-              {categories.filter((cat) => !cat.parentId).map((category) => (
-                <SelectItem key={category.id} value={category.id}>
+              <SelectItem value="none">No specific category</SelectItem>
+              {(categories || []).filter((cat) => !cat.parentId).map((category) => (
+                <SelectItem key={category.id} value={category.id || ""}>
                   {category.name}
                 </SelectItem>
               ))}
