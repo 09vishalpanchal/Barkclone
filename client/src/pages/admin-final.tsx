@@ -1749,83 +1749,91 @@ export default function AdminFinal() {
                     <TableHead>Customer</TableHead>
                     <TableHead>Service</TableHead>
                     <TableHead>Rating</TableHead>
-                    <TableHead>Review</TableHead>
+                    <TableHead>Country</TableHead>
+                    <TableHead>Category</TableHead>
                     <TableHead>Position</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredReviews.map((review: any) => (
-                    <TableRow key={review.id} data-testid={`row-review-${review.id}`}>
-                      <TableCell>
-                        <div>
-                          <p className="font-medium text-gray-900">{review.customerName}</p>
-                          {review.customerLocation && (
-                            <p className="text-sm text-gray-500">{review.customerLocation}</p>
-                          )}
-                          {review.countryId && (
-                            <p className="text-xs text-blue-600">
-                              {(countries || []).find(c => c.id === review.countryId)?.name || 'Unknown Country'}
-                            </p>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <p className="font-medium">{review.serviceName}</p>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center space-x-1">
-                          {renderStars(review.rating)}
-                          <span className="ml-2 text-sm font-medium">{review.rating}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <p className="text-sm text-gray-600 truncate max-w-xs">
-                          {review.reviewText}
-                        </p>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">
-                          {review.position === 'home' ? 'Home Page' : 'Category Page'}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge 
-                          className={review.isActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}
-                        >
-                          {review.isActive ? "Active" : "Inactive"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center space-x-2">
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => {
-                              setEditingReview(review);
-                              setShowAddReviewDialog(true);
-                            }}
-                            data-testid={`button-edit-${review.id}`}
+                  {filteredReviews.map((review: any) => {
+                    const reviewCountry = countries.find(c => c.id === review.countryId);
+                    const reviewCategory = review.categoryIds && review.categoryIds.length > 0 
+                      ? categories.find(c => c.id === review.categoryIds[0])
+                      : null;
+                    
+                    return (
+                      <TableRow key={review.id} data-testid={`row-review-${review.id}`}>
+                        <TableCell>
+                          <div>
+                            <p className="font-medium text-gray-900">{review.customerName}</p>
+                            {review.customerLocation && (
+                              <p className="text-sm text-gray-500">{review.customerLocation}</p>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <p className="font-medium">{review.serviceName}</p>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center space-x-1">
+                            {renderStars(review.rating)}
+                            <span className="ml-2 text-sm font-medium">{review.rating}</span>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <p className="text-sm text-gray-600">
+                            {reviewCountry ? reviewCountry.name : 'No Country'}
+                          </p>
+                        </TableCell>
+                        <TableCell>
+                          <p className="text-sm text-gray-600">
+                            {reviewCategory ? reviewCategory.name : 'No Category'}
+                          </p>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline">
+                            {review.position === 'home' ? 'Home Page' : 'Category Page'}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge 
+                            className={review.isActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}
                           >
-                            <Edit className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => {
-                              if (confirm('Are you sure you want to delete this review?')) {
-                                deleteReviewMutation(review.id);
-                              }
-                            }}
-                            data-testid={`button-delete-${review.id}`}
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                            {review.isActive ? "Active" : "Inactive"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center space-x-2">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => {
+                                setEditingReview(review);
+                                setShowAddReviewDialog(true);
+                              }}
+                              data-testid={`button-edit-${review.id}`}
+                            >
+                              <Edit className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => {
+                                if (confirm('Are you sure you want to delete this review?')) {
+                                  deleteReviewMutation(review.id);
+                                }
+                              }}
+                              data-testid={`button-delete-${review.id}`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                 </TableBody>
               </Table>
             )}
@@ -2861,108 +2869,31 @@ function ProfessionalForm({
   );
 }
 
-// Category Multi-Select Component
-function CategoryMultiSelect({ 
+// Category Single-Select Component
+function CategorySelect({ 
   categories, 
-  selectedCategories, 
+  selectedCategory, 
   onSelectionChange 
 }: {
   categories: any[];
-  selectedCategories: string[];
-  onSelectionChange: (selected: string[]) => void;
+  selectedCategory: string;
+  onSelectionChange: (selected: string) => void;
 }) {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [isOpen, setIsOpen] = useState(false);
-
-  // Get all categories (parent and subcategories) and filter by search
-  const allCategories = categories.filter(cat => 
-    cat.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  const toggleCategory = (categoryId: string) => {
-    const isSelected = selectedCategories.includes(categoryId);
-    if (isSelected) {
-      onSelectionChange(selectedCategories.filter(id => id !== categoryId));
-    } else {
-      onSelectionChange([...selectedCategories, categoryId]);
-    }
-  };
-
-  const getSelectedCategoryNames = () => {
-    return selectedCategories
-      .map(id => categories.find(cat => cat.id === id)?.name)
-      .filter(Boolean)
-      .join(', ');
-  };
-
   return (
-    <div className="relative">
-      <Button
-        type="button"
-        variant="outline"
-        className="w-full justify-between text-left"
-        onClick={() => setIsOpen(!isOpen)}
-        data-testid="select-categories"
-      >
-        <span className="truncate">
-          {selectedCategories.length > 0 
-            ? `${selectedCategories.length} categories selected`
-            : "Select categories..."
-          }
-        </span>
-        <ChevronDown className="h-4 w-4" />
-      </Button>
-      
-      {isOpen && (
-        <div className="absolute z-50 w-full mt-1 bg-white border rounded-md shadow-lg max-h-60 overflow-y-auto">
-          <div className="p-2 border-b">
-            <Input
-              placeholder="Search categories..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full"
-            />
-          </div>
-          <div className="p-2 space-y-1">
-            {allCategories.map((category) => (
-              <div
-                key={category.id}
-                className={`flex items-center space-x-2 p-2 rounded cursor-pointer hover:bg-gray-100 ${
-                  category.parentId ? 'ml-4 text-sm' : 'font-medium'
-                }`}
-                onClick={() => toggleCategory(category.id)}
-              >
-                <input
-                  type="checkbox"
-                  checked={selectedCategories.includes(category.id)}
-                  onChange={() => {}} // Handled by onClick
-                  className="rounded"
-                />
-                <span>{category.name}</span>
-                {category.parentId && <span className="text-xs text-gray-500">(Subcategory)</span>}
-              </div>
-            ))}
-          </div>
-          <div className="p-2 border-t">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setIsOpen(false)}
-              className="w-full"
-            >
-              Done
-            </Button>
-          </div>
-        </div>
-      )}
-      
-      {selectedCategories.length > 0 && (
-        <div className="mt-2 text-xs text-gray-600">
-          Selected: {getSelectedCategoryNames()}
-        </div>
-      )}
-    </div>
+    <Select value={selectedCategory} onValueChange={onSelectionChange}>
+      <SelectTrigger data-testid="select-category">
+        <SelectValue placeholder="Select a category" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="none">No Category</SelectItem>
+        {categories.map((category) => (
+          <SelectItem key={category.id} value={category.id}>
+            {category.parentId ? `  ${category.name}` : category.name}
+            {category.parentId && <span className="text-xs text-gray-500 ml-1">(Subcategory)</span>}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
@@ -2987,7 +2918,7 @@ function SimpleReviewForm({
     reviewText: review?.reviewText || '',
     serviceName: review?.serviceName || '',
     countryId: review?.countryId || '',
-    categoryId: review?.categoryIds || [],
+    categoryId: review?.categoryIds && review.categoryIds.length > 0 ? review.categoryIds[0] : '',
     position: review?.position || 'home',
     isActive: review?.isActive ?? true,
     id: review?.id || null
@@ -3003,7 +2934,7 @@ function SimpleReviewForm({
         reviewText: review.reviewText || '',
         serviceName: review.serviceName || '',
         countryId: review.countryId || '',
-        categoryId: review.categoryIds || [],
+        categoryId: review.categoryIds && review.categoryIds.length > 0 ? review.categoryIds[0] : '',
         position: review.position || 'home',
         isActive: review.isActive ?? true,
         id: review.id || null
@@ -3018,7 +2949,7 @@ function SimpleReviewForm({
     const cleanedData = {
       ...formData,
       countryId: formData.countryId || null,
-      categoryIds: Array.isArray(formData.categoryId) && formData.categoryId.length > 0 ? formData.categoryId : null,
+      categoryIds: formData.categoryId && formData.categoryId !== 'none' ? [formData.categoryId] : null,
     };
     
     // Remove the old categoryId field since we're using categoryIds now
@@ -3150,10 +3081,10 @@ function SimpleReviewForm({
           </Select>
         </div>
         <div>
-          <Label htmlFor="category">Categories (Optional)</Label>
-          <CategoryMultiSelect
+          <Label htmlFor="category">Category (Optional)</Label>
+          <CategorySelect
             categories={categories || []}
-            selectedCategories={formData.categoryId}
+            selectedCategory={formData.categoryId}
             onSelectionChange={(selected) => setFormData({ ...formData, categoryId: selected })}
           />
         </div>
