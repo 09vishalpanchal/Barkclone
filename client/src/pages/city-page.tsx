@@ -34,6 +34,13 @@ interface City {
   countryId: string;
 }
 
+interface Locality {
+  id: string;
+  name: string;
+  slug: string;
+  cityId: string;
+}
+
 interface Professional {
   id: string;
   businessName: string;
@@ -70,14 +77,38 @@ export default function CityPage() {
     enabled: !!country,
   });
 
-  // Fetch city info - mock for now
-  const cityData = {
+  // Fetch cities to find the current city
+  const { data: cities = [] } = useQuery<City[]>({
+    queryKey: ["/api/admin/cities"],
+    retry: false,
+  });
+
+  // Fetch localities for the current city
+  const { data: localities = [] } = useQuery<Locality[]>({
+    queryKey: ["/api/admin/localities"],
+    retry: false,
+  });
+
+  // Find the current city from database
+  const currentCity = cities.find(city => city.name.toLowerCase().replace(/\s+/g, '-') === cityName);
+  
+  // Get city data (either from database or fallback)
+  const cityData = currentCity ? {
+    id: currentCity.id,
+    name: currentCity.name,
+    population: "2.5M", // Mock data for display
+    avgResponseTime: "2 hours",
+    totalProfessionals: 156
+  } : {
     id: "city1",
     name: cityName?.charAt(0).toUpperCase() + cityName?.slice(1) || "City",
     population: "2.5M",
     avgResponseTime: "2 hours",
     totalProfessionals: 156
   };
+
+  // Filter localities for the current city
+  const cityLocalities = localities.filter(locality => locality.cityId === cityData.id);
 
   // Fetch professionals for this category and city
   const { data: professionals = [] } = useQuery<Professional[]>({
@@ -561,16 +592,58 @@ export default function CityPage() {
             <div>
               <h3 className="text-lg font-semibold mb-4">Popular {category?.name} Areas in {cityData.name}</h3>
               <div className="grid grid-cols-2 gap-3">
-                {["City Centre", "North District", "South District", "East Side", "West End", "Suburbs"].map((area, idx) => (
-                  <div key={idx} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                    <span className="text-sm font-medium">{area}</span>
-                    <span className="text-xs text-gray-600">{Math.floor(Math.random() * 30) + 10}+ pros</span>
-                  </div>
-                ))}
+                {cityLocalities.length > 0 ? (
+                  cityLocalities.slice(0, 6).map((locality) => (
+                    <a 
+                      key={locality.id}
+                      href={`/${country}/${categorySlug}/${cityName}/${locality.slug}`}
+                      className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-primary/10 transition-colors"
+                      data-testid={`link-locality-${locality.slug}`}
+                    >
+                      <span className="text-sm font-medium">{locality.name}</span>
+                      <span className="text-xs text-gray-600">{Math.floor(Math.random() * 30) + 10}+ pros</span>
+                    </a>
+                  ))
+                ) : (
+                  ["City Centre", "North District", "South District", "East Side", "West End", "Suburbs"].map((area, idx) => (
+                    <div key={idx} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                      <span className="text-sm font-medium">{area}</span>
+                      <span className="text-xs text-gray-600">{Math.floor(Math.random() * 30) + 10}+ pros</span>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           </div>
         </section>
+
+        {/* Localities Section */}
+        {cityLocalities.length > 0 && (
+          <section className="mt-12">
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">
+              {category?.name} Services by Area in {cityData.name}
+            </h2>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {cityLocalities.map((locality) => (
+                <Card key={locality.id} className="hover:shadow-md transition-shadow cursor-pointer">
+                  <CardContent className="p-4">
+                    <a 
+                      href={`/${country}/${categorySlug}/${cityName}/${locality.slug}`}
+                      className="block text-center hover:text-primary transition-colors"
+                      data-testid={`link-locality-card-${locality.slug}`}
+                    >
+                      <div className="text-2xl mb-2">📍</div>
+                      <h3 className="font-semibold text-sm mb-1">{locality.name}</h3>
+                      <div className="text-xs text-gray-600">
+                        {category?.name} Services
+                      </div>
+                    </a>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Customer Reviews Section */}
         {category && countryData && (
