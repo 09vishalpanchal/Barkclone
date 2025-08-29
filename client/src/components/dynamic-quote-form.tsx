@@ -23,13 +23,32 @@ interface DynamicQuoteFormProps {
 }
 
 export default function DynamicQuoteForm({ categoryId, categoryName, onClose, onComplete }: DynamicQuoteFormProps) {
-  const [currentStep, setCurrentStep] = useState(0);
-  const [formData, setFormData] = useState<Record<string, any>>({});
-  const [contactData, setContactData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    location: ""
+  const [currentStep, setCurrentStep] = useState(() => {
+    // Restore step from localStorage
+    const saved = localStorage.getItem(`form_progress_${categoryId}`);
+    return saved ? JSON.parse(saved).step || 0 : 0;
+  });
+  
+  const [formData, setFormData] = useState<Record<string, any>>(() => {
+    // Restore form data from localStorage
+    const saved = localStorage.getItem(`form_progress_${categoryId}`);
+    return saved ? JSON.parse(saved).formData || {} : {};
+  });
+  
+  const [contactData, setContactData] = useState(() => {
+    // Restore contact data from localStorage
+    const saved = localStorage.getItem(`form_progress_${categoryId}`);
+    return saved ? JSON.parse(saved).contactData || {
+      name: "",
+      email: "",
+      phone: "",
+      location: ""
+    } : {
+      name: "",
+      email: "",
+      phone: "",
+      location: ""
+    };
   });
   // Removed leadId tracking since form only saves at final submission
   const { toast } = useToast();
@@ -124,6 +143,8 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
         title: "Quote Request Submitted!",
         description: "We'll connect you with qualified professionals soon.",
       });
+      // Clear saved progress after successful submission
+      localStorage.removeItem(`form_progress_${categoryId}`);
       onComplete?.(data.id);
       onClose();
     },
@@ -159,9 +180,24 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
         const updatedFormData = { ...formData, ...data };
         setFormData(updatedFormData);
         
-        // Just move to next step - NO API CALL to prevent duplicates
-        console.log("Moving to next step - data saved locally only");
-        setCurrentStep(prev => prev + 1);
+        // Save progress to localStorage and move to next step
+        const newStep = currentStep + 1;
+        const progressData = {
+          step: newStep,
+          formData: updatedFormData,
+          contactData,
+          categoryId,
+          timestamp: new Date().toISOString()
+        };
+        localStorage.setItem(`form_progress_${categoryId}`, JSON.stringify(progressData));
+        console.log("Progress saved to localStorage, moving to next step");
+        
+        // Show progress saved toast
+        toast({
+          title: "Progress Saved",
+          description: "Your form progress has been saved locally.",
+        });
+        setCurrentStep(newStep);
         form.reset(); // Reset form for next step
       }
     })();
