@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -32,6 +32,7 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
     location: ""
   });
   const [leadId, setLeadId] = useState<string | null>(null);
+  const leadIdRef = useRef<string | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -143,7 +144,7 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
         categoryId,
         formData: data.formData,
         contactInfo: data.contactInfo,
-        leadId: leadId, // Include leadId for updates
+        leadId: leadIdRef.current || leadId, // Use ref value first, then state
         currentStep,
         status: "incomplete",
         priority: "low"
@@ -156,6 +157,7 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
       if (!leadId && response && response.id) {
         console.log("Setting leadId to:", response.id);
         setLeadId(response.id);
+        leadIdRef.current = response.id; // Also store in ref for immediate access
       }
     }
   });
@@ -167,12 +169,13 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
         const finalContactData = { ...contactData, ...data };
         setContactData(finalContactData);
         
-        console.log("Final submission with leadId:", leadId);
-        if (leadId) {
+        const currentLeadId = leadIdRef.current || leadId;
+        console.log("Final submission with leadId:", currentLeadId);
+        if (currentLeadId) {
           // Update existing incomplete lead to completed
-          console.log("Updating existing lead with ID:", leadId);
+          console.log("Updating existing lead with ID:", currentLeadId);
           submitLeadMutation.mutate({
-            leadId,
+            leadId: currentLeadId,
             categoryId,
             formData,
             contactInfo: finalContactData,
@@ -196,7 +199,7 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
         setFormData(updatedFormData);
         
         // Save incomplete lead data
-        console.log("Saving step with leadId:", leadId);
+        console.log("Saving step with leadId:", leadIdRef.current || leadId);
         saveIncompleteLeadMutation.mutate({
           formData: updatedFormData,
           contactInfo: contactData
