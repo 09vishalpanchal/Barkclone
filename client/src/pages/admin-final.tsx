@@ -37,7 +37,6 @@ type ViewState =
   | { type: 'localities'; cityId: string; cityName: string }
   | { type: 'parent-categories' }
   | { type: 'child-categories'; parentId: string; parentName: string }
-  | { type: 'leads'; categoryId?: string; categoryName?: string }
   | { type: 'contact-leads' }
   | { type: 'professionals' }
   | { type: 'site-settings' }
@@ -48,7 +47,6 @@ const sidebarItems = [
   { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
   { id: 'locations', label: 'Locations', icon: MapPin },
   { id: 'categories', label: 'Categories', icon: Settings },
-  { id: 'leads', label: 'Popup Leads', icon: FileText },
   { id: 'contact-leads', label: 'Contact Leads', icon: MessageSquare },
   { id: 'professionals', label: 'Professionals', icon: Users },
   { 
@@ -79,8 +77,7 @@ export default function AdminFinal() {
   const [contactLeadSearchTerm, setContactLeadSearchTerm] = useState("");
   const [contactLeadStatusFilter, setContactLeadStatusFilter] = useState("all");
   const [selectedContactLead, setSelectedContactLead] = useState<any>(null);
-  const [viewingLead, setViewingLead] = useState<any>(null);
-  const [editingLead, setEditingLead] = useState<any>(null);
+
   const [leadFormDialog, setLeadFormDialog] = useState<{
     open: boolean;
     categoryId: string;
@@ -130,9 +127,7 @@ export default function AdminFinal() {
     queryKey: ["/api/admin/professionals"],
   });
 
-  const { data: leads = [] } = useQuery<any[]>({
-    queryKey: ["/api/leads"],
-  });
+
 
   const { data: contactLeads = [] } = useQuery({
     queryKey: ["/api/admin/contact-leads"],
@@ -184,59 +179,7 @@ export default function AdminFinal() {
     },
   });
 
-  // Lead mutations
-  const { mutate: deleteLeadMutation } = useMutation({
-    mutationFn: async (id: string) => {
-      return apiRequest(`/api/leads/${id}`, "DELETE");
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/leads"] });
-      toast({
-        title: "Success",
-        description: "Lead deleted successfully",
-      });
-    },
-    onError: (error) => {
-      toast({
-        title: "Error",
-        description: "Failed to delete lead",
-        variant: "destructive",
-      });
-    },
-  });
 
-  const { mutate: updateLeadMutation } = useMutation({
-    mutationFn: async (lead: any) => {
-      return apiRequest(`/api/leads/${lead.id}`, "PUT", lead);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/leads"] });
-      setEditingLead(null);
-      toast({
-        title: "Success",
-        description: "Lead updated successfully",
-      });
-    },
-    onError: (error) => {
-      toast({
-        title: "Error",
-        description: "Failed to update lead",
-        variant: "destructive",
-      });
-    },
-  });
-
-  // Lead handlers
-  const handleDeleteLead = async (leadId: string) => {
-    if (confirm('Are you sure you want to delete this lead? This action cannot be undone.')) {
-      deleteLeadMutation(leadId);
-      setViewingLead(null);
-    }
-  };
-
-  const handleSaveLead = (updatedLead: any) => {
-    updateLeadMutation(updatedLead);
-  };
 
   // Mutations (same as before)
   const createCountryMutation = useMutation({
@@ -424,9 +367,6 @@ export default function AdminFinal() {
         break;
       case 'categories':
         setViewState({ type: 'parent-categories' });
-        break;
-      case 'leads':
-        setViewState({ type: 'leads' });
         break;
       case 'contact-leads':
         setViewState({ type: 'contact-leads' });
@@ -1139,363 +1079,11 @@ export default function AdminFinal() {
     );
   };
 
-  // Mock lead data for demonstration (expanded to 25 leads)
-  const mockLeads = [
-    { id: '1', categoryId: 'health', categoryName: 'Health & Wellness', customerName: 'John Doe', email: 'john@example.com', phone: '+1234567890', status: 'new', createdAt: '2025-01-15T10:30:00Z', budget: '$500-1000' },
-    { id: '2', categoryId: 'home', categoryName: 'Home Improvement', customerName: 'Jane Smith', email: 'jane@example.com', phone: '+0987654321', status: 'contacted', createdAt: '2025-01-15T09:15:00Z', budget: '$1000-2000' },
-    { id: '3', categoryId: 'business', categoryName: 'Business Services', customerName: 'Mike Johnson', email: 'mike@example.com', phone: '+1122334455', status: 'qualified', createdAt: '2025-01-14T16:45:00Z', budget: '$2000+' },
-    { id: '4', categoryId: 'health', categoryName: 'Health & Wellness', customerName: 'Sarah Wilson', email: 'sarah@example.com', phone: '+5566778899', status: 'new', createdAt: '2025-01-14T14:20:00Z', budget: '$300-500' },
-    { id: '5', categoryId: 'education', categoryName: 'Education & Training', customerName: 'David Brown', email: 'david@example.com', phone: '+9988776655', status: 'contacted', createdAt: '2025-01-13T11:10:00Z', budget: '$200-500' },
-    { id: '6', categoryId: 'health', categoryName: 'Health & Wellness', customerName: 'Emily Davis', email: 'emily@example.com', phone: '+1111222233', status: 'qualified', createdAt: '2025-01-13T08:00:00Z', budget: '$800-1200' },
-    { id: '7', categoryId: 'home', categoryName: 'Home Improvement', customerName: 'Robert Miller', email: 'robert@example.com', phone: '+2222333344', status: 'new', createdAt: '2025-01-12T15:30:00Z', budget: '$1500-3000' },
-    { id: '8', categoryId: 'business', categoryName: 'Business Services', customerName: 'Lisa Garcia', email: 'lisa@example.com', phone: '+3333444455', status: 'contacted', createdAt: '2025-01-12T12:00:00Z', budget: '$3000+' },
-    { id: '9', categoryId: 'education', categoryName: 'Education & Training', customerName: 'Tom Anderson', email: 'tom@example.com', phone: '+4444555566', status: 'new', createdAt: '2025-01-11T17:45:00Z', budget: '$400-600' },
-    { id: '10', categoryId: 'health', categoryName: 'Health & Wellness', customerName: 'Maria Lopez', email: 'maria@example.com', phone: '+5555666677', status: 'qualified', createdAt: '2025-01-11T10:20:00Z', budget: '$600-900' },
-    { id: '11', categoryId: 'home', categoryName: 'Home Improvement', customerName: 'James Taylor', email: 'james@example.com', phone: '+6666777788', status: 'contacted', createdAt: '2025-01-10T14:15:00Z', budget: '$2000-4000' },
-    { id: '12', categoryId: 'business', categoryName: 'Business Services', customerName: 'Anna White', email: 'anna@example.com', phone: '+7777888899', status: 'new', createdAt: '2025-01-10T11:30:00Z', budget: '$1200-2000' },
-    { id: '13', categoryId: 'education', categoryName: 'Education & Training', customerName: 'Chris Martin', email: 'chris@example.com', phone: '+8888999900', status: 'contacted', createdAt: '2025-01-09T16:00:00Z', budget: '$300-500' },
-    { id: '14', categoryId: 'health', categoryName: 'Health & Wellness', customerName: 'Sandra Lee', email: 'sandra@example.com', phone: '+9999000011', status: 'qualified', createdAt: '2025-01-09T09:45:00Z', budget: '$700-1100' },
-    { id: '15', categoryId: 'home', categoryName: 'Home Improvement', customerName: 'Kevin Clark', email: 'kevin@example.com', phone: '+1010111122', status: 'new', createdAt: '2025-01-08T13:20:00Z', budget: '$1800-3500' },
-    { id: '16', categoryId: 'business', categoryName: 'Business Services', customerName: 'Rachel Green', email: 'rachel@example.com', phone: '+1111222233', status: 'contacted', createdAt: '2025-01-08T08:10:00Z', budget: '$2500+' },
-    { id: '17', categoryId: 'education', categoryName: 'Education & Training', customerName: 'Paul Walker', email: 'paul@example.com', phone: '+1212333444', status: 'qualified', createdAt: '2025-01-07T15:50:00Z', budget: '$450-700' },
-    { id: '18', categoryId: 'health', categoryName: 'Health & Wellness', customerName: 'Michelle Turner', email: 'michelle@example.com', phone: '+1313444555', status: 'new', createdAt: '2025-01-07T12:40:00Z', budget: '$550-850' },
-    { id: '19', categoryId: 'home', categoryName: 'Home Improvement', customerName: 'Daniel Harris', email: 'daniel@example.com', phone: '+1414555666', status: 'contacted', createdAt: '2025-01-06T17:25:00Z', budget: '$2200-4500' },
-    { id: '20', categoryId: 'business', categoryName: 'Business Services', customerName: 'Jennifer Adams', email: 'jennifer@example.com', phone: '+1515666777', status: 'qualified', createdAt: '2025-01-06T10:15:00Z', budget: '$1800-3000' },
-    { id: '21', categoryId: 'education', categoryName: 'Education & Training', customerName: 'Mark Rodriguez', email: 'mark@example.com', phone: '+1616777888', status: 'new', createdAt: '2025-01-05T14:35:00Z', budget: '$350-550' },
-    { id: '22', categoryId: 'health', categoryName: 'Health & Wellness', customerName: 'Laura King', email: 'laura@example.com', phone: '+1717888999', status: 'contacted', createdAt: '2025-01-05T11:05:00Z', budget: '$650-1000' },
-    { id: '23', categoryId: 'home', categoryName: 'Home Improvement', customerName: 'Steven Moore', email: 'steven@example.com', phone: '+1818999000', status: 'qualified', createdAt: '2025-01-04T16:20:00Z', budget: '$3000-5000' },
-    { id: '24', categoryId: 'business', categoryName: 'Business Services', customerName: 'Amanda Scott', email: 'amanda@example.com', phone: '+1919000111', status: 'new', createdAt: '2025-01-04T09:30:00Z', budget: '$2000-3500' },
-    { id: '25', categoryId: 'education', categoryName: 'Education & Training', customerName: 'Brian Hall', email: 'brian@example.com', phone: '+2020111222', status: 'contacted', createdAt: '2025-01-03T13:55:00Z', budget: '$400-650' }
-  ];
 
-  const getSortedAndFilteredLeads = () => {
-    let filteredLeads = selectedCategory === 'all' 
-      ? mockLeads 
-      : mockLeads.filter(lead => lead.categoryId === selectedCategory);
 
-    // Sort leads
-    filteredLeads = filteredLeads.sort((a, b) => {
-      let aValue, bValue;
-      
-      switch (sortBy) {
-        case 'name':
-          aValue = a.customerName.toLowerCase();
-          bValue = b.customerName.toLowerCase();
-          break;
-        case 'category':
-          aValue = a.categoryName.toLowerCase();
-          bValue = b.categoryName.toLowerCase();
-          break;
-        case 'date':
-        default:
-          aValue = new Date(a.createdAt).getTime();
-          bValue = new Date(b.createdAt).getTime();
-          break;
-      }
-      
-      if (sortOrder === 'asc') {
-        return aValue > bValue ? 1 : -1;
-      } else {
-        return aValue < bValue ? 1 : -1;
-      }
-    });
 
-    return filteredLeads;
-  };
 
-  const getPaginatedLeads = () => {
-    const sortedLeads = getSortedAndFilteredLeads();
-    const startIndex = (currentPage - 1) * 20;
-    return sortedLeads.slice(startIndex, startIndex + 20);
-  };
 
-  const getTotalPages = () => {
-    return Math.ceil(getSortedAndFilteredLeads().length / 20);
-  };
-
-  const handleSort = (column: 'date' | 'name' | 'category') => {
-    if (sortBy === column) {
-      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortBy(column);
-      setSortOrder('desc');
-    }
-    setCurrentPage(1);
-  };
-
-  const renderLeads = () => {
-    const categoryId = viewState.type === 'leads' ? viewState.categoryId : undefined;
-    const categoryName = viewState.type === 'leads' ? viewState.categoryName : undefined;
-    
-    // Filter leads by category if specified
-    const filteredLeads = categoryId 
-      ? leads.filter(lead => lead.categoryId === categoryId)
-      : leads;
-    
-    return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <nav className="flex items-center space-x-2 text-sm text-gray-500 mb-2">
-              <button onClick={() => setViewState({ type: 'dashboard' })} className="hover:text-purple-600">
-                Dashboard
-              </button>
-              <span>/</span>
-              <span className="text-gray-900">Popup Leads</span>
-              {categoryName && (
-                <>
-                  <span>/</span>
-                  <span className="text-gray-900">{categoryName}</span>
-                </>
-              )}
-            </nav>
-            <h1 className="text-2xl font-bold text-gray-900">
-              {categoryName ? `${categoryName} Leads` : 'All Popup Leads'}
-            </h1>
-            <p className="text-sm text-gray-600 mt-1">
-              {filteredLeads.length} {filteredLeads.length === 1 ? 'lead' : 'leads'} found
-            </p>
-          </div>
-          <div className="flex space-x-2">
-            <Select value={categoryId || 'all'} onValueChange={(value) => {
-              if (value === 'all') {
-                setViewState({ type: 'leads' });
-              } else {
-                const category = categories.find(c => c.id === value);
-                setViewState({ 
-                  type: 'leads', 
-                  categoryId: value, 
-                  categoryName: category?.name || 'Unknown' 
-                });
-              }
-            }}>
-              <SelectTrigger className="w-[200px]">
-                <SelectValue placeholder="Filter by category" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Categories</SelectItem>
-                {categories.map((category) => (
-                  <SelectItem key={category.id} value={category.id}>
-                    {category.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-
-        <Card>
-          <CardContent className="p-0">
-            {filteredLeads.length > 0 ? (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Service</TableHead>
-                    <TableHead>Customer</TableHead>
-                    <TableHead>Contact</TableHead>
-                    <TableHead>Location</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredLeads.map((lead) => {
-                    const category = categories.find(c => c.id === lead.categoryId);
-                    return (
-                      <TableRow key={lead.id}>
-                        <TableCell className="font-medium">
-                          <div>
-                            <p className="font-semibold text-sm">{category?.name || 'Unknown'}</p>
-                            <p className="text-xs text-gray-500">ID: {lead.id.slice(0, 8)}...</p>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div>
-                            <p className="font-medium text-sm">{lead.customerName || 'N/A'}</p>
-                            <p className="text-xs text-gray-500">{lead.customerEmail || 'No email'}</p>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div>
-                            <p className="text-sm">{lead.customerPhone || 'N/A'}</p>
-                            <p className="text-xs text-gray-500">{lead.customerEmail || 'N/A'}</p>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div>
-                            <p className="text-sm">{lead.location || 'Not specified'}</p>
-                            <p className="text-xs text-gray-500">{lead.postcode || ''}</p>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant={lead.status === 'completed' ? 'default' : lead.status === 'incomplete' ? 'secondary' : 'outline'}>
-                            {lead.status || 'pending'}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <p className="text-sm">{lead.createdAt ? new Date(lead.createdAt).toLocaleDateString() : 'N/A'}</p>
-                          <p className="text-xs text-gray-500">{lead.createdAt ? new Date(lead.createdAt).toLocaleTimeString() : ''}</p>
-                        </TableCell>
-                        <TableCell>
-                          <Button 
-                            size="sm" 
-                            variant="outline"
-                            onClick={() => setViewingLead(lead)}
-                            data-testid={`button-view-lead-${lead.id}`}
-                          >
-                            <Eye className="w-4 h-4 mr-1" />
-                            View
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            ) : (
-              <div className="text-center py-8 text-gray-500">
-                <FileText className="w-12 h-12 mx-auto mb-4 text-gray-400" />
-                <p className="text-lg font-medium">No leads found</p>
-                <p className="text-sm">
-                  {categoryName ? `No leads submitted for ${categoryName} yet.` : 'No leads submitted yet.'}
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-    );
-  };
-
-  // Lead Detail Popup Component
-  const renderLeadDetailPopup = () => {
-    if (!viewingLead) return null;
-    
-    const category = categories.find(c => c.id === viewingLead.categoryId);
-    
-    return (
-      <Dialog open={!!viewingLead} onOpenChange={() => setViewingLead(null)}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center space-x-2">
-              <FileText className="w-5 h-5" />
-              <span>Lead Details - {category?.name || 'Unknown Service'}</span>
-            </DialogTitle>
-          </DialogHeader>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Customer Information */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Customer Information</h3>
-              <div className="space-y-3">
-                <div>
-                  <label className="text-sm font-medium text-gray-600">Full Name</label>
-                  <p className="text-sm text-gray-900">{viewingLead.customerName || 'N/A'}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-600">Email</label>
-                  <p className="text-sm text-gray-900">{viewingLead.customerEmail || 'N/A'}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-600">Phone</label>
-                  <p className="text-sm text-gray-900">{viewingLead.customerPhone || 'N/A'}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-600">Location</label>
-                  <p className="text-sm text-gray-900">{viewingLead.location || 'Not specified'}</p>
-                </div>
-                {viewingLead.postcode && (
-                  <div>
-                    <label className="text-sm font-medium text-gray-600">Postcode</label>
-                    <p className="text-sm text-gray-900">{viewingLead.postcode}</p>
-                  </div>
-                )}
-              </div>
-            </div>
-            
-            {/* Lead Details */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Lead Details</h3>
-              <div className="space-y-3">
-                <div>
-                  <label className="text-sm font-medium text-gray-600">Service Category</label>
-                  <p className="text-sm text-gray-900">{category?.name || 'Unknown'}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-600">Status</label>
-                  <Badge variant={viewingLead.status === 'completed' ? 'default' : viewingLead.status === 'incomplete' ? 'secondary' : 'outline'}>
-                    {viewingLead.status || 'pending'}
-                  </Badge>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-600">Lead ID</label>
-                  <p className="text-sm text-gray-900 font-mono">{viewingLead.id}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-600">Submitted Date</label>
-                  <p className="text-sm text-gray-900">
-                    {viewingLead.createdAt ? new Date(viewingLead.createdAt).toLocaleString() : 'N/A'}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          {/* Form Responses */}
-          {viewingLead.formData && Object.keys(viewingLead.formData).length > 0 && (
-            <div className="mt-6">
-              <h3 className="text-lg font-semibold text-gray-900 border-b pb-2 mb-4">Form Responses</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {Object.entries(viewingLead.formData).map(([key, value]) => (
-                  <div key={key} className="space-y-1">
-                    <label className="text-sm font-medium text-gray-600 capitalize">
-                      {key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}
-                    </label>
-                    <p className="text-sm text-gray-900 bg-gray-50 p-2 rounded border">
-                      {Array.isArray(value) ? value.join(', ') : value || 'N/A'}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-          
-          <div className="flex justify-between pt-4 border-t">
-            <div className="flex space-x-3">
-              <Button 
-                variant="outline" 
-                onClick={() => {
-                  setEditingLead(viewingLead);
-                  setViewingLead(null);
-                }}
-                className="flex items-center space-x-2"
-              >
-                <Edit className="w-4 h-4" />
-                <span>Edit Lead</span>
-              </Button>
-              <Button 
-                variant="outline" 
-                onClick={() => handleDeleteLead(viewingLead.id)}
-                className="flex items-center space-x-2 text-red-600 hover:text-red-800 border-red-200 hover:border-red-300"
-              >
-                <Trash2 className="w-4 h-4" />
-                <span>Delete Lead</span>
-              </Button>
-            </div>
-            <div className="flex space-x-3">
-              <Button variant="outline" onClick={() => setViewingLead(null)}>
-                Close
-              </Button>
-              <Button>
-                Contact Customer
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-    );
-  };
 
   const renderProfessionals = () => {
     const filteredProfessionals = professionals.filter((prof: Professional) => {
@@ -2404,8 +1992,6 @@ export default function AdminFinal() {
         return renderParentCategories();
       case 'child-categories':
         return renderChildCategories();
-      case 'leads':
-        return renderLeads();
       case 'contact-leads':
         return renderContactLeads();
       case 'professionals':
@@ -2438,24 +2024,7 @@ export default function AdminFinal() {
         </div>
       </div>
 
-      {/* Lead Detail Popup */}
-      {renderLeadDetailPopup()}
-      
-      {/* Lead Edit Dialog */}
-      <Dialog open={!!editingLead} onOpenChange={() => setEditingLead(null)}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Edit Lead - {editingLead?.customerName}</DialogTitle>
-          </DialogHeader>
-          {editingLead && (
-            <LeadEditForm
-              lead={editingLead}
-              onSave={handleSaveLead}
-              onCancel={() => setEditingLead(null)}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
+
 
       {/* Add/Edit Dialog */}
       <Dialog open={showAddDialog || !!editingItem} onOpenChange={() => {
