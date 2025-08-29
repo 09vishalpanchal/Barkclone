@@ -103,22 +103,7 @@ export const quotes = pgTable("quotes", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Lead form fields configuration table
-export const leadFormFields = pgTable("lead_form_fields", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  categoryId: varchar("category_id").references(() => serviceCategories.id).notNull(),
-  fieldType: varchar("field_type").notNull(), // text, email, phone, select, checkbox, radio, textarea
-  fieldName: varchar("field_name").notNull(),
-  label: varchar("label").notNull(),
-  placeholder: varchar("placeholder"),
-  required: boolean("required").default(false),
-  options: jsonb("options").$type<string[]>().default([]), // For select, checkbox, radio fields
-  stepNumber: integer("step_number").default(1),
-  orderIndex: integer("order_index").default(0),
-  isActive: boolean("is_active").default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
+// Removed lead form fields table - using static contact form only
 
 // Leads table to store form submissions
 export const leads = pgTable("leads", {
@@ -168,16 +153,11 @@ export const serviceCategoriesRelations = relations(serviceCategories, ({ one, m
   children: many(serviceCategories),
   reviews: many(reviews),
   quotes: many(quotes),
-  leadFormFields: many(leadFormFields),
+  // Removed leadFormFields relation
   leads: many(leads),
 }));
 
-export const leadFormFieldsRelations = relations(leadFormFields, ({ one }) => ({
-  category: one(serviceCategories, {
-    fields: [leadFormFields.categoryId],
-    references: [serviceCategories.id],
-  }),
-}));
+// Removed leadFormFieldsRelations - using static contact form only
 
 export const leadsRelations = relations(leads, ({ one }) => ({
   category: one(serviceCategories, {
@@ -250,11 +230,7 @@ export const insertQuoteSchema = createInsertSchema(quotes).omit({
   updatedAt: true,
 });
 
-export const insertLeadFormFieldSchema = createInsertSchema(leadFormFields).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
+// Removed insertLeadFormFieldSchema - using static contact form only
 
 export const insertLeadSchema = createInsertSchema(leads).omit({
   id: true,
@@ -304,8 +280,7 @@ export type InsertReview = z.infer<typeof insertReviewSchema>;
 export type Quote = typeof quotes.$inferSelect;
 export type InsertQuote = z.infer<typeof insertQuoteSchema>;
 
-export type LeadFormField = typeof leadFormFields.$inferSelect;
-export type InsertLeadFormField = z.infer<typeof insertLeadFormFieldSchema>;
+// Removed LeadFormField types - using static contact form only
 
 export type Lead = typeof leads.$inferSelect;
 export type InsertLead = z.infer<typeof insertLeadSchema>;

@@ -17,7 +17,6 @@ import {
   type InsertCity,
   type Locality,
   type InsertLocality,
-  type LeadFormField,
   users,
   professionals,
   serviceCategories,
@@ -25,8 +24,7 @@ import {
   quotes,
   countries,
   cities,
-  localities,
-  leadFormFields
+  localities
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
@@ -78,8 +76,7 @@ export interface IStorage {
   createQuote(quote: InsertQuote): Promise<Quote>;
   updateQuote(id: string, updates: Partial<Quote>): Promise<Quote | undefined>;
   
-  // Lead Form Fields
-  getLeadFormFieldsByCategory(categoryId: string): Promise<LeadFormField[]>;
+  // Removed Lead Form Fields - using static contact form only
 }
 
 export class DatabaseStorage implements IStorage {
@@ -281,12 +278,7 @@ export class DatabaseStorage implements IStorage {
     return updated;
   }
   
-  // Lead Form Fields
-  async getLeadFormFieldsByCategory(categoryId: string): Promise<LeadFormField[]> {
-    return await db.select().from(leadFormFields)
-      .where(and(eq(leadFormFields.categoryId, categoryId), eq(leadFormFields.isActive, true)))
-      .orderBy(leadFormFields.stepNumber, leadFormFields.orderIndex);
-  }
+  // Removed Lead Form Fields methods - using static contact form only
 
   async seedData() {
     // Seed countries
