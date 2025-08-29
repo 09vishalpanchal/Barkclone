@@ -1,6 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { db } from "./db";
+import { sql } from "drizzle-orm";
 import { localities, cities, serviceCategories, countries } from "@shared/schema";
 import { db } from "./db";
 import { z } from "zod";
@@ -557,14 +559,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin - Professionals management
+  // Admin - Professionals management  
   app.get('/api/admin/professionals', async (req, res) => {
+    console.log("DEBUG: Professionals API called");
     try {
-      const professionals = await storage.getProfessionals();
-      res.json(professionals);
+      console.log("DEBUG: About to execute SQL query");
+      const result = await db.execute(sql`SELECT COUNT(*) as count FROM professionals`);
+      console.log("DEBUG: Count query result:", result);
+      
+      const fullResult = await db.execute(sql`SELECT * FROM professionals ORDER BY created_at DESC`);
+      console.log("DEBUG: Full result:", fullResult);
+      
+      res.json(fullResult.rows || []);
     } catch (error) {
       console.error("Error fetching professionals:", error);
-      res.status(500).json({ message: "Failed to fetch professionals" });
+      res.status(500).json({ message: "Failed to fetch professionals", error: error.message });
     }
   });
 

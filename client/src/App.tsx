@@ -30,7 +30,21 @@ function Router() {
         {/* Admin Panel - No Header */}
         <Route path="/admin" component={AdminFinal} />
         
-        {/* All other routes with Header */}
+        {/* Static Routes - Must come before dynamic country routes */}
+        <Route path="/join-professional" component={() => (
+          <div><JoinProfessional /><Footer /></div>
+        )} />
+        <Route path="/contact" component={() => (
+          <div><Header /><Contact /><Footer /></div>
+        )} />
+        <Route path="/privacy" component={() => (
+          <div><Header /><PrivacyPolicy /><Footer /></div>
+        )} />
+        <Route path="/terms" component={() => (
+          <div><Header /><TermsOfService /><Footer /></div>
+        )} />
+        
+        {/* Home Route */}
         <Route path="/" component={() => (
           <div>
             <Header />
@@ -75,23 +89,7 @@ function Router() {
           <div><Header /><LocationPage /><Footer /></div>
         )} />
         
-        {/* Static Pages */}
-        <Route path="/privacy" component={() => (
-          <div><Header /><PrivacyPolicy /><Footer /></div>
-        )} />
-        
-        <Route path="/terms" component={() => (
-          <div><Header /><TermsOfService /><Footer /></div>
-        )} />
-        
 
-        
-        <Route path="/contact" component={() => (
-          <div><Header /><Contact /><Footer /></div>
-        )} />
-        <Route path="/join-professional" component={() => (
-          <div><JoinProfessional /><Footer /></div>
-        )} />
         
         <Route component={() => (
           <div><Header /><NotFound /><Footer /></div>

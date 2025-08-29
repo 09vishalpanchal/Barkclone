@@ -16,7 +16,8 @@ import {
   professionals,
   countries,
   cities,
-  localities
+  localities,
+  leads
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
@@ -155,7 +156,14 @@ export class DatabaseStorage implements IStorage {
 
   // Professional operations
   async getProfessionals(): Promise<Professional[]> {
-    return await db.select().from(professionals).orderBy(desc(professionals.createdAt));
+    try {
+      const result = await db.select().from(professionals).orderBy(desc(professionals.createdAt));
+      console.log("getProfessionals result:", result);
+      return result;
+    } catch (error) {
+      console.error("getProfessionals error:", error);
+      return [];
+    }
   }
 
   async getProfessional(id: string): Promise<Professional | undefined> {
@@ -175,28 +183,48 @@ export class DatabaseStorage implements IStorage {
 
   async deleteProfessional(id: string): Promise<boolean> {
     const result = await db.delete(professionals).where(eq(professionals.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   // Leads operations  
   async getLeads(): Promise<any[]> {
-    // Return empty array for now since leads table structure needs updating
-    return [];
+    try {
+      const result = await db.select().from(leads).orderBy(desc(leads.createdAt));
+      return result;
+    } catch (error) {
+      console.error("Error fetching leads:", error);
+      return [];
+    }
   }
 
   async createLead(lead: any): Promise<any> {
-    // Placeholder for lead creation
-    return { id: "temp", ...lead };
+    try {
+      const [newLead] = await db.insert(leads).values(lead).returning();
+      return newLead;
+    } catch (error) {
+      console.error("Error creating lead:", error);
+      throw error;
+    }
   }
 
   async updateLead(id: string, updates: any): Promise<any> {
-    // Placeholder for lead updates
-    return { id, ...updates };
+    try {
+      const [updated] = await db.update(leads).set({ ...updates, updatedAt: new Date() }).where(eq(leads.id, id)).returning();
+      return updated;
+    } catch (error) {
+      console.error("Error updating lead:", error);
+      throw error;
+    }
   }
 
   async deleteLead(id: string): Promise<boolean> {
-    // Placeholder for lead deletion
-    return true;
+    try {
+      const result = await db.delete(leads).where(eq(leads.id, id));
+      return (result.rowCount ?? 0) > 0;
+    } catch (error) {
+      console.error("Error deleting lead:", error);
+      return false;
+    }
   }
 
   // Service Categories  
