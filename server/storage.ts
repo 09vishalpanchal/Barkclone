@@ -1,16 +1,8 @@
 import { 
   type User, 
   type InsertUser,
-  type Professional,
-  type InsertProfessional,
   type ServiceCategory,
   type InsertServiceCategory,
-  type Review,
-  type InsertReview,
-  type Quote,
-  type InsertQuote,
-  type ProfessionalWithDetails,
-  type QuoteWithDetails,
   type Country,
   type InsertCountry,
   type City,
@@ -18,10 +10,7 @@ import {
   type Locality,
   type InsertLocality,
   users,
-  professionals,
   serviceCategories,
-  reviews,
-  quotes,
   countries,
   cities,
   localities
@@ -52,29 +41,11 @@ export interface IStorage {
   createLocality(locality: InsertLocality): Promise<Locality>;
   updateLocality(id: string, locality: Partial<InsertLocality>): Promise<Locality | undefined>;
   
-  // Professionals
-  getProfessional(id: string): Promise<Professional | undefined>;
-  getProfessionalByUserId(userId: string): Promise<Professional | undefined>;
-  createProfessional(professional: InsertProfessional): Promise<Professional>;
-  updateProfessional(id: string, updates: Partial<Professional>): Promise<Professional | undefined>;
-  getProfessionals(filters?: { serviceCategory?: string; location?: string; limit?: number }): Promise<ProfessionalWithDetails[]>;
-  
   // Service Categories
   getServiceCategories(): Promise<ServiceCategory[]>;
   getServiceCategory(id: string): Promise<ServiceCategory | undefined>;
   getServiceCategoryBySlug(slug: string): Promise<ServiceCategory | undefined>;
   createServiceCategory(category: InsertServiceCategory): Promise<ServiceCategory>;
-  
-  // Reviews
-  getReviewsByProfessional(professionalId: string): Promise<Review[]>;
-  createReview(review: InsertReview): Promise<Review>;
-  
-  // Quotes
-  getQuote(id: string): Promise<QuoteWithDetails | undefined>;
-  getQuotesByCustomer(customerId: string): Promise<QuoteWithDetails[]>;
-  getQuotesByProfessional(professionalId: string): Promise<QuoteWithDetails[]>;
-  createQuote(quote: InsertQuote): Promise<Quote>;
-  updateQuote(id: string, updates: Partial<Quote>): Promise<Quote | undefined>;
   
   // Removed Lead Form Fields - using static contact form only
 }
@@ -168,39 +139,7 @@ export class DatabaseStorage implements IStorage {
     return updated;
   }
 
-  // Professional operations
-  async getProfessional(id: string): Promise<Professional | undefined> {
-    const [professional] = await db.select().from(professionals).where(eq(professionals.id, id));
-    return professional;
-  }
-
-  async getProfessionalByUserId(userId: string): Promise<Professional | undefined> {
-    const [professional] = await db.select().from(professionals).where(eq(professionals.userId, userId));
-    return professional;
-  }
-
-  async createProfessional(professional: InsertProfessional): Promise<Professional> {
-    const [newProfessional] = await db.insert(professionals).values(professional).returning();
-    return newProfessional;
-  }
-
-  async updateProfessional(id: string, updates: Partial<Professional>): Promise<Professional | undefined> {
-    const [updated] = await db.update(professionals).set({ ...updates, updatedAt: new Date() }).where(eq(professionals.id, id)).returning();
-    return updated;
-  }
-
-  async getProfessionals(filters?: { serviceCategory?: string; location?: string; limit?: number }): Promise<ProfessionalWithDetails[]> {
-    // For now, return basic professionals - can be enhanced with joins later
-    const result = await db.select().from(professionals).where(eq(professionals.isActive, true)).limit(filters?.limit || 50);
-    return result.map(p => ({
-      ...p,
-      user: {} as User, // Will be populated with joins in future
-      avgRating: 0,
-      reviewCount: 0,
-      serviceCategories: [],
-      location: "New York, NY" // Mock location for now
-    }));
-  }
+  // Removed professional operations - focusing on lead generation only
 
   // Service Categories  
   async getServiceCategories(): Promise<ServiceCategory[]> {
@@ -224,59 +163,7 @@ export class DatabaseStorage implements IStorage {
     return newCategory;
   }
 
-  // Reviews
-  async getReviewsByProfessional(professionalId: string): Promise<Review[]> {
-    return await db.select().from(reviews).where(eq(reviews.professionalId, professionalId)).orderBy(reviews.createdAt);
-  }
-
-  async createReview(review: InsertReview): Promise<Review> {
-    const [newReview] = await db.insert(reviews).values(review).returning();
-    return newReview;
-  }
-
-  // Quotes
-  async getQuote(id: string): Promise<QuoteWithDetails | undefined> {
-    const [quote] = await db.select().from(quotes).where(eq(quotes.id, id));
-    if (!quote) return undefined;
-    
-    // Will be enhanced with joins later
-    return {
-      ...quote,
-      customer: {} as User,
-      professional: {} as Professional & { user: User },
-      serviceCategory: {} as ServiceCategory
-    };
-  }
-
-  async getQuotesByCustomer(customerId: string): Promise<QuoteWithDetails[]> {
-    const result = await db.select().from(quotes).where(eq(quotes.customerId, customerId)).orderBy(quotes.createdAt);
-    return result.map(q => ({
-      ...q,
-      customer: {} as User,
-      professional: {} as Professional & { user: User },
-      serviceCategory: {} as ServiceCategory
-    }));
-  }
-
-  async getQuotesByProfessional(professionalId: string): Promise<QuoteWithDetails[]> {
-    const result = await db.select().from(quotes).where(eq(quotes.professionalId, professionalId)).orderBy(quotes.createdAt);
-    return result.map(q => ({
-      ...q,
-      customer: {} as User,
-      professional: {} as Professional & { user: User },
-      serviceCategory: {} as ServiceCategory
-    }));
-  }
-
-  async createQuote(quote: InsertQuote): Promise<Quote> {
-    const [newQuote] = await db.insert(quotes).values(quote).returning();
-    return newQuote;
-  }
-
-  async updateQuote(id: string, updates: Partial<Quote>): Promise<Quote | undefined> {
-    const [updated] = await db.update(quotes).set({ ...updates, updatedAt: new Date() }).where(eq(quotes.id, id)).returning();
-    return updated;
-  }
+  // Removed reviews and quotes operations - focusing on lead generation only
   
   // Removed Lead Form Fields methods - using static contact form only
 

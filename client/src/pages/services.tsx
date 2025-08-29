@@ -2,38 +2,19 @@ import { useParams, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
-import ProfessionalCard from "@/components/professional-card";
 import SearchBar from "@/components/search-bar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { 
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
-import { useState } from "react";
-import type { ServiceCategory, ProfessionalWithDetails } from "@shared/schema";
+import type { ServiceCategory } from "@shared/schema";
 
 export default function Services() {
   const { slug } = useParams();
   const [location] = useLocation();
-  const [sortBy, setSortBy] = useState("rating");
-  const [priceRange, setPriceRange] = useState("all");
-
   const { data: category, isLoading: categoryLoading } = useQuery({
     queryKey: ["/api/categories", slug],
-  });
-
-  const { data: professionals, isLoading: professionalsLoading } = useQuery({
-    queryKey: ["/api/professionals", category?.id],
-    queryFn: () => 
-      fetch(`/api/professionals?serviceCategory=${category?.id}`).then(res => res.json()),
-    enabled: !!category?.id,
   });
 
   if (categoryLoading) {

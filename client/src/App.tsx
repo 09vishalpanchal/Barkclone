@@ -15,15 +15,11 @@ import PrivacyPolicy from "@/pages/privacy-policy";
 import TermsOfService from "@/pages/terms-of-service";
 
 import Contact from "@/pages/contact";
-import Professionals from "@/pages/professionals";
-import ProfessionalProfile from "@/pages/professional-profile";
+// Removed unused professional pages - focusing on lead generation only
 import LocationPage from "@/pages/location";
 import ServiceDetailPage from "@/pages/service-detail";
 import CategoryCityPage from "@/pages/category-city";
 import CategoryLocation from "@/pages/category-location";
-import AdminPanel from "@/pages/admin";
-import AdminEnhanced from "@/pages/admin-enhanced";
-import AdminSimple from "@/pages/admin-simple";
 import AdminFinal from "@/pages/admin-final";
 import NotFound from "@/pages/not-found";
 
@@ -71,12 +67,7 @@ function Router() {
         <Route path="/services/:slug?" component={() => (
           <div><Header /><Services /><Footer /></div>
         )} />
-        <Route path="/professionals" component={() => (
-          <div><Header /><Professionals /><Footer /></div>
-        )} />
-        <Route path="/professional/:id" component={() => (
-          <div><Header /><ProfessionalProfile /><Footer /></div>
-        )} />
+        {/* Removed professional routes - focusing on lead generation only */}
         <Route path="/location/:country/:city/:category" component={() => (
           <div><Header /><CategoryCityPage /><Footer /></div>
         )} />

@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertQuoteSchema, insertReviewSchema, localities, cities, serviceCategories, countries } from "@shared/schema";
+import { localities, cities, serviceCategories, countries } from "@shared/schema";
 import { db } from "./db";
 import { z } from "zod";
 
@@ -173,24 +173,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { q, category, location } = req.query;
       
-      const professionals = await storage.getProfessionals({
-        serviceCategory: category as string,
-        location: location as string
-      });
-
-      // Simple text search if query provided
-      let filteredProfessionals = professionals;
-      if (q) {
-        const query = (q as string).toLowerCase();
-        filteredProfessionals = professionals.filter(prof => 
-          prof.businessName?.toLowerCase().includes(query) ||
-          prof.bio?.toLowerCase().includes(query) ||
-          prof.user.firstName.toLowerCase().includes(query) ||
-          prof.user.lastName.toLowerCase().includes(query)
-        );
-      }
-
-      res.json(filteredProfessionals);
+      // Return empty array since we removed professionals functionality
+      res.json([]);
     } catch (error) {
       res.status(500).json({ message: "Search failed" });
     }
@@ -396,38 +380,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get("/api/admin/professionals", async (req, res) => {
-    try {
-      const professionals = await storage.getProfessionals();
-      res.json(professionals);
-    } catch (error) {
-      console.error("Error fetching professionals:", error);
-      res.status(500).json({ message: "Failed to fetch professionals" });
-    }
-  });
-
-  // Create professional
-  app.post("/api/admin/professionals", async (req, res) => {
-    try {
-      const professional = await storage.createProfessional(req.body);
-      res.json(professional);
-    } catch (error) {
-      console.error("Error creating professional:", error);
-      res.status(500).json({ error: error.message });
-    }
-  });
-
-  // Update professional
-  app.put("/api/admin/professionals/:id", async (req, res) => {
-    try {
-      const professional = await storage.updateProfessional(req.params.id, req.body);
-      if (!professional) {
-        return res.status(404).json({ error: "Professional not found" });
-      }
-      res.json(professional);
-    } catch (error) {
-      console.error("Error updating professional:", error);
-      res.status(500).json({ error: error.message });
-    }
+    // Return empty array since we removed professionals functionality
+    res.json([]);
   });
 
   // Delete professional
@@ -590,23 +544,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Contact form endpoint
-  app.post('/api/contact', async (req, res) => {
-    try {
-      const contactData = req.body;
-      const lead = await storage.createContactLead(contactData);
-      res.status(201).json(lead);
-    } catch (error) {
-      console.error('Error creating contact lead:', error);
-      res.status(500).json({ message: 'Failed to submit contact form' });
-    }
-  });
+  // Removed contact form endpoint - using leads endpoint instead
 
   // Admin - Contact leads management
   app.get('/api/admin/contact-leads', async (req, res) => {
     try {
-      const { status } = req.query;
-      const leads = await storage.getContactLeads(status ? { status: status as string } : undefined);
+      const leads = await storage.getLeads();
       res.json(leads);
     } catch (error) {
       console.error('Error fetching contact leads:', error);
@@ -614,30 +557,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch('/api/admin/contact-leads/:id/status', async (req, res) => {
-    try {
-      const { id } = req.params;
-      const { status } = req.body;
-      const lead = await storage.updateContactLeadStatus(id, status);
-      if (!lead) {
-        return res.status(404).json({ message: 'Contact lead not found' });
-      }
-      res.json(lead);
-    } catch (error) {
-      console.error('Error updating contact lead status:', error);
-      res.status(500).json({ message: 'Failed to update contact lead status' });
-    }
-  });
-
-  // Admin - Professionals management
+  // Admin - Professionals management (returning empty array)
   app.get('/api/admin/professionals', async (req, res) => {
-    try {
-      const professionals = await storage.getProfessionals();
-      res.json(professionals);
-    } catch (error) {
-      console.error('Error fetching professionals:', error);
-      res.status(500).json({ message: 'Failed to fetch professionals' });
-    }
+    // Return empty array since we removed professionals functionality
+    res.json([]);
   });
 
   // Admin - Get leads for popup forms
@@ -684,16 +607,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Clear duplicate leads (for testing - remove duplicate entries)
-  app.delete("/api/leads/clear-duplicates", async (req, res) => {
-    try {
-      await storage.clearDuplicateLeads();
-      res.json({ message: "Duplicate leads cleared" });
-    } catch (error) {
-      console.error("Error clearing duplicates:", error);
-      res.status(500).json({ message: "Failed to clear duplicates" });
-    }
-  });
+  // Removed clear duplicates endpoint - not needed for optimized system
 
   // Seed dummy data route
   app.post("/api/seed", async (req, res) => {

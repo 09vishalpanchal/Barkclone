@@ -24,10 +24,7 @@ export default function LocationPage() {
   const { country, state, city } = match || {};
   const { currentCountry, supportedCountries } = useCountryDetection();
 
-  const { data: professionals = [] } = useQuery({
-    queryKey: ["/api/professionals", { location: city || state || country }],
-    staleTime: 5 * 60 * 1000,
-  });
+  // Removed professionals query - focusing on lead generation only
 
   const { data: categories = [] } = useQuery({
     queryKey: ["/api/categories"],

@@ -7,17 +7,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Link } from "wouter";
-import MultistepQuoteForm from "@/components/multistep-quote-form";
+import SimpleContactForm from "@/components/simple-contact-form";
 
 export default function ServiceDetailPage() {
   const [match] = useRoute("/services/:category/:service?");
   const { category, service } = match || {};
   const [showQuoteForm, setShowQuoteForm] = useState(false);
 
-  const { data: professionals = [] } = useQuery({
-    queryKey: ["/api/professionals", { category }],
-    staleTime: 5 * 60 * 1000,
-  });
+  // Removed professionals query - focusing on lead generation only
 
   const { data: categories = [] } = useQuery({
     queryKey: ["/api/categories"],
