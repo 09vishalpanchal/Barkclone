@@ -85,7 +85,10 @@ export default function CountryHome() {
       "bg-red-100 text-red-700",
       "bg-yellow-100 text-yellow-700",
       "bg-indigo-100 text-indigo-700",
-      "bg-teal-100 text-teal-700"
+      "bg-teal-100 text-teal-700",
+      "bg-cyan-100 text-cyan-700",
+      "bg-emerald-100 text-emerald-700",
+      "bg-rose-100 text-rose-700"
     ];
     return colors[index % colors.length];
   };
@@ -161,8 +164,8 @@ export default function CountryHome() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            {popularCategories.slice(0, 9).map((category, index) => {
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {popularCategories.slice(0, 12).map((category, index) => {
               const IconComponent = getServiceIcon(category.name);
               const colorClass = getServiceColor(index);
               return (
