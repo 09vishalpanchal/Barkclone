@@ -2112,6 +2112,103 @@ export class SimpleStorage {
     // Replace leads array with unique completed leads only
     this.leads = Array.from(uniqueLeads.values());
   }
+
+  // Advanced form fields with conditional logic
+  async getAdvancedFormFields(categoryId: string): Promise<any[]> {
+    const category = this.serviceCategories.get(categoryId);
+    if (!category || !category.formSchema) {
+      return [];
+    }
+
+    // Transform the existing formSchema to advanced form fields format
+    const advancedFields: any[] = [];
+    let orderIndex = 0;
+
+    if (category.formSchema.steps) {
+      category.formSchema.steps.forEach((step, stepIndex) => {
+        if (step.fields) {
+          step.fields.forEach((field) => {
+            advancedFields.push({
+              id: field.id,
+              categoryId,
+              fieldType: field.type,
+              fieldName: field.id,
+              label: field.label,
+              labelExtra: "",
+              placeholder: `Enter ${field.label.toLowerCase()}`,
+              required: field.required || false,
+              options: (field.options || []).map((opt, i) => ({
+                id: typeof opt === 'string' ? `option_${i}` : opt,
+                label: typeof opt === 'string' ? opt : opt,
+                tags: []
+              })),
+              stepNumber: stepIndex + 1,
+              orderIndex: orderIndex++,
+              isActive: true,
+              isConditional: false,
+              rules: [],
+              validation: {},
+              createdAt: new Date(),
+              updatedAt: new Date()
+            });
+          });
+        }
+      });
+    }
+
+    return advancedFields;
+  }
+
+  async saveAdvancedFormFields(categoryId: string, fields: any[]): Promise<any[]> {
+    // For this demo, we'll store the enhanced fields in a simple format
+    // In a real implementation, these would be saved to database
+    const category = this.serviceCategories.get(categoryId);
+    if (!category) {
+      throw new Error("Category not found");
+    }
+
+    // Transform advanced fields back to formSchema format for storage
+    const stepGroups: Record<number, any[]> = {};
+    fields.forEach(field => {
+      const stepNumber = field.stepNumber || 1;
+      if (!stepGroups[stepNumber]) {
+        stepGroups[stepNumber] = [];
+      }
+      
+      stepGroups[stepNumber].push({
+        id: field.fieldName,
+        type: field.fieldType,
+        label: field.label,
+        required: field.required,
+        options: field.options?.map((opt: any) => opt.label) || [],
+        rules: field.rules || []
+      });
+    });
+
+    const updatedFormSchema = {
+      title: category.formSchema?.title || `${category.name} Requirements`,
+      steps: Object.keys(stepGroups)
+        .sort((a, b) => parseInt(a) - parseInt(b))
+        .map(stepNum => ({
+          title: `Step ${stepNum}`,
+          fields: stepGroups[parseInt(stepNum)].sort((a, b) => a.orderIndex - b.orderIndex)
+        }))
+    };
+
+    // Update category with new form schema
+    this.serviceCategories.set(categoryId, {
+      ...category,
+      formSchema: updatedFormSchema,
+      updatedAt: new Date()
+    });
+
+    return fields.map(field => ({
+      ...field,
+      id: field.id || randomUUID(),
+      createdAt: field.createdAt || new Date(),
+      updatedAt: new Date()
+    }));
+  }
 }
 
 export const storage = new SimpleStorage();

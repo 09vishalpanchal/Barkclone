@@ -3,6 +3,17 @@
 BarkClone is a service marketplace platform that connects customers with local service professionals across multiple categories. The platform allows customers to search for professionals, request quotes, and leave reviews, while enabling service providers to showcase their services and manage their business profiles. It's built as a full-stack web application with a modern React frontend and Express.js backend.
 
 ## Recent Changes (August 29, 2025)
+- **MAJOR: Advanced Form System Implementation**: Built complete Bark.com-style conditional form system with sophisticated features
+  - Created FormEngine class for dynamic conditional logic processing (show/hide/append questions based on answers)
+  - Implemented AdvancedQuoteForm component with multi-step progression, smart progress calculation, and auto-save
+  - Enhanced database schema with rules, validation, and conditional field support
+  - Added comprehensive form builder (EnhancedFormBuilder) with visual rule editor
+  - Created API endpoints for advanced form management (/api/categories/:id/advanced-form-fields)
+  - Built working Bark.com roofing example with real conditional questioning (repair reasons show when repair selected)
+  - Smart progress calculation: (step progress × 60%) + (answer completion × 40%)
+  - Form state persistence with localStorage and exit confirmation dialogs
+  - Custom field validation including UK postcode pattern matching
+  - Complete demo available at /bark-demo route
 - **Fixed Critical Lead Form Submission Bug**: Resolved issue where frontend form submissions were creating blank entries in admin panel
   - Updated backend API endpoints (/api/leads and /api/leads/incomplete) to properly transform nested contactInfo data structure
   - Fixed data mapping between frontend form (contactInfo.name) and admin panel expectations (customerName)

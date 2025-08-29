@@ -25,6 +25,7 @@ import AdminPanel from "@/pages/admin";
 import AdminEnhanced from "@/pages/admin-enhanced";
 import AdminSimple from "@/pages/admin-simple";
 import AdminFinal from "@/pages/admin-final";
+import BarkDemo from "@/pages/bark-demo";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -33,6 +34,7 @@ function Router() {
       <Switch>
         {/* Admin Panel - No Header */}
         <Route path="/admin" component={AdminFinal} />
+        <Route path="/bark-demo" component={BarkDemo} />
         
         {/* All other routes with Header */}
         <Route path="/" component={() => (
