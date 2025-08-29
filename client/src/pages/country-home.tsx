@@ -30,7 +30,12 @@ export default function CountryHome() {
   const [, setLocation] = useLocation();
 
   // Get popular services
-  const { data: categories } = useQuery({
+  const { data: categories = [] } = useQuery<Array<{
+    id: string;
+    name: string;
+    slug: string;
+    description?: string;
+  }>>({
     queryKey: ["/api/categories"]
   });
 
@@ -212,7 +217,7 @@ export default function CountryHome() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {categories.slice(0, 6).map((category: any) => (
+              {categories.slice(0, 6).map((category) => (
                 <Card 
                   key={category.id} 
                   className="cursor-pointer hover:shadow-lg transition-shadow"
