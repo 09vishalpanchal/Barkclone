@@ -39,6 +39,7 @@ type ViewState =
   | { type: 'child-categories'; parentId: string; parentName: string }
   | { type: 'contact-leads' }
   | { type: 'professionals' }
+  | { type: 'reviews' }
   | { type: 'site-settings' }
   | { type: 'notification-settings' }
   | { type: 'payment-settings' };
@@ -49,7 +50,7 @@ const sidebarItems = [
   { id: 'categories', label: 'Categories', icon: Settings },
   { id: 'contact-leads', label: 'Contact Leads', icon: MessageSquare },
   { id: 'professionals', label: 'Professionals', icon: Users },
-  { id: 'reviews', label: 'Reviews', icon: Star, isExternal: true, href: '/admin/reviews' },
+  { id: 'reviews', label: 'Reviews', icon: Star },
   { 
     id: 'settings', 
     label: 'Settings', 
@@ -78,6 +79,13 @@ export default function AdminFinal() {
   const [contactLeadSearchTerm, setContactLeadSearchTerm] = useState("");
   const [contactLeadStatusFilter, setContactLeadStatusFilter] = useState("all");
   const [selectedContactLead, setSelectedContactLead] = useState<any>(null);
+  
+  // Reviews state
+  const [reviewSearchTerm, setReviewSearchTerm] = useState("");
+  const [reviewStatusFilter, setReviewStatusFilter] = useState("all");
+  const [selectedReview, setSelectedReview] = useState<any>(null);
+  const [showAddReviewDialog, setShowAddReviewDialog] = useState(false);
+  const [editingReview, setEditingReview] = useState<any>(null);
 
 
   const [expandedDropdown, setExpandedDropdown] = useState<string | null>(null);
@@ -107,6 +115,10 @@ export default function AdminFinal() {
 
   const { data: professionals = [] } = useQuery<Professional[]>({
     queryKey: ["/api/admin/professionals"],
+  });
+
+  const { data: reviews = [] } = useQuery({
+    queryKey: ["/api/admin/reviews"],
   });
 
 
@@ -161,7 +173,52 @@ export default function AdminFinal() {
     },
   });
 
+  // Reviews mutations
+  const { mutate: saveReviewMutation } = useMutation({
+    mutationFn: async (review: any) => {
+      if (review.id) {
+        return apiRequest(`/api/admin/reviews/${review.id}`, "PUT", review);
+      } else {
+        return apiRequest("/api/admin/reviews", "POST", review);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/reviews"] });
+      setShowAddReviewDialog(false);
+      setEditingReview(null);
+      toast({
+        title: "Success",
+        description: "Review saved successfully",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to save review",
+        variant: "destructive",
+      });
+    },
+  });
 
+  const { mutate: deleteReviewMutation } = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest(`/api/admin/reviews/${id}`, "DELETE");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/reviews"] });
+      toast({
+        title: "Success",
+        description: "Review deleted successfully",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to delete review",
+        variant: "destructive",
+      });
+    },
+  });
 
   // Mutations (same as before)
   const createCountryMutation = useMutation({
@@ -356,6 +413,9 @@ export default function AdminFinal() {
       case 'professionals':
         setViewState({ type: 'professionals' });
         break;
+      case 'reviews':
+        setViewState({ type: 'reviews' });
+        break;
       case 'site-settings':
         setViewState({ type: 'site-settings' });
         break;
@@ -444,7 +504,9 @@ export default function AdminFinal() {
               (item.id === 'dashboard' && viewState.type === 'dashboard') ||
               (item.id === 'locations' && ['countries', 'cities', 'localities'].includes(viewState.type)) ||
               (item.id === 'categories' && ['parent-categories', 'child-categories'].includes(viewState.type)) ||
-              (item.id === 'leads' && viewState.type === 'leads') ||
+              (item.id === 'contact-leads' && viewState.type === 'contact-leads') ||
+              (item.id === 'professionals' && viewState.type === 'professionals') ||
+              (item.id === 'reviews' && viewState.type === 'reviews') ||
               (item.id === 'settings' && ['site-settings', 'notification-settings', 'payment-settings'].includes(viewState.type));
             
             if (item.isDropdown) {
@@ -1535,6 +1597,246 @@ export default function AdminFinal() {
     );
   };
 
+  const renderReviews = () => {
+    const filteredReviews = reviews.filter((review: any) => {
+      const matchesSearch = review.customerName?.toLowerCase().includes(reviewSearchTerm.toLowerCase()) ||
+                           review.serviceName?.toLowerCase().includes(reviewSearchTerm.toLowerCase());
+      const matchesStatus = reviewStatusFilter === "all" || 
+                           (reviewStatusFilter === "active" && review.isActive) ||
+                           (reviewStatusFilter === "inactive" && !review.isActive);
+      return matchesSearch && matchesStatus;
+    });
+
+    const activeCount = reviews.filter((review: any) => review.isActive).length;
+    const avgRating = reviews.length > 0 ? 
+      (reviews.reduce((sum: number, review: any) => sum + review.rating, 0) / reviews.length).toFixed(1) : 0;
+
+    const renderStars = (rating: number) => {
+      return Array.from({ length: 5 }, (_, i) => (
+        <Star 
+          key={i} 
+          className={`w-4 h-4 ${i < rating ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`} 
+        />
+      ));
+    };
+
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Reviews Management</h1>
+            <p className="text-gray-600">Manage customer testimonials and ratings</p>
+          </div>
+          <Button onClick={() => {
+            setEditingReview(null);
+            setShowAddReviewDialog(true);
+          }}>
+            <Plus className="w-4 h-4 mr-2" />
+            Add Review
+          </Button>
+        </div>
+
+        {/* Quick Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-blue-100 rounded-lg">
+                  <Star className="w-6 h-6 text-blue-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">Total Reviews</p>
+                  <p className="text-2xl font-bold text-gray-900">{reviews.length}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-green-100 rounded-lg">
+                  <UserCheck className="w-6 h-6 text-green-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">Active Reviews</p>
+                  <p className="text-2xl font-bold text-gray-900">{activeCount}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-yellow-100 rounded-lg">
+                  <BarChart3 className="w-6 h-6 text-yellow-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">Average Rating</p>
+                  <p className="text-2xl font-bold text-gray-900">{avgRating}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-purple-100 rounded-lg">
+                  <Home className="w-6 h-6 text-purple-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600">Home Page</p>
+                  <p className="text-2xl font-bold text-gray-900">
+                    {reviews.filter((r: any) => r.position === 'home').length}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Filters and Table */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle>Reviews ({filteredReviews.length})</CardTitle>
+              <div className="flex items-center space-x-3">
+                <div className="flex items-center space-x-2">
+                  <Search className="w-4 h-4 text-gray-500" />
+                  <Input
+                    placeholder="Search reviews..."
+                    value={reviewSearchTerm}
+                    onChange={(e) => setReviewSearchTerm(e.target.value)}
+                    className="w-64"
+                  />
+                </div>
+                <Select value={reviewStatusFilter} onValueChange={setReviewStatusFilter}>
+                  <SelectTrigger className="w-48">
+                    <SelectValue placeholder="Filter by status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Status</SelectItem>
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="inactive">Inactive</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-0">
+            {filteredReviews.length === 0 ? (
+              <div className="p-8 text-center">
+                <Star className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">No reviews yet</h3>
+                <p className="text-gray-500">Add customer testimonials to showcase your services</p>
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Customer</TableHead>
+                    <TableHead>Service</TableHead>
+                    <TableHead>Rating</TableHead>
+                    <TableHead>Review</TableHead>
+                    <TableHead>Position</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredReviews.map((review: any) => (
+                    <TableRow key={review.id}>
+                      <TableCell>
+                        <div>
+                          <p className="font-medium text-gray-900">{review.customerName}</p>
+                          {review.customerLocation && (
+                            <p className="text-sm text-gray-500">{review.customerLocation}</p>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <p className="font-medium">{review.serviceName}</p>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center space-x-1">
+                          {renderStars(review.rating)}
+                          <span className="ml-2 text-sm font-medium">{review.rating}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <p className="text-sm text-gray-600 truncate max-w-xs">
+                          {review.reviewText}
+                        </p>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline">
+                          {review.position === 'home' ? 'Home Page' : 'Category Page'}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge 
+                          className={review.isActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}
+                        >
+                          {review.isActive ? "Active" : "Inactive"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center space-x-2">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => {
+                              setEditingReview(review);
+                              setShowAddReviewDialog(true);
+                            }}
+                          >
+                            <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => {
+                              if (confirm('Are you sure you want to delete this review?')) {
+                                deleteReviewMutation(review.id);
+                              }
+                            }}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Add/Edit Review Dialog */}
+        <Dialog open={showAddReviewDialog} onOpenChange={setShowAddReviewDialog}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>{editingReview ? 'Edit Review' : 'Add New Review'}</DialogTitle>
+            </DialogHeader>
+            <ReviewForm
+              review={editingReview}
+              onSave={(data) => saveReviewMutation(data)}
+              onCancel={() => {
+                setShowAddReviewDialog(false);
+                setEditingReview(null);
+              }}
+              countries={countries}
+              categories={categories}
+            />
+          </DialogContent>
+        </Dialog>
+      </div>
+    );
+  };
+
   const renderSiteSettings = () => (
     <div className="space-y-6">
       <div>
@@ -1911,6 +2213,8 @@ export default function AdminFinal() {
         return renderContactLeads();
       case 'professionals':
         return renderProfessionals();
+      case 'reviews':
+        return renderReviews();
       case 'site-settings':
         return renderSiteSettings();
       case 'notification-settings':
@@ -2534,6 +2838,187 @@ function ProfessionalForm({
         </Button>
         <Button type="submit">
           {professional ? 'Update Professional' : 'Create Professional'}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+// ReviewForm Component
+function ReviewForm({ 
+  review, 
+  onSave, 
+  onCancel, 
+  countries, 
+  categories 
+}: {
+  review?: any;
+  onSave: (data: any) => void;
+  onCancel: () => void;
+  countries: any[];
+  categories: any[];
+}) {
+  const [formData, setFormData] = useState({
+    customerName: review?.customerName || '',
+    customerLocation: review?.customerLocation || '',
+    rating: review?.rating || 5,
+    reviewText: review?.reviewText || '',
+    serviceName: review?.serviceName || '',
+    countryId: review?.countryId || '',
+    categoryId: review?.categoryId || '',
+    position: review?.position || 'home',
+    isActive: review?.isActive ?? true,
+    id: review?.id || null
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSave(formData);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="customerName">Customer Name</Label>
+          <Input
+            id="customerName"
+            value={formData.customerName}
+            onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
+            required
+          />
+        </div>
+        <div>
+          <Label htmlFor="customerLocation">Customer Location</Label>
+          <Input
+            id="customerLocation"
+            value={formData.customerLocation}
+            onChange={(e) => setFormData({ ...formData, customerLocation: e.target.value })}
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="serviceName">Service Name</Label>
+          <Input
+            id="serviceName"
+            value={formData.serviceName}
+            onChange={(e) => setFormData({ ...formData, serviceName: e.target.value })}
+            required
+          />
+        </div>
+        <div>
+          <Label htmlFor="rating">Rating</Label>
+          <Select
+            value={formData.rating.toString()}
+            onValueChange={(value) => setFormData({ ...formData, rating: parseInt(value) })}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {[1, 2, 3, 4, 5].map((num) => (
+                <SelectItem key={num} value={num.toString()}>
+                  {num} Star{num > 1 ? 's' : ''}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <div>
+        <Label htmlFor="reviewText">Review Text</Label>
+        <Textarea
+          id="reviewText"
+          value={formData.reviewText}
+          onChange={(e) => setFormData({ ...formData, reviewText: e.target.value })}
+          rows={3}
+          required
+        />
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="country">Country</Label>
+          <Select
+            value={formData.countryId}
+            onValueChange={(value) => setFormData({ ...formData, countryId: value })}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Select Country" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">All Countries</SelectItem>
+              {countries.map((country) => (
+                <SelectItem key={country.id} value={country.id}>
+                  {country.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label htmlFor="category">Category</Label>
+          <Select
+            value={formData.categoryId}
+            onValueChange={(value) => setFormData({ ...formData, categoryId: value })}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Select Category" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">All Categories</SelectItem>
+              {categories.filter((cat) => !cat.parentId).map((category) => (
+                <SelectItem key={category.id} value={category.id}>
+                  {category.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="position">Display Position</Label>
+          <Select
+            value={formData.position}
+            onValueChange={(value) => setFormData({ ...formData, position: value })}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="home">Home Page</SelectItem>
+              <SelectItem value="category">Category Page</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label htmlFor="isActive">Status</Label>
+          <Select
+            value={formData.isActive.toString()}
+            onValueChange={(value) => setFormData({ ...formData, isActive: value === 'true' })}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="true">Active</SelectItem>
+              <SelectItem value="false">Inactive</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <div className="flex justify-end space-x-2 pt-4">
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit">
+          {review ? 'Update' : 'Create'} Review
         </Button>
       </div>
     </form>
