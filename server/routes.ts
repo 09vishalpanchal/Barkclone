@@ -557,37 +557,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Save incomplete lead data
+  // Save incomplete lead data (step-by-step form saving)
   app.post("/api/leads/incomplete", async (req, res) => {
     try {
-      const { contactInfo, formData, categoryId, leadId } = req.body;
+      const { contactInfo, formData, categoryId, leadId, currentStep, status = "incomplete", priority = "low" } = req.body;
       
       // Transform nested contactInfo to flat structure for consistency
       const leadData = {
         categoryId,
-        customerName: contactInfo?.name || "",
-        customerEmail: contactInfo?.email || "",
+        customerName: contactInfo?.name || "N/A",
+        customerEmail: contactInfo?.email || "N/A", 
         customerPhone: contactInfo?.phone || "",
         location: contactInfo?.location || "",
         postcode: "",
         formData: formData || {},
-        status: "incomplete",
-        priority: "medium"
+        status,
+        priority
       };
       
       let lead;
       if (leadId) {
-        // Update existing lead
+        // Update existing incomplete lead
         lead = await storage.updateLead(leadId, leadData);
+        if (!lead) {
+          // If lead doesn't exist, create new one
+          lead = await storage.createLead(leadData);
+        }
       } else {
-        // Create new lead and return ID for future updates
+        // Create new incomplete lead
         lead = await storage.createLead(leadData);
       }
       
       res.json(lead);
     } catch (error) {
       console.error("Error saving incomplete lead:", error);
-      res.status(500).json({ message: "Failed to save progress" });
+      res.status(500).json({ message: "Failed to save incomplete lead" });
     }
   });
 

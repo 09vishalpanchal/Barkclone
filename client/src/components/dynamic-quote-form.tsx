@@ -109,16 +109,15 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
   // Submit lead mutation
   const submitLeadMutation = useMutation({
     mutationFn: async (data: any) => {
-      return apiRequest("/api/leads", {
-        method: "POST",
-        body: JSON.stringify({
-          categoryId,
-          formData,
-          contactInfo: contactData,
-          status: "new",
-          priority: "medium"
-        }),
+      const response = await apiRequest("POST", "/api/leads", {
+        categoryId: data.categoryId || categoryId,
+        formData: data.formData,
+        contactInfo: data.contactInfo,
+        leadId: data.leadId, // Include leadId for updates
+        status: data.status || "new",
+        priority: data.priority || "medium"
       });
+      return response.json();
     },
     onSuccess: (data) => {
       toast({
@@ -140,22 +139,22 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
   // Save incomplete lead data
   const saveIncompleteLeadMutation = useMutation({
     mutationFn: async (data: any) => {
-      return apiRequest("/api/leads/incomplete", {
-        method: "POST",
-        body: JSON.stringify({
-          categoryId,
-          formData: data.formData,
-          contactInfo: data.contactInfo,
-          leadId: leadId, // Include leadId for updates
-          currentStep,
-          status: "incomplete",
-          priority: "low"
-        }),
+      const response = await apiRequest("POST", "/api/leads/incomplete", {
+        categoryId,
+        formData: data.formData,
+        contactInfo: data.contactInfo,
+        leadId: leadId, // Include leadId for updates
+        currentStep,
+        status: "incomplete",
+        priority: "low"
       });
+      return response.json();
     },
     onSuccess: (response) => {
+      console.log("Incomplete lead save response:", response);
       // Store lead ID for future updates if this is the first save
-      if (!leadId && response.id) {
+      if (!leadId && response && response.id) {
+        console.log("Setting leadId to:", response.id);
         setLeadId(response.id);
       }
     }
@@ -168,8 +167,10 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
         const finalContactData = { ...contactData, ...data };
         setContactData(finalContactData);
         
+        console.log("Final submission with leadId:", leadId);
         if (leadId) {
           // Update existing incomplete lead to completed
+          console.log("Updating existing lead with ID:", leadId);
           submitLeadMutation.mutate({
             leadId,
             categoryId,
@@ -180,6 +181,7 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
           });
         } else {
           // Create new lead (fallback if no previous saves)
+          console.log("Creating new lead (no previous leadId)");
           submitLeadMutation.mutate({
             categoryId,
             formData,
@@ -194,6 +196,7 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
         setFormData(updatedFormData);
         
         // Save incomplete lead data
+        console.log("Saving step with leadId:", leadId);
         saveIncompleteLeadMutation.mutate({
           formData: updatedFormData,
           contactInfo: contactData
