@@ -195,29 +195,24 @@ export default function JoinProfessional() {
   }, [showDropdown]);
 
   const renderServiceSelection = () => (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          {/* Left Column - Service Selection */}
-          <div className="bg-white p-8 rounded-lg shadow-sm border">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+    <div className="bg-gradient-to-br from-blue-50 to-white py-12">
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="grid lg:grid-cols-2 gap-8 items-start">
+          {/* Left side - Compact Form */}
+          <div>
+            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
               Secure jobs and grow your business
             </h1>
-            <p className="text-gray-600 mb-8">
+            <p className="text-gray-600 mb-6">
               1000's of local and remote clients are already waiting for your services
             </p>
 
-            <form onSubmit={serviceForm.handleSubmit(onServiceSelectionSubmit)} className="space-y-6">
+            <form onSubmit={serviceForm.handleSubmit(onServiceSelectionSubmit)} className="space-y-4">
               <div>
-                <Label htmlFor="service-search" className="text-sm font-medium text-gray-700">
-                  What service do you provide?
-                </Label>
-                <div className="mt-2 relative search-container">
-                  <Search className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                <div className="relative search-container">
                   <Input
-                    id="service-search"
-                    placeholder="e.g. Web Design, Photography, Cleaning..."
-                    className="pl-10 py-3 text-lg"
+                    placeholder="What service do you provide?"
+                    className="py-3 text-base pr-28"
                     value={searchQuery}
                     onChange={(e) => {
                       setSearchQuery(e.target.value);
@@ -226,6 +221,14 @@ export default function JoinProfessional() {
                     onFocus={() => setShowDropdown(searchQuery.length > 0)}
                     data-testid="input-service-search"
                   />
+                  <Button 
+                    type="submit" 
+                    className="absolute right-1 top-1 bottom-1 px-6 bg-blue-600 hover:bg-blue-700"
+                    disabled={!serviceForm.watch("selectedService")}
+                    data-testid="button-get-started"
+                  >
+                    Get started
+                  </Button>
                   
                   {/* Autocomplete Dropdown */}
                   {showDropdown && filteredSubcategories.length > 0 && (
@@ -248,88 +251,76 @@ export default function JoinProfessional() {
                 </div>
               </div>
 
-              <div>
-                <h3 className="text-sm font-medium text-gray-700 mb-4">Popular services</h3>
-                <div className="grid grid-cols-1 gap-3">
-                  {popularServices.map((service, index) => {
-                    const IconComponent = service.icon;
-                    const isSelected = serviceForm.watch("selectedService") === service.name;
-                    
-                    return (
-                      <div
-                        key={index}
-                        className={`flex items-center p-3 border rounded-lg cursor-pointer transition-all ${
-                          isSelected 
-                            ? "border-blue-500 bg-blue-50" 
-                            : "border-gray-200 hover:border-gray-300"
-                        }`}
-                        onClick={() => {
-                          serviceForm.setValue("selectedService", service.name);
-                          setSearchQuery(service.name);
-                          setShowDropdown(false);
-                        }}
-                        data-testid={`service-option-${service.name.toLowerCase().replace(/\s+/g, '-')}`}
-                      >
-                        <div className="mr-3 p-2 bg-gray-100 rounded-lg">
-                          <IconComponent className="h-5 w-5 text-gray-600" />
-                        </div>
-                        <span className="flex-1 text-gray-900">{service.name}</span>
-                        {isSelected && (
-                          <CheckCircle className="h-5 w-5 text-blue-500" />
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <Button 
-                type="submit" 
-                className="w-full py-3 text-lg bg-blue-600 hover:bg-blue-700"
-                disabled={!serviceForm.watch("selectedService")}
-                data-testid="button-get-started"
-              >
-                Get started
-              </Button>
-
               {serviceForm.formState.errors.selectedService && (
                 <p className="text-red-500 text-sm">
                   {serviceForm.formState.errors.selectedService.message}
                 </p>
               )}
             </form>
+
+            {/* Popular services in compact grid */}
+            <div className="mt-6">
+              <h3 className="text-sm font-medium text-gray-700 mb-3">Popular services</h3>
+              <div className="grid grid-cols-2 gap-2">
+                {popularServices.slice(0, 8).map((service, index) => {
+                  const IconComponent = service.icon;
+                  const isSelected = serviceForm.watch("selectedService") === service.name;
+                  
+                  return (
+                    <div
+                      key={index}
+                      className={`flex items-center p-2 border rounded-lg cursor-pointer transition-all text-sm ${
+                        isSelected 
+                          ? "border-blue-500 bg-blue-50" 
+                          : "border-gray-200 hover:border-gray-300"
+                      }`}
+                      onClick={() => {
+                        serviceForm.setValue("selectedService", service.name);
+                        setSearchQuery(service.name);
+                        setShowDropdown(false);
+                      }}
+                      data-testid={`service-option-${service.name.toLowerCase().replace(/\s+/g, '-')}`}
+                    >
+                      <div className="mr-2 p-1 bg-gray-100 rounded">
+                        <IconComponent className="h-4 w-4 text-gray-600" />
+                      </div>
+                      <span className="flex-1 text-gray-900 truncate">{service.name}</span>
+                      {isSelected && (
+                        <CheckCircle className="h-4 w-4 text-blue-500 ml-1" />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
-          {/* Right Column - Trust Indicators */}
-          <div className="hidden lg:block">
-            <div className="relative">
-              <img
-                src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-                alt="Professional working"
-                className="rounded-lg shadow-lg w-full h-96 object-cover"
-              />
-              <div className="absolute bottom-4 left-4 right-4">
-                <div className="bg-white/95 backdrop-blur-sm p-4 rounded-lg">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-gray-600">Bark is rated</p>
-                      <p className="font-bold text-lg">Great</p>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <div key={star} className="w-4 h-4 bg-green-500 rounded-sm"></div>
+          {/* Right side - Trust indicators */}
+          <div className="relative">
+            <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-8 text-white relative overflow-hidden h-80">
+              <div className="absolute inset-0">
+                <img
+                  src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                  alt="Professional woman"
+                  className="w-full h-full object-cover opacity-50"
+                />
+              </div>
+              <div className="relative z-10">
+                <div className="text-lg font-medium mb-8">Bark is rated <span className="font-bold">Great</span></div>
+                
+                <div className="absolute bottom-8 left-8">
+                  <div className="flex items-center space-x-2 mb-2">
+                    <div className="flex space-x-1">
+                      {[1, 2, 3, 4].map((star) => (
+                        <div key={star} className="w-5 h-5 bg-green-400 rounded-sm flex items-center justify-center">
+                          <Star className="h-3 w-3 text-white fill-current" />
+                        </div>
                       ))}
+                      <div className="w-5 h-5 bg-gray-400 rounded-sm"></div>
                     </div>
+                    <span className="text-green-400 font-medium">Trustpilot</span>
                   </div>
-                  <div className="mt-2">
-                    <div className="flex items-center space-x-2">
-                      <Shield className="h-4 w-4 text-gray-600" />
-                      <span className="text-xs text-gray-600">Trustpilot</span>
-                    </div>
-                    <p className="text-xs text-gray-500 mt-1">
-                      TrustScore 4.1 | 163,718 reviews
-                    </p>
-                  </div>
+                  <div className="text-sm">TrustScore 4.1 | 103,718 reviews</div>
                 </div>
               </div>
             </div>
