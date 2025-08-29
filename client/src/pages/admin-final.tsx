@@ -20,7 +20,7 @@ import {
   Plus, Edit, Trash2, MapPin, Settings, ArrowLeft, ChevronRight, 
   BarChart3, User, LogOut, Lock, Home, Menu, X, FileText, ChevronDown, ChevronUp,
   Users, Bell, CreditCard, Filter, TrendingUp, Clock, MessageSquare, Mail, Smartphone,
-  ArrowUpDown, ArrowUp, ArrowDown, Search, Eye, UserCheck, Zap
+  ArrowUpDown, ArrowUp, ArrowDown, Search, Eye, UserCheck, Zap, CheckSquare
 } from "lucide-react";
 import type { 
   ServiceCategory, 
@@ -426,6 +426,9 @@ export default function AdminFinal() {
         break;
       case 'categories':
         setViewState({ type: 'parent-categories' });
+        break;
+      case 'advanced-forms':
+        setViewState({ type: 'advanced-forms' });
         break;
       case 'leads':
         setViewState({ type: 'leads' });
@@ -2406,6 +2409,8 @@ export default function AdminFinal() {
         return renderParentCategories();
       case 'child-categories':
         return renderChildCategories();
+      case 'advanced-forms':
+        return renderAdvancedForms();
       case 'leads':
         return renderLeads();
       case 'contact-leads':
