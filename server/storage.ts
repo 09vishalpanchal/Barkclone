@@ -71,6 +71,9 @@ export interface IStorage {
   // Reviews
   getReviews(): Promise<Review[]>;
   getReview(id: string): Promise<Review | undefined>;
+  getReviewsByCountry(countryId: string, limit?: number): Promise<Review[]>;
+  getReviewsByCategory(categoryId: string, countryId?: string, limit?: number): Promise<Review[]>;
+  getReviewsByCategoryAndCountry(categoryId: string, countryId: string, limit?: number): Promise<Review[]>;
   createReview(review: InsertReview): Promise<Review>;
   updateReview(id: string, updates: Partial<InsertReview>): Promise<Review | undefined>;
   deleteReview(id: string): Promise<boolean>;
@@ -100,6 +103,11 @@ export class DatabaseStorage implements IStorage {
 
   async getCountry(id: string): Promise<Country | undefined> {
     const [country] = await db.select().from(countries).where(eq(countries.id, id));
+    return country;
+  }
+
+  async getCountryByCode(code: string): Promise<Country | undefined> {
+    const [country] = await db.select().from(countries).where(eq(countries.code, code));
     return country;
   }
 
@@ -299,6 +307,104 @@ export class DatabaseStorage implements IStorage {
   async getReview(id: string): Promise<Review | undefined> {
     const [review] = await db.select().from(reviews).where(eq(reviews.id, id));
     return review;
+  }
+
+  async getReviewsByCountry(countryId: string, limit: number = 10): Promise<Review[]> {
+    try {
+      const result = await db.execute(sql`
+        SELECT id, customer_name, rating, review_text, 
+               country_id, category_ids, position, is_active, 
+               created_at, updated_at
+        FROM reviews 
+        WHERE country_id = ${countryId} AND is_active = true
+        ORDER BY created_at DESC
+        LIMIT ${limit}
+      `);
+      
+      return result.rows.map((row: any) => ({
+        id: row.id,
+        customerName: row.customer_name,
+        rating: row.rating,
+        reviewText: row.review_text,
+        countryId: row.country_id,
+        categoryIds: row.category_ids,
+        position: row.position,
+        isActive: row.is_active,
+        createdAt: new Date(row.created_at),
+        updatedAt: new Date(row.updated_at),
+      }));
+    } catch (error) {
+      console.error("Error fetching reviews by country:", error);
+      return [];
+    }
+  }
+
+  async getReviewsByCategory(categoryId: string, countryId?: string, limit: number = 10): Promise<Review[]> {
+    try {
+      let query = sql`
+        SELECT id, customer_name, rating, review_text, 
+               country_id, category_ids, position, is_active, 
+               created_at, updated_at
+        FROM reviews 
+        WHERE is_active = true AND category_ids ? ${categoryId}
+      `;
+      
+      if (countryId) {
+        query = sql`${query} AND country_id = ${countryId}`;
+      }
+      
+      query = sql`${query} ORDER BY created_at DESC LIMIT ${limit}`;
+      
+      const result = await db.execute(query);
+      
+      return result.rows.map((row: any) => ({
+        id: row.id,
+        customerName: row.customer_name,
+        rating: row.rating,
+        reviewText: row.review_text,
+        countryId: row.country_id,
+        categoryIds: row.category_ids,
+        position: row.position,
+        isActive: row.is_active,
+        createdAt: new Date(row.created_at),
+        updatedAt: new Date(row.updated_at),
+      }));
+    } catch (error) {
+      console.error("Error fetching reviews by category:", error);
+      return [];
+    }
+  }
+
+  async getReviewsByCategoryAndCountry(categoryId: string, countryId: string, limit: number = 10): Promise<Review[]> {
+    try {
+      const result = await db.execute(sql`
+        SELECT id, customer_name, rating, review_text, 
+               country_id, category_ids, position, is_active, 
+               created_at, updated_at
+        FROM reviews 
+        WHERE country_id = ${countryId} 
+          AND is_active = true 
+          AND category_ids ? ${categoryId}
+        ORDER BY created_at DESC
+        LIMIT ${limit}
+      `);
+      
+      return result.rows.map((row: any) => ({
+        id: row.id,
+        customerName: row.customer_name,
+        rating: row.rating,
+        reviewText: row.review_text,
+        countryId: row.country_id,
+        categoryIds: row.category_ids,
+        position: row.position,
+        isActive: row.is_active,
+        createdAt: new Date(row.created_at),
+        updatedAt: new Date(row.updated_at),
+      }));
+    } catch (error) {
+      console.error("Error fetching reviews by category and country:", error);
+      return [];
+    }
   }
 
   async createReview(reviewData: InsertReview): Promise<Review> {

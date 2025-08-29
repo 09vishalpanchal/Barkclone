@@ -23,6 +23,7 @@ import {
   Palette,
   Music
 } from "lucide-react";
+import { ReviewSection } from "@/components/ReviewSection";
 
 export default function CountryHome() {
   const { country } = useParams<{ country: string }>();
@@ -48,6 +49,16 @@ export default function CountryHome() {
     isPopular: boolean;
   }>>({
     queryKey: ["/api/categories/popular"]
+  });
+
+  // Get country details
+  const { data: countryDetails } = useQuery<{
+    id: string;
+    name: string;
+    code: string;
+  }>({
+    queryKey: [`/api/countries/${country}`],
+    enabled: !!country
   });
 
   // Verify country exists
@@ -290,6 +301,15 @@ export default function CountryHome() {
           </div>
         </div>
       </section>
+
+      {/* Customer Reviews Section */}
+      {countryDetails && (
+        <ReviewSection 
+          title={`What Our ${countryInfo?.name} Customers Say`}
+          countryId={countryDetails.id}
+          limit={10}
+        />
+      )}
     </div>
   );
 }

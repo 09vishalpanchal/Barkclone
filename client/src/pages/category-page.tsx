@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import { ReviewSection } from "@/components/ReviewSection";
 
 interface ServiceCategory {
   id: string;
@@ -450,6 +451,16 @@ export default function CategoryPage() {
                 ))}
             </div>
           </section>
+        )}
+
+        {/* Customer Reviews Section */}
+        {category && countryData && (
+          <ReviewSection 
+            title={`${category.name} Reviews in ${countryData.name}`}
+            categoryId={category.id}
+            countryId={countryData.id}
+            limit={10}
+          />
         )}
       </div>
     </div>
