@@ -1,6 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage-simple";
+import { storage } from "./storage";
 import { insertQuoteSchema, insertReviewSchema, localities, cities, serviceCategories, countries } from "@shared/schema";
 import { db } from "./db";
 import { z } from "zod";

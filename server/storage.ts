@@ -349,8 +349,7 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-// Initialize and seed the storage
+// Initialize the storage without seeding
 const storage = new DatabaseStorage();
-storage.seedData().catch(console.error);
 
 export { storage };
