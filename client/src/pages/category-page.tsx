@@ -471,7 +471,7 @@ export default function CategoryPage() {
 
         {/* Related Categories */}
         {isMainCategory && allCategories.filter(cat => cat.level === 1 && cat.id !== category?.id).length > 0 && (
-          <section>
+          <section className="mb-16">
             <h2 className="text-2xl font-bold text-gray-900 mb-6">Related Services</h2>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {allCategories
@@ -494,12 +494,14 @@ export default function CategoryPage() {
 
         {/* Customer Reviews Section */}
         {category && countryData && (
-          <ReviewSection 
-            title={`${category.name} Reviews in ${countryData.name}`}
-            categoryId={category.id}
-            countryId={countryData.id}
-            limit={9}
-          />
+          <div className="border-t pt-16 mt-8">
+            <ReviewSection 
+              title={`${category.name} Reviews in ${countryData.name}`}
+              categoryId={category.id}
+              countryId={countryData.id}
+              limit={9}
+            />
+          </div>
         )}
       </div>
     </div>
