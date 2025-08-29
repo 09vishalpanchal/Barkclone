@@ -1598,7 +1598,7 @@ export default function AdminFinal() {
   };
 
   const renderReviews = () => {
-    const filteredReviews = reviews.filter((review: any) => {
+    const filteredReviews = (reviews || []).filter((review: any) => {
       const matchesSearch = review.customerName?.toLowerCase().includes(reviewSearchTerm.toLowerCase()) ||
                            review.serviceName?.toLowerCase().includes(reviewSearchTerm.toLowerCase());
       const matchesStatus = reviewStatusFilter === "all" || 
@@ -1607,9 +1607,9 @@ export default function AdminFinal() {
       return matchesSearch && matchesStatus;
     });
 
-    const activeCount = reviews.filter((review: any) => review.isActive).length;
-    const avgRating = reviews.length > 0 ? 
-      (reviews.reduce((sum: number, review: any) => sum + review.rating, 0) / reviews.length).toFixed(1) : 0;
+    const activeCount = (reviews || []).filter((review: any) => review.isActive).length;
+    const avgRating = (reviews || []).length > 0 ? 
+      ((reviews || []).reduce((sum: number, review: any) => sum + review.rating, 0) / (reviews || []).length).toFixed(1) : "0";
 
     const renderStars = (rating: number) => {
       return Array.from({ length: 5 }, (_, i) => (
@@ -1627,10 +1627,13 @@ export default function AdminFinal() {
             <h1 className="text-2xl font-bold text-gray-900">Reviews Management</h1>
             <p className="text-gray-600">Manage customer testimonials and ratings</p>
           </div>
-          <Button onClick={() => {
-            setEditingReview(null);
-            setShowAddReviewDialog(true);
-          }}>
+          <Button 
+            onClick={() => {
+              setEditingReview(null);
+              setShowAddReviewDialog(true);
+            }}
+            data-testid="button-add-review"
+          >
             <Plus className="w-4 h-4 mr-2" />
             Add Review
           </Button>
@@ -1646,7 +1649,9 @@ export default function AdminFinal() {
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Total Reviews</p>
-                  <p className="text-2xl font-bold text-gray-900">{reviews.length}</p>
+                  <p className="text-2xl font-bold text-gray-900" data-testid="text-total-reviews">
+                    {(reviews || []).length}
+                  </p>
                 </div>
               </div>
             </CardContent>
@@ -1660,7 +1665,9 @@ export default function AdminFinal() {
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Active Reviews</p>
-                  <p className="text-2xl font-bold text-gray-900">{activeCount}</p>
+                  <p className="text-2xl font-bold text-gray-900" data-testid="text-active-reviews">
+                    {activeCount}
+                  </p>
                 </div>
               </div>
             </CardContent>
@@ -1674,7 +1681,9 @@ export default function AdminFinal() {
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Average Rating</p>
-                  <p className="text-2xl font-bold text-gray-900">{avgRating}</p>
+                  <p className="text-2xl font-bold text-gray-900" data-testid="text-avg-rating">
+                    {avgRating}
+                  </p>
                 </div>
               </div>
             </CardContent>
@@ -1688,8 +1697,8 @@ export default function AdminFinal() {
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Home Page</p>
-                  <p className="text-2xl font-bold text-gray-900">
-                    {reviews.filter((r: any) => r.position === 'home').length}
+                  <p className="text-2xl font-bold text-gray-900" data-testid="text-home-reviews">
+                    {(reviews || []).filter((r: any) => r.position === 'home').length}
                   </p>
                 </div>
               </div>
@@ -1697,7 +1706,7 @@ export default function AdminFinal() {
           </Card>
         </div>
 
-        {/* Filters and Table */}
+        {/* Filters and Search */}
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
@@ -1710,10 +1719,11 @@ export default function AdminFinal() {
                     value={reviewSearchTerm}
                     onChange={(e) => setReviewSearchTerm(e.target.value)}
                     className="w-64"
+                    data-testid="input-search-reviews"
                   />
                 </div>
                 <Select value={reviewStatusFilter} onValueChange={setReviewStatusFilter}>
-                  <SelectTrigger className="w-48">
+                  <SelectTrigger className="w-48" data-testid="select-status-filter">
                     <SelectValue placeholder="Filter by status" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1747,7 +1757,7 @@ export default function AdminFinal() {
                 </TableHeader>
                 <TableBody>
                   {filteredReviews.map((review: any) => (
-                    <TableRow key={review.id}>
+                    <TableRow key={review.id} data-testid={`row-review-${review.id}`}>
                       <TableCell>
                         <div>
                           <p className="font-medium text-gray-900">{review.customerName}</p>
@@ -1791,6 +1801,7 @@ export default function AdminFinal() {
                               setEditingReview(review);
                               setShowAddReviewDialog(true);
                             }}
+                            data-testid={`button-edit-${review.id}`}
                           >
                             <Edit className="w-4 h-4" />
                           </Button>
@@ -1802,6 +1813,7 @@ export default function AdminFinal() {
                                 deleteReviewMutation(review.id);
                               }
                             }}
+                            data-testid={`button-delete-${review.id}`}
                           >
                             <Trash2 className="w-4 h-4" />
                           </Button>
@@ -1821,7 +1833,7 @@ export default function AdminFinal() {
             <DialogHeader>
               <DialogTitle>{editingReview ? 'Edit Review' : 'Add New Review'}</DialogTitle>
             </DialogHeader>
-            <ReviewForm
+            <SimpleReviewForm
               review={editingReview}
               onSave={(data) => saveReviewMutation(data)}
               onCancel={() => {
@@ -2844,8 +2856,8 @@ function ProfessionalForm({
   );
 }
 
-// ReviewForm Component
-function ReviewForm({ 
+// Simple Review Form Component
+function SimpleReviewForm({ 
   review, 
   onSave, 
   onCancel, 
@@ -2873,19 +2885,28 @@ function ReviewForm({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave(formData);
+    
+    // Clean the data before sending
+    const cleanedData = {
+      ...formData,
+      countryId: formData.countryId || null,
+      categoryId: formData.categoryId || null,
+    };
+    
+    onSave(cleanedData);
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="customerName">Customer Name</Label>
+          <Label htmlFor="customerName">Customer Name *</Label>
           <Input
             id="customerName"
             value={formData.customerName}
             onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
             required
+            data-testid="input-customer-name"
           />
         </div>
         <div>
@@ -2894,33 +2915,35 @@ function ReviewForm({
             id="customerLocation"
             value={formData.customerLocation}
             onChange={(e) => setFormData({ ...formData, customerLocation: e.target.value })}
+            data-testid="input-customer-location"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="serviceName">Service Name</Label>
+          <Label htmlFor="serviceName">Service Name *</Label>
           <Input
             id="serviceName"
             value={formData.serviceName}
             onChange={(e) => setFormData({ ...formData, serviceName: e.target.value })}
             required
+            data-testid="input-service-name"
           />
         </div>
         <div>
-          <Label htmlFor="rating">Rating</Label>
+          <Label htmlFor="rating">Rating *</Label>
           <Select
             value={formData.rating.toString()}
             onValueChange={(value) => setFormData({ ...formData, rating: parseInt(value) })}
           >
-            <SelectTrigger>
+            <SelectTrigger data-testid="select-rating">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {[1, 2, 3, 4, 5].map((num) => (
                 <SelectItem key={num} value={num.toString()}>
-                  {num} Star{num > 1 ? 's' : ''}
+                  {num} Star{num > 1 ? 's' : ''} ({num === 1 ? 'Poor' : num === 2 ? 'Fair' : num === 3 ? 'Good' : num === 4 ? 'Very Good' : 'Excellent'})
                 </SelectItem>
               ))}
             </SelectContent>
@@ -2929,55 +2952,16 @@ function ReviewForm({
       </div>
 
       <div>
-        <Label htmlFor="reviewText">Review Text</Label>
+        <Label htmlFor="reviewText">Review Text *</Label>
         <Textarea
           id="reviewText"
           value={formData.reviewText}
           onChange={(e) => setFormData({ ...formData, reviewText: e.target.value })}
-          rows={3}
+          rows={4}
           required
+          placeholder="Enter the customer's review..."
+          data-testid="textarea-review-text"
         />
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="country">Country</Label>
-          <Select
-            value={formData.countryId}
-            onValueChange={(value) => setFormData({ ...formData, countryId: value })}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Select Country" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="">All Countries</SelectItem>
-              {countries.map((country) => (
-                <SelectItem key={country.id} value={country.id}>
-                  {country.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div>
-          <Label htmlFor="category">Category</Label>
-          <Select
-            value={formData.categoryId}
-            onValueChange={(value) => setFormData({ ...formData, categoryId: value })}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Select Category" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="">All Categories</SelectItem>
-              {categories.filter((cat) => !cat.parentId).map((category) => (
-                <SelectItem key={category.id} value={category.id}>
-                  {category.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
@@ -2987,7 +2971,7 @@ function ReviewForm({
             value={formData.position}
             onValueChange={(value) => setFormData({ ...formData, position: value })}
           >
-            <SelectTrigger>
+            <SelectTrigger data-testid="select-position">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -3002,7 +2986,7 @@ function ReviewForm({
             value={formData.isActive.toString()}
             onValueChange={(value) => setFormData({ ...formData, isActive: value === 'true' })}
           >
-            <SelectTrigger>
+            <SelectTrigger data-testid="select-status">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -3013,11 +2997,61 @@ function ReviewForm({
         </div>
       </div>
 
-      <div className="flex justify-end space-x-2 pt-4">
-        <Button type="button" variant="outline" onClick={onCancel}>
+      {/* Optional Advanced Settings */}
+      <div className="grid grid-cols-2 gap-4 pt-4 border-t">
+        <div>
+          <Label htmlFor="country">Country (Optional)</Label>
+          <Select
+            value={formData.countryId}
+            onValueChange={(value) => setFormData({ ...formData, countryId: value })}
+          >
+            <SelectTrigger data-testid="select-country">
+              <SelectValue placeholder="Select Country" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">No specific country</SelectItem>
+              {countries.map((country) => (
+                <SelectItem key={country.id} value={country.id}>
+                  {country.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label htmlFor="category">Category (Optional)</Label>
+          <Select
+            value={formData.categoryId}
+            onValueChange={(value) => setFormData({ ...formData, categoryId: value })}
+          >
+            <SelectTrigger data-testid="select-category">
+              <SelectValue placeholder="Select Category" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">No specific category</SelectItem>
+              {categories.filter((cat) => !cat.parentId).map((category) => (
+                <SelectItem key={category.id} value={category.id}>
+                  {category.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <div className="flex justify-end space-x-2 pt-6">
+        <Button 
+          type="button" 
+          variant="outline" 
+          onClick={onCancel}
+          data-testid="button-cancel"
+        >
           Cancel
         </Button>
-        <Button type="submit">
+        <Button 
+          type="submit"
+          data-testid="button-save"
+        >
           {review ? 'Update' : 'Create'} Review
         </Button>
       </div>
