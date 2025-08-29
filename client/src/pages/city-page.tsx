@@ -101,7 +101,7 @@ export default function CityPage() {
     totalProfessionals: 156
   } : {
     id: "city1",
-    name: cityName?.charAt(0).toUpperCase() + cityName?.slice(1) || "City",
+    name: cityName ? cityName.charAt(0).toUpperCase() + cityName.slice(1) : "City",
     population: "2.5M",
     avgResponseTime: "2 hours",
     totalProfessionals: 156
