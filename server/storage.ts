@@ -50,6 +50,7 @@ export interface IStorage {
   
   // Service Categories
   getServiceCategories(): Promise<ServiceCategory[]>;
+  getPopularCategories(): Promise<ServiceCategory[]>;
   getServiceCategory(id: string): Promise<ServiceCategory | undefined>;
   getServiceCategoryBySlug(slug: string): Promise<ServiceCategory | undefined>;
   createServiceCategory(category: InsertServiceCategory): Promise<ServiceCategory>;
@@ -241,6 +242,12 @@ export class DatabaseStorage implements IStorage {
   async getServiceCategories(): Promise<ServiceCategory[]> {
     return await db.select().from(serviceCategories)
       .where(eq(serviceCategories.isActive, true))
+      .orderBy(serviceCategories.sortOrder, serviceCategories.name);
+  }
+
+  async getPopularCategories(): Promise<ServiceCategory[]> {
+    return await db.select().from(serviceCategories)
+      .where(and(eq(serviceCategories.isActive, true), eq(serviceCategories.isPopular, true)))
       .orderBy(serviceCategories.sortOrder, serviceCategories.name);
   }
 

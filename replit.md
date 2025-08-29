@@ -7,6 +7,7 @@ BarkClone is a service marketplace platform that connects customers with local s
   - **New Major Categories**: Arts & Crafts Lessons, Business Essentials, HR and Recruitment Services, Sports & Fitness, Children's Entertainment, Craftsmen, Legal, Bricklayer & Stonemason, Food Services, Bathrooms, Design Services, Flooring, Handyman Services, Cleaners and Cleaning Services, Weddings, Financial Planning, Office and Business Services, Insurance Services, Telecommunication Services, Branding, Removals & Property Management, Kitchens
   - **40+ Major Categories Total**: Now covering every professional service sector from creative arts to legal services
   - **572 Total Categories**: Complete marketplace structure with specific service classifications across all sectors (SAFELY PRESERVED IN DATABASE)
+  - **Popular Categories Feature**: Added `isPopular` field and marked 15 high-demand subcategories as popular (Web Development, House Cleaning, Wedding Photography, Personal Trainers, Catering, etc.)
   - **Arts & Crafts**: 25+ subcategories including Audio Production, Calligraphy, Drawing, Photography, Pottery, Sculpting
   - **Business Essentials**: 10+ subcategories including Data Analytics, AI/ML, Payroll, Tax services, Statistical Analysis
   - **Sports & Fitness**: 20+ subcategories including Personal Trainers, Martial Arts, Yoga, Swimming, Tennis

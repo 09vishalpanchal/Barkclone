@@ -52,6 +52,7 @@ export const serviceCategories = pgTable("service_categories", {
   level: integer("level").notNull().default(1), // 1=main, 2=sub, 3=sub-sub, etc.
   sortOrder: integer("sort_order").default(0),
   isActive: boolean("is_active").default(true),
+  isPopular: boolean("is_popular").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

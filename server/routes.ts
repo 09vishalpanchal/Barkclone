@@ -18,6 +18,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/categories/popular", async (_req, res) => {
+    try {
+      const popularCategories = await storage.getPopularCategories();
+      res.json(popularCategories);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch popular categories" });
+    }
+  });
+
   app.get("/api/categories/:slug", async (req, res) => {
     try {
       const category = await storage.getServiceCategoryBySlug(req.params.slug);
