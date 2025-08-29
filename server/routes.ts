@@ -526,7 +526,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Leads API endpoints
   app.post("/api/leads", async (req, res) => {
     try {
-      const { contactInfo, formData, categoryId, leadId, status = "new", priority = "medium" } = req.body;
+      const { contactInfo, formData, categoryId, sessionId, status = "new", priority = "medium" } = req.body;
       
       // Transform nested contactInfo to flat structure for consistency with admin panel
       const leadData = {
@@ -542,11 +542,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       
       let lead;
-      if (leadId) {
-        // Update existing incomplete lead to completed status
-        lead = await storage.updateLead(leadId, leadData);
+      
+      // If sessionId provided, try to find and update existing incomplete lead
+      if (sessionId) {
+        const existingLeads = await storage.getLeads();
+        const incompleteLead = existingLeads.find(lead => 
+          lead.formData && 
+          typeof lead.formData === 'object' && 
+          'sessionId' in lead.formData && 
+          lead.formData.sessionId === sessionId &&
+          lead.status === 'incomplete'
+        );
+        
+        if (incompleteLead) {
+          console.log("Converting incomplete lead to complete:", incompleteLead.id);
+          lead = await storage.updateLead(incompleteLead.id, leadData);
+          console.log("Successfully converted incomplete lead to complete");
+        } else {
+          console.log("No matching incomplete lead found, creating new lead");
+          lead = await storage.createLead(leadData);
+        }
       } else {
-        // Create new lead
+        console.log("No sessionId provided, creating new lead");
         lead = await storage.createLead(leadData);
       }
       

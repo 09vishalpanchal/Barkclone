@@ -128,11 +128,14 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
   // Submit lead mutation
   const submitLeadMutation = useMutation({
     mutationFn: async (data: any) => {
+      // Get sessionId to convert incomplete lead to complete
+      const sessionKey = localStorage.getItem(`session_${categoryId}`);
+      
       const response = await apiRequest("POST", "/api/leads", {
         categoryId: data.categoryId || categoryId,
         formData: data.formData,
         contactInfo: data.contactInfo,
-        leadId: data.leadId, // Include leadId for updates
+        sessionId: sessionKey, // Pass sessionId to convert incomplete lead
         status: data.status || "new",
         priority: data.priority || "medium"
       });
@@ -161,8 +164,12 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
   // Smart incomplete lead tracking - creates/updates single incomplete lead per session
   const saveIncompleteLeadMutation = useMutation({
     mutationFn: async (data: any) => {
-      const sessionKey = localStorage.getItem(`session_${categoryId}`) || `session_${Date.now()}`;
-      localStorage.setItem(`session_${categoryId}`, sessionKey);
+      // Generate or retrieve existing sessionId
+      let sessionKey = localStorage.getItem(`session_${categoryId}`);
+      if (!sessionKey) {
+        sessionKey = `session_${categoryId}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        localStorage.setItem(`session_${categoryId}`, sessionKey);
+      }
       
       const response = await apiRequest("POST", "/api/leads/incomplete", {
         categoryId,
