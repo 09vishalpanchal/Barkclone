@@ -125,17 +125,13 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
     }
   }, [currentStep, isContactStep, contactData, form]);
 
-  // Submit lead mutation
+  // Submit lead mutation - single clean database save
   const submitLeadMutation = useMutation({
     mutationFn: async (data: any) => {
-      // Get sessionId to convert incomplete lead to complete
-      const sessionKey = localStorage.getItem(`session_${categoryId}`);
-      
       const response = await apiRequest("POST", "/api/leads", {
         categoryId: data.categoryId || categoryId,
         formData: data.formData,
         contactInfo: data.contactInfo,
-        sessionId: sessionKey, // Pass sessionId to convert incomplete lead
         status: data.status || "new",
         priority: data.priority || "medium"
       });
@@ -146,9 +142,8 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
         title: "Quote Request Submitted!",
         description: "We'll connect you with qualified professionals soon.",
       });
-      // Clear saved progress and session after successful submission
+      // Clear saved progress after successful submission
       localStorage.removeItem(`form_progress_${categoryId}`);
-      localStorage.removeItem(`session_${categoryId}`);
       onComplete?.(data.id);
       onClose();
     },
@@ -161,34 +156,7 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
     },
   });
 
-  // Smart incomplete lead tracking - creates/updates single incomplete lead per session
-  const saveIncompleteLeadMutation = useMutation({
-    mutationFn: async (data: any) => {
-      // Generate or retrieve existing sessionId
-      let sessionKey = localStorage.getItem(`session_${categoryId}`);
-      if (!sessionKey) {
-        sessionKey = `session_${categoryId}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-        localStorage.setItem(`session_${categoryId}`, sessionKey);
-      }
-      
-      const response = await apiRequest("POST", "/api/leads/incomplete", {
-        categoryId,
-        formData: data.formData,
-        contactInfo: data.contactInfo,
-        currentStep: data.currentStep,
-        sessionId: sessionKey,
-        status: "incomplete",
-        priority: "low"
-      });
-      return response.json();
-    },
-    onSuccess: () => {
-      toast({
-        title: "Progress Saved",
-        description: "Your form progress has been saved.",
-      });
-    }
-  });
+  // Removed incomplete lead tracking - form only saves at final submission
 
   const handleNext = () => {
     form.handleSubmit((data) => {
@@ -224,14 +192,9 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
         // Save locally
         localStorage.setItem(`form_progress_${categoryId}`, JSON.stringify(progressData));
         
-        // Save to database for admin tracking (with proper sessionId)
-        saveIncompleteLeadMutation.mutate({
-          formData: updatedFormData,
-          contactInfo: contactData,
-          currentStep: newStep
-        });
+        // Progress saved locally only - no database calls until final submission
         
-        console.log("Progress saved both locally and to database");
+        console.log("Progress saved locally");
         setCurrentStep(newStep);
         form.reset(); // Reset form for next step
       }
