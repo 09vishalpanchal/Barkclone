@@ -2657,6 +2657,14 @@ function ItemForm({
                 />
                 <Label htmlFor="isActive">Active</Label>
               </div>
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="isPopular"
+                  checked={formData.isPopular ?? false}
+                  onCheckedChange={(checked) => setFormData({ ...formData, isPopular: checked })}
+                />
+                <Label htmlFor="isPopular">Popular</Label>
+              </div>
             </div>
             <div className="space-y-4">
               <h3 className="text-lg font-semibold text-gray-900">SEO Settings</h3>
