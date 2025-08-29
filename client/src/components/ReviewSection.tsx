@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Star, Quote, User, Shield, ChevronLeft, ChevronRight } from "lucide-react";
-import { useState, useRef, useEffect } from "react";
+import { Star, Quote, User, Heart, CheckCircle, TrendingUp } from "lucide-react";
 
 interface Review {
   id: string;
@@ -24,13 +23,9 @@ export function ReviewSection({
   title, 
   countryId, 
   categoryId, 
-  limit = 10, 
+  limit = 9, 
   className = "" 
 }: ReviewSectionProps) {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
-  const sliderRef = useRef<HTMLDivElement>(null);
-  
   // Determine which API endpoint to use based on provided parameters
   const getQueryKey = () => {
     if (categoryId && countryId) {
@@ -50,33 +45,6 @@ export function ReviewSection({
     retry: false,
   });
 
-  // Auto-play functionality
-  useEffect(() => {
-    if (!isAutoPlaying || reviews.length <= 1) return;
-    
-    const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % reviews.length);
-    }, 4000);
-    
-    return () => clearInterval(interval);
-  }, [isAutoPlaying, reviews.length]);
-
-  // Navigation functions
-  const goToNext = () => {
-    setIsAutoPlaying(false);
-    setCurrentIndex((prev) => (prev + 1) % reviews.length);
-  };
-
-  const goToPrev = () => {
-    setIsAutoPlaying(false);
-    setCurrentIndex((prev) => (prev - 1 + reviews.length) % reviews.length);
-  };
-
-  const goToSlide = (index: number) => {
-    setIsAutoPlaying(false);
-    setCurrentIndex(index);
-  };
-
   // Don't render if no reviews exist
   if (!isLoading && reviews.length === 0) {
     return null;
@@ -85,49 +53,48 @@ export function ReviewSection({
   if (isLoading) {
     return (
       <section 
-        className={`relative py-20 overflow-hidden ${className}`}
+        className={`relative py-24 overflow-hidden ${className}`}
         style={{
-          background: `linear-gradient(135deg, 
-                       rgba(15, 23, 42, 0.95) 0%, 
-                       rgba(30, 41, 59, 0.92) 50%,
-                       rgba(51, 65, 85, 0.95) 100%)`
+          background: `
+            radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+            radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+            radial-gradient(circle at 40% 80%, rgba(16, 185, 129, 0.15) 0%, transparent 50%),
+            linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%)
+          `
         }}
         data-testid="reviews-loading"
       >
-        <div className="w-full mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500/50 via-purple-600/50 to-pink-500/50 rounded-full mb-8 animate-pulse">
-              <Quote className="h-10 w-10 text-white/50" />
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full mb-6 animate-pulse">
+              <Heart className="h-8 w-8 text-white" />
             </div>
-            <h2 className="text-4xl md:text-5xl font-bold text-white/80 mb-6">{title}</h2>
+            <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">{title}</h2>
+            <p className="text-xl text-blue-100/80">Loading amazing customer experiences...</p>
           </div>
           
-          <div className="overflow-hidden rounded-2xl">
-            <div className="flex">
-              <div className="flex-shrink-0 px-8 lg:px-16 w-full">
-                <div className="bg-white/10 backdrop-blur-sm rounded-3xl p-8 lg:p-12 border border-white/20 animate-pulse max-w-2xl mx-auto">
-                  <div className="flex items-center justify-center mb-6">
-                    <div className="flex space-x-1">
-                      {[...Array(5)].map((_, j) => (
-                        <div key={j} className="w-6 h-6 bg-white/20 rounded"></div>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="space-y-4 mb-10">
-                    <div className="w-full h-6 bg-white/20 rounded"></div>
-                    <div className="w-5/6 h-6 bg-white/20 rounded mx-auto"></div>
-                    <div className="w-4/6 h-6 bg-white/20 rounded mx-auto"></div>
-                  </div>
-                  <div className="flex items-center justify-center space-x-4">
-                    <div className="w-16 h-16 bg-white/20 rounded-full"></div>
-                    <div>
-                      <div className="w-32 h-5 bg-white/20 rounded mb-2"></div>
-                      <div className="w-24 h-4 bg-white/20 rounded"></div>
-                    </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 animate-pulse">
+                <div className="flex space-x-1 mb-4">
+                  {[...Array(5)].map((_, j) => (
+                    <div key={j} className="w-5 h-5 bg-white/20 rounded"></div>
+                  ))}
+                </div>
+                <div className="space-y-3 mb-6">
+                  <div className="w-full h-4 bg-white/20 rounded"></div>
+                  <div className="w-4/5 h-4 bg-white/20 rounded"></div>
+                  <div className="w-3/5 h-4 bg-white/20 rounded"></div>
+                </div>
+                <div className="flex items-center space-x-3">
+                  <div className="w-12 h-12 bg-white/20 rounded-full"></div>
+                  <div>
+                    <div className="w-24 h-4 bg-white/20 rounded mb-2"></div>
+                    <div className="w-16 h-3 bg-white/20 rounded"></div>
                   </div>
                 </div>
               </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
@@ -136,225 +103,162 @@ export function ReviewSection({
 
   return (
     <section 
-      className={`relative py-20 overflow-hidden ${className}`}
+      className={`relative py-24 overflow-hidden ${className}`}
       style={{
-        background: `linear-gradient(135deg, 
-                     rgba(15, 23, 42, 0.95) 0%, 
-                     rgba(30, 41, 59, 0.92) 25%,
-                     rgba(51, 65, 85, 0.95) 50%,
-                     rgba(71, 85, 105, 0.92) 75%,
-                     rgba(30, 41, 59, 0.95) 100%), 
-                     url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M50 50c0-5.5-4.5-10-10-10s-10 4.5-10 10 4.5 10 10 10 10-4.5 10-10zM10 10c0-5.5-4.5-10-10-10s-10 4.5-10 10 4.5 10 10 10 10-4.5 10-10zM70 70c0-5.5-4.5-10-10-10s-10 4.5-10 10 4.5 10 10 10 10-4.5 10-10z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
+        background: `
+          radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+          radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+          radial-gradient(circle at 40% 80%, rgba(16, 185, 129, 0.15) 0%, transparent 50%),
+          linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%)
+        `
       }}
       data-testid="reviews-section"
     >
-      {/* Animated Background Elements */}
+      {/* Floating Particles */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-16 w-24 h-24 bg-blue-500/8 rounded-full blur-2xl animate-pulse"></div>
-        <div className="absolute top-32 right-24 w-32 h-32 bg-purple-500/6 rounded-full blur-3xl animate-pulse delay-1000"></div>
-        <div className="absolute bottom-32 left-1/4 w-28 h-28 bg-emerald-500/8 rounded-full blur-2xl animate-pulse delay-2000"></div>
-        <div className="absolute bottom-20 right-1/3 w-20 h-20 bg-amber-500/8 rounded-full blur-xl animate-pulse delay-3000"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-gradient-to-r from-blue-500/5 to-purple-500/5 rounded-full blur-3xl animate-pulse delay-4000"></div>
+        {[...Array(20)].map((_, i) => (
+          <div
+            key={i}
+            className="absolute animate-pulse"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              animationDelay: `${Math.random() * 3}s`,
+              animationDuration: `${3 + Math.random() * 2}s`
+            }}
+          >
+            <div className="w-1 h-1 bg-white/20 rounded-full"></div>
+          </div>
+        ))}
       </div>
 
-      <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Header Section */}
         <div className="text-center mb-16">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500 via-purple-600 to-pink-500 rounded-full mb-8 shadow-2xl">
-            <Quote className="h-10 w-10 text-white drop-shadow-lg" />
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full mb-6 shadow-xl">
+            <Heart className="h-8 w-8 text-white animate-pulse" />
           </div>
           
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
-            <span className="bg-gradient-to-r from-white via-blue-100 to-purple-100 bg-clip-text text-transparent">
-              {title}
-            </span>
+            {title}
           </h2>
           
-          <p className="text-xl md:text-2xl text-blue-100/90 max-w-4xl mx-auto leading-relaxed font-light">
-            Discover why thousands of customers trust our platform to connect with exceptional professionals
+          <p className="text-xl text-blue-100/80 max-w-3xl mx-auto leading-relaxed mb-8">
+            Real stories from customers who found their perfect professional match
           </p>
           
-          {/* Trust Indicators */}
-          <div className="flex flex-wrap justify-center items-center gap-8 mt-8 text-white/70">
-            <div className="flex items-center space-x-3">
-              <div className="w-3 h-3 bg-emerald-400 rounded-full animate-pulse shadow-lg shadow-emerald-400/50"></div>
-              <span className="text-sm font-medium">100% Verified Reviews</span>
-            </div>
-            <div className="flex items-center space-x-3">
-              <Shield className="h-4 w-4 text-blue-400" />
-              <span className="text-sm font-medium">Trusted Platform</span>
-            </div>
-            <div className="flex items-center space-x-3">
+          {/* Stats Bar */}
+          <div className="flex flex-wrap justify-center items-center gap-8 mb-8">
+            <div className="flex items-center space-x-2 bg-white/5 backdrop-blur-sm rounded-full px-4 py-2">
               <div className="flex">
                 {[...Array(5)].map((_, i) => (
                   <Star key={i} className="h-4 w-4 text-yellow-400 fill-current" />
                 ))}
               </div>
-              <span className="text-sm font-medium">5-Star Average</span>
+              <span className="text-white text-sm font-medium">5.0 Rating</span>
+            </div>
+            <div className="flex items-center space-x-2 bg-white/5 backdrop-blur-sm rounded-full px-4 py-2">
+              <CheckCircle className="h-4 w-4 text-emerald-400" />
+              <span className="text-white text-sm font-medium">100% Verified</span>
+            </div>
+            <div className="flex items-center space-x-2 bg-white/5 backdrop-blur-sm rounded-full px-4 py-2">
+              <TrendingUp className="h-4 w-4 text-blue-400" />
+              <span className="text-white text-sm font-medium">Growing Daily</span>
             </div>
           </div>
         </div>
 
-        {/* Reviews Slider */}
-        <div className="relative">
-          {/* Navigation Buttons */}
-          {reviews.length > 1 && (
-            <>
-              <button
-                onClick={goToPrev}
-                className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-12 h-12 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full border border-white/20 flex items-center justify-center transition-all duration-300 hover:scale-110 group"
-                data-testid="prev-review-button"
-              >
-                <ChevronLeft className="h-6 w-6 text-white group-hover:text-blue-200" />
-              </button>
-              <button
-                onClick={goToNext}
-                className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-12 h-12 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full border border-white/20 flex items-center justify-center transition-all duration-300 hover:scale-110 group"
-                data-testid="next-review-button"
-              >
-                <ChevronRight className="h-6 w-6 text-white group-hover:text-blue-200" />
-              </button>
-            </>
-          )}
-
-          {/* Slider Container */}
-          <div 
-            ref={sliderRef}
-            className="overflow-hidden rounded-2xl"
-            onMouseEnter={() => setIsAutoPlaying(false)}
-            onMouseLeave={() => setIsAutoPlaying(true)}
-          >
-            <div 
-              className="flex transition-transform duration-700 ease-in-out"
-              style={{ 
-                transform: `translateX(-${currentIndex * 100}%)`,
-                width: `${reviews.length * 100}%`
-              }}
+        {/* Reviews Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {reviews.map((review, index) => (
+            <div
+              key={review.id}
+              className={`group transform transition-all duration-700 hover:scale-105 ${
+                index % 3 === 0 ? 'animate-fade-in-up' : 
+                index % 3 === 1 ? 'animate-fade-in-up delay-200' : 
+                'animate-fade-in-up delay-400'
+              }`}
+              data-testid={`review-card-${review.id}`}
             >
-              {reviews.map((review, index) => (
-                <div
-                  key={review.id}
-                  className="flex-shrink-0 px-8 lg:px-16"
-                  style={{ width: `${100 / reviews.length}%` }}
-                  data-testid={`review-card-${review.id}`}
-                >
-                  {/* Card Background with Glassmorphism */}
-                  <div className="group relative bg-white/10 backdrop-blur-md rounded-3xl p-8 lg:p-12 border border-white/20 hover:bg-white/15 transition-all duration-500 shadow-2xl hover:shadow-blue-500/10 max-w-2xl mx-auto">
-                    
-                    {/* Gradient Border Effect on Hover */}
-                    <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10 blur-sm"></div>
-                    
-                    {/* Quote Icon */}
-                    <div className="absolute -top-4 -left-4">
-                      <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
-                        <Quote className="h-5 w-5 text-white" />
-                      </div>
-                    </div>
-
-                    {/* Star Rating */}
-                    <div className="flex items-center justify-center mb-6">
-                      <div className="flex space-x-1">
-                        {[...Array(5)].map((_, starIndex) => (
-                          <Star
-                            key={starIndex}
-                            className={`h-6 w-6 transition-colors duration-300 ${
-                              starIndex < review.rating
-                                ? "text-yellow-400 fill-current drop-shadow-lg filter drop-shadow-yellow-400/50"
-                                : "text-white/20"
-                            }`}
-                          />
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Review Text */}
-                    <blockquote className="text-white/95 text-xl lg:text-2xl leading-relaxed mb-10 font-medium text-center italic flex items-center justify-center">
-                      <span>
-                        <span className="text-2xl text-blue-300 font-serif">"</span>
-                        <span data-testid={`review-text-${review.id}`}>
-                          {review.reviewText}
-                        </span>
-                        <span className="text-2xl text-blue-300 font-serif">"</span>
-                      </span>
-                    </blockquote>
-
-                    {/* Customer Info */}
-                    <div className="flex items-center justify-center">
-                      <div className="flex items-center space-x-4">
-                        <div className="relative">
-                          <div className="w-14 h-14 bg-gradient-to-br from-blue-500 via-purple-600 to-pink-500 rounded-full flex items-center justify-center ring-4 ring-white/20 shadow-xl">
-                            <User className="h-7 w-7 text-white drop-shadow-sm" />
-                          </div>
-                          <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-emerald-400 rounded-full border-2 border-white/20 shadow-lg"></div>
-                        </div>
-                        <div className="text-center">
-                          <h3 className="text-white font-bold text-lg" data-testid={`review-name-${review.id}`}>
-                            {review.customerName}
-                          </h3>
-                          <p className="text-blue-200/80 text-sm font-medium">
-                            Verified Customer
-                          </p>
-                          <div className="text-xs text-white/50 mt-1">
-                            {new Date(review.createdAt).toLocaleDateString('en-US', {
-                              month: 'short',
-                              year: 'numeric'
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Decorative Light Effect */}
-                    <div className="absolute bottom-4 right-4 w-20 h-20 bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-pink-500/10 rounded-full blur-2xl group-hover:scale-150 group-hover:opacity-75 transition-all duration-700"></div>
+              <div className="relative bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all duration-500 h-full">
+                
+                {/* Gradient Border Effect */}
+                <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-emerald-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10"></div>
+                
+                {/* Quote Icon */}
+                <div className="absolute -top-3 -right-3">
+                  <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
+                    <Quote className="h-4 w-4 text-white" />
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
 
-          {/* Slider Indicators */}
-          {reviews.length > 1 && (
-            <div className="flex justify-center mt-8 space-x-3">
-              {reviews.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => goToSlide(index)}
-                  className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                    index === currentIndex 
-                      ? 'bg-white scale-125' 
-                      : 'bg-white/40 hover:bg-white/60'
-                  }`}
-                  data-testid={`slide-indicator-${index}`}
-                />
-              ))}
+                {/* Star Rating */}
+                <div className="flex space-x-1 mb-4">
+                  {[...Array(5)].map((_, starIndex) => (
+                    <Star
+                      key={starIndex}
+                      className={`h-5 w-5 ${
+                        starIndex < review.rating
+                          ? "text-yellow-400 fill-current"
+                          : "text-gray-600"
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                {/* Review Text */}
+                <blockquote className="text-white/90 text-lg leading-relaxed mb-6 font-medium">
+                  <span data-testid={`review-text-${review.id}`}>
+                    "{review.reviewText}"
+                  </span>
+                </blockquote>
+
+                {/* Customer Info */}
+                <div className="flex items-center space-x-3 mt-auto">
+                  <div className="relative">
+                    <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
+                      <User className="h-6 w-6 text-white" />
+                    </div>
+                    <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-400 rounded-full border-2 border-slate-800"></div>
+                  </div>
+                  <div>
+                    <h3 className="text-white font-bold text-base" data-testid={`review-name-${review.id}`}>
+                      {review.customerName}
+                    </h3>
+                    <p className="text-blue-200/70 text-sm">
+                      Verified Customer
+                    </p>
+                  </div>
+                </div>
+
+                {/* Decorative Element */}
+                <div className="absolute bottom-4 right-4 w-12 h-12 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              </div>
             </div>
-          )}
+          ))}
         </div>
 
-        {/* Bottom Section */}
+        {/* Bottom Call to Action */}
         {reviews.length > 0 && (
           <div className="text-center mt-16">
-            <div className="inline-flex items-center space-x-4 bg-white/5 backdrop-blur-sm rounded-full px-8 py-4 border border-white/10">
+            <div className="inline-flex items-center space-x-6 bg-white/5 backdrop-blur-sm rounded-2xl px-8 py-4 border border-white/10">
               <div className="flex items-center space-x-2">
-                <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
-                <span className="text-white/80 text-sm font-medium">
-                  Showing {reviews.length} recent reviews
+                <Heart className="h-5 w-5 text-red-400 animate-pulse" />
+                <span className="text-white text-sm font-medium">
+                  Join {reviews.length}+ Happy Customers
                 </span>
               </div>
-              <div className="w-px h-4 bg-white/20"></div>
+              <div className="w-px h-6 bg-white/20"></div>
               <div className="flex items-center space-x-2">
-                <Star className="h-4 w-4 text-yellow-400 fill-current" />
-                <span className="text-white/80 text-sm font-medium">
-                  All 5-star experiences
+                <Star className="h-5 w-5 text-yellow-400 fill-current" />
+                <span className="text-white text-sm font-medium">
+                  Start Your Success Story
                 </span>
               </div>
             </div>
           </div>
         )}
       </div>
-
-      {/* Bottom Gradient Overlay */}
-      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-slate-900/50 to-transparent pointer-events-none"></div>
     </section>
   );
 }
