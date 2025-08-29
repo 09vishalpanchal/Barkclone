@@ -1011,6 +1011,7 @@ export default function AdminFinal() {
                   <TableHead>Category Name</TableHead>
                   <TableHead>Slug</TableHead>
                   <TableHead>Sort Order</TableHead>
+                  <TableHead>Popular</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Actions</TableHead>
                 </TableRow>
@@ -1023,6 +1024,11 @@ export default function AdminFinal() {
                       <Badge variant="outline">{category.slug}</Badge>
                     </TableCell>
                     <TableCell>{category.sortOrder}</TableCell>
+                    <TableCell>
+                      <Badge variant={category.isPopular ? "default" : "outline"} className={category.isPopular ? "bg-yellow-100 text-yellow-800 border-yellow-300" : ""}>
+                        {category.isPopular ? "Popular" : "Regular"}
+                      </Badge>
+                    </TableCell>
                     <TableCell>
                       <Badge variant={category.isActive ? "default" : "secondary"}>
                         {category.isActive ? "Active" : "Inactive"}
