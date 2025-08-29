@@ -575,59 +575,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Save incomplete lead data with session-based deduplication
-  app.post("/api/leads/incomplete", async (req, res) => {
-    try {
-      const { contactInfo, formData, categoryId, currentStep, sessionId, status = "incomplete", priority = "low" } = req.body;
-      
-      console.log("Incomplete lead request:", { sessionId, categoryId, currentStep });
-      
-      // Transform nested contactInfo to flat structure
-      const leadData = {
-        categoryId,
-        customerName: contactInfo?.name || "Form in Progress",
-        customerEmail: contactInfo?.email || "In Progress", 
-        customerPhone: contactInfo?.phone || "",
-        location: contactInfo?.location || "Not specified",
-        postcode: "",
-        formData: formData || {},
-        status,
-        priority
-      };
-      
-      // Find existing incomplete lead by sessionId to prevent duplicates
-      const existingLeads = await storage.getLeads();
-      const existingLead = existingLeads.find(lead => 
-        lead.formData && 
-        typeof lead.formData === 'object' && 
-        'sessionId' in lead.formData && 
-        lead.formData.sessionId === sessionId &&
-        lead.status === 'incomplete'
-      );
-      
-      let lead;
-      if (existingLead) {
-        // Update existing incomplete lead
-        console.log("Updating existing incomplete lead:", existingLead.id);
-        lead = await storage.updateLead(existingLead.id, {
-          ...leadData,
-          formData: { ...leadData.formData, sessionId, currentStep }
-        });
-      } else {
-        // Create new incomplete lead
-        console.log("Creating new incomplete lead with sessionId:", sessionId);
-        lead = await storage.createLead({
-          ...leadData,
-          formData: { ...leadData.formData, sessionId, currentStep }
-        });
-      }
-      
-      res.json(lead);
-    } catch (error) {
-      console.error("Error saving incomplete lead:", error);
-      res.status(500).json({ message: "Failed to save incomplete lead" });
-    }
-  });
+  // Removed incomplete lead endpoint - form only saves at final completion
 
   // Get all leads for admin panel
   app.get("/api/leads", async (req, res) => {
