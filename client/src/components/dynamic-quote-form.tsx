@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import type { LeadFormField } from "@shared/schema";
@@ -53,6 +54,22 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
   // Removed leadId tracking since form only saves at final submission
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  // State for exit confirmation dialog
+  const [showExitDialog, setShowExitDialog] = useState(false);
+  
+  // Check if user has made progress in the form
+  const hasProgress = currentStep > 0 || Object.keys(formData).length > 0 || 
+    contactData.name || contactData.email || contactData.phone || contactData.location;
+  
+  // Handle close with confirmation if there's progress
+  const handleClose = () => {
+    if (hasProgress) {
+      setShowExitDialog(true);
+    } else {
+      onClose();
+    }
+  };
 
   // Fetch form fields for this category
   const { data: formFields = [], isLoading } = useQuery<LeadFormField[]>({
@@ -489,6 +506,26 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
           </Button>
         </div>
       </div>
+      
+      {/* Exit Confirmation Dialog */}
+      <AlertDialog open={showExitDialog} onOpenChange={setShowExitDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure that you want to leave?</AlertDialogTitle>
+            <AlertDialogDescription>
+              We're asking a few questions so we can find you the right pros, and send you quotes fast and free!
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setShowExitDialog(false)}>
+              Continue
+            </AlertDialogCancel>
+            <AlertDialogAction onClick={onClose}>
+              Quit
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

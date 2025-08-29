@@ -157,15 +157,14 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
         )}
       </div>
 
-      <Dialog open={showQuoteForm} onOpenChange={(open) => {
-        // Only allow closing via the close button/escape key, not outside click
-        if (!open) {
-          setShowQuoteForm(false);
-        }
+      <Dialog open={showQuoteForm} onOpenChange={() => {
+        // Prevent automatic closing - let DynamicQuoteForm handle it with confirmation
       }}>
         <DialogContent 
           className="max-w-2xl max-h-[90vh] overflow-y-auto search-popup"
           onInteractOutside={(e) => e.preventDefault()}
+          onEscapeKeyDown={(e) => e.preventDefault()}
+          onPointerDownOutside={(e) => e.preventDefault()}
         >
           <DialogHeader>
             <DialogTitle className="text-2xl font-semibold">
@@ -180,7 +179,10 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
               categoryId={selectedSuggestion.id}
               categoryName={selectedSuggestion.name}
               onClose={() => setShowQuoteForm(false)}
-              onComplete={(leadId) => console.log("Lead created:", leadId)}
+              onComplete={(leadId) => {
+                console.log("Lead created:", leadId);
+                setShowQuoteForm(false);
+              }}
             />
           )}
         </DialogContent>
