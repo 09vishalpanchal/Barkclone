@@ -157,8 +157,10 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
         )}
       </div>
 
-      <Dialog open={showQuoteForm} onOpenChange={() => {
-        // Only allow manual closing via DynamicQuoteForm's close handler
+      <Dialog open={showQuoteForm} onOpenChange={(open) => {
+        if (!open) {
+          setShowQuoteForm(false);
+        }
       }}>
         <DialogContent 
           className="max-w-2xl max-h-[90vh] overflow-y-auto search-popup"
