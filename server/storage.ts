@@ -5,6 +5,8 @@ import {
   type InsertServiceCategory,
   type Professional,
   type InsertProfessional,
+  type Review,
+  type InsertReview,
   type Country,
   type InsertCountry,
   type City,
@@ -14,6 +16,7 @@ import {
   users,
   serviceCategories,
   professionals,
+  reviews,
   countries,
   cities,
   localities,
@@ -63,6 +66,13 @@ export interface IStorage {
   createLead(lead: any): Promise<any>;
   updateLead(id: string, updates: any): Promise<any>;
   deleteLead(id: string): Promise<boolean>;
+  
+  // Reviews
+  getReviews(): Promise<Review[]>;
+  getReview(id: string): Promise<Review | undefined>;
+  createReview(review: InsertReview): Promise<Review>;
+  updateReview(id: string, updates: Partial<InsertReview>): Promise<Review | undefined>;
+  deleteReview(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -249,7 +259,69 @@ export class DatabaseStorage implements IStorage {
     return newCategory;
   }
 
-  // Removed reviews and quotes operations - focusing on lead generation only
+  // Reviews operations
+  async getReviews(): Promise<Review[]> {
+    try {
+      const result = await db.select({
+        id: reviews.id,
+        customerName: reviews.customerName,
+        customerLocation: reviews.customerLocation,
+        rating: reviews.rating,
+        reviewText: reviews.reviewText,
+        serviceName: reviews.serviceName,
+        countryId: reviews.countryId,
+        categoryId: reviews.categoryId,
+        position: reviews.position,
+        isActive: reviews.isActive,
+        createdAt: reviews.createdAt,
+        updatedAt: reviews.updatedAt,
+        countryName: countries.name,
+        categoryName: serviceCategories.name,
+      })
+      .from(reviews)
+      .leftJoin(countries, eq(reviews.countryId, countries.id))
+      .leftJoin(serviceCategories, eq(reviews.categoryId, serviceCategories.id))
+      .orderBy(desc(reviews.createdAt));
+      
+      return result.map(row => ({
+        id: row.id,
+        customerName: row.customerName,
+        customerLocation: row.customerLocation,
+        rating: row.rating,
+        reviewText: row.reviewText,
+        serviceName: row.serviceName,
+        countryId: row.countryId,
+        categoryId: row.categoryId,
+        position: row.position,
+        isActive: row.isActive,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+      }));
+    } catch (error) {
+      console.error("Error fetching reviews:", error);
+      return [];
+    }
+  }
+
+  async getReview(id: string): Promise<Review | undefined> {
+    const [review] = await db.select().from(reviews).where(eq(reviews.id, id));
+    return review;
+  }
+
+  async createReview(reviewData: InsertReview): Promise<Review> {
+    const [review] = await db.insert(reviews).values(reviewData).returning();
+    return review;
+  }
+
+  async updateReview(id: string, updates: Partial<InsertReview>): Promise<Review | undefined> {
+    const [updated] = await db.update(reviews).set({ ...updates, updatedAt: new Date() }).where(eq(reviews.id, id)).returning();
+    return updated;
+  }
+
+  async deleteReview(id: string): Promise<boolean> {
+    const result = await db.delete(reviews).where(eq(reviews.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
   
   // Removed Lead Form Fields methods - using static contact form only
 

@@ -21,6 +21,7 @@ import ServiceDetailPage from "@/pages/service-detail";
 import CategoryCityPage from "@/pages/category-city";
 import CategoryLocation from "@/pages/category-location";
 import AdminFinal from "@/pages/admin-final";
+import AdminReviews from "@/pages/admin-reviews";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -29,6 +30,7 @@ function Router() {
       <Switch>
         {/* Admin Panel - No Header */}
         <Route path="/admin" component={AdminFinal} />
+        <Route path="/admin/reviews" component={AdminReviews} />
         
         {/* Static Routes - Must come before dynamic country routes */}
         <Route path="/join-professional" component={() => (

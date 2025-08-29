@@ -20,7 +20,7 @@ import {
   Plus, Edit, Trash2, MapPin, Settings, ArrowLeft, ChevronRight, 
   BarChart3, User, LogOut, Lock, Home, Menu, X, FileText, ChevronDown, ChevronUp,
   Users, Bell, CreditCard, Filter, TrendingUp, Clock, MessageSquare, Mail, Smartphone,
-  ArrowUpDown, ArrowUp, ArrowDown, Search, Eye, UserCheck
+  ArrowUpDown, ArrowUp, ArrowDown, Search, Eye, UserCheck, Star
 } from "lucide-react";
 import type { 
   ServiceCategory, 
@@ -49,6 +49,7 @@ const sidebarItems = [
   { id: 'categories', label: 'Categories', icon: Settings },
   { id: 'contact-leads', label: 'Contact Leads', icon: MessageSquare },
   { id: 'professionals', label: 'Professionals', icon: Users },
+  { id: 'reviews', label: 'Reviews', icon: Star, isExternal: true, href: '/admin/reviews' },
   { 
     id: 'settings', 
     label: 'Settings', 
@@ -495,6 +496,21 @@ export default function AdminFinal() {
                     </div>
                   )}
                 </div>
+              );
+            }
+
+            if (item.isExternal && item.href) {
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  className={`w-full flex items-center ${sidebarOpen ? 'px-3' : 'px-2 justify-center'} py-3 text-left rounded-lg transition-colors text-gray-300 hover:bg-gray-800 hover:text-white`}
+                  data-testid={`nav-${item.id}`}
+                  title={!sidebarOpen ? item.label : ''}
+                >
+                  <Icon className="w-5 h-5 flex-shrink-0" />
+                  {sidebarOpen && <span className="ml-3">{item.label}</span>}
+                </a>
               );
             }
 

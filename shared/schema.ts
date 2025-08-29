@@ -194,6 +194,45 @@ export const contactLeads = pgTable("contact_leads", {
 
 export type ContactLead = typeof contactLeads.$inferSelect;
 export type InsertContactLead = typeof contactLeads.$inferInsert;
+
+// Reviews table for managing customer reviews
+export const reviews = pgTable("reviews", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  customerName: varchar("customer_name").notNull(),
+  customerLocation: varchar("customer_location"),
+  rating: integer("rating").notNull(), // 1-5 stars
+  reviewText: text("review_text").notNull(),
+  serviceName: varchar("service_name").notNull(),
+  
+  // Display settings
+  countryId: varchar("country_id").references(() => countries.id),
+  categoryId: varchar("category_id").references(() => serviceCategories.id),
+  position: varchar("position").notNull().default("home"), // "home" or "category"
+  isActive: boolean("is_active").notNull().default(true),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const reviewsRelations = relations(reviews, ({ one }) => ({
+  country: one(countries, {
+    fields: [reviews.countryId],
+    references: [countries.id],
+  }),
+  category: one(serviceCategories, {
+    fields: [reviews.categoryId],
+    references: [serviceCategories.id],
+  }),
+}));
+
+export const insertReviewSchema = createInsertSchema(reviews).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type Review = typeof reviews.$inferSelect;
+export type InsertReview = z.infer<typeof insertReviewSchema>;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 
 export type Country = typeof countries.$inferSelect;
