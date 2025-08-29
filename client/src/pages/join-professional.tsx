@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,17 +12,21 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { ArrowLeft, CheckCircle, MapPin, User, Building } from "lucide-react";
+import { ArrowLeft, CheckCircle, MapPin, User, Building, Search, Home, Paintbrush, Camera, Hammer, Users, Wrench, Sparkles, Shield, Building2 } from "lucide-react";
 import { Link } from "wouter";
 
 // Form validation schemas
-const step1Schema = z.object({
+const serviceSelectionSchema = z.object({
+  selectedServices: z.array(z.string()).min(1, "Please select at least one service"),
+});
+
+const step2Schema = z.object({
   serviceArea: z.enum(["nationwide", "local"]),
   postcode: z.string().optional(),
   serviceRadius: z.coerce.number().optional(),
 });
 
-const step2Schema = z.object({
+const step3Schema = z.object({
   name: z.string().min(1, "Your name is required"),
   companyName: z.string().optional(),
   email: z.string().email("Please enter a valid email address"),
@@ -31,25 +35,39 @@ const step2Schema = z.object({
   companySize: z.enum(["self-employed", "2-10", "11-50", "51-200", "200+"]),
 });
 
-type Step1Data = z.infer<typeof step1Schema>;
+type ServiceSelectionData = z.infer<typeof serviceSelectionSchema>;
 type Step2Data = z.infer<typeof step2Schema>;
-type FormData = Step1Data & Step2Data;
+type Step3Data = z.infer<typeof step3Schema>;
+type FormData = ServiceSelectionData & Step2Data & Step3Data;
 
 export default function JoinProfessional() {
   const [currentStep, setCurrentStep] = useState(1);
-  const [step1Data, setStep1Data] = useState<Step1Data | null>(null);
+  const [serviceSelectionData, setServiceSelectionData] = useState<ServiceSelectionData | null>(null);
+  const [step2Data, setStep2Data] = useState<Step2Data | null>(null);
   const [, navigate] = useLocation();
   const { toast } = useToast();
 
-  const step1Form = useForm<Step1Data>({
-    resolver: zodResolver(step1Schema),
+  // Fetch categories for service selection
+  const { data: categories = [] } = useQuery({
+    queryKey: ["/api/categories"],
+  });
+
+  const serviceForm = useForm<ServiceSelectionData>({
+    resolver: zodResolver(serviceSelectionSchema),
     defaultValues: {
-      serviceArea: "nationwide",
+      selectedServices: [],
     },
   });
 
   const step2Form = useForm<Step2Data>({
     resolver: zodResolver(step2Schema),
+    defaultValues: {
+      serviceArea: "nationwide",
+    },
+  });
+
+  const step3Form = useForm<Step3Data>({
+    resolver: zodResolver(step3Schema),
     defaultValues: {
       hasWebsite: false,
       companySize: "self-employed",
@@ -82,23 +100,167 @@ export default function JoinProfessional() {
     },
   });
 
-  const onStep1Submit = (data: Step1Data) => {
-    setStep1Data(data);
+  const onServiceSelectionSubmit = (data: ServiceSelectionData) => {
+    setServiceSelectionData(data);
     setCurrentStep(2);
   };
 
   const onStep2Submit = (data: Step2Data) => {
-    if (!step1Data) return;
+    setStep2Data(data);
+    setCurrentStep(3);
+  };
+
+  const onStep3Submit = (data: Step3Data) => {
+    if (!serviceSelectionData || !step2Data) return;
     
     const finalData: FormData = {
-      ...step1Data,
+      ...serviceSelectionData,
+      ...step2Data,
       ...data,
     };
     
     submitMutation.mutate(finalData);
   };
 
-  const renderStep1 = () => (
+  // Popular services with icons
+  const popularServices = [
+    { name: "House Cleaning", icon: Home },
+    { name: "Life Coaching", icon: Users },
+    { name: "Web Design", icon: Paintbrush },
+    { name: "General Photography", icon: Camera },
+    { name: "Web Development", icon: Building2 },
+    { name: "Social Media Marketing", icon: Sparkles },
+    { name: "Graphic Design", icon: Paintbrush },
+    { name: "Bookkeeping Services", icon: Building },
+    { name: "General Builders", icon: Hammer },
+    { name: "Personal Trainers", icon: Users },
+    { name: "Gardening", icon: Sparkles },
+    { name: "Commercial & Office Cleaning", icon: Building },
+  ];
+
+  const renderServiceSelection = () => (
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className="grid lg:grid-cols-2 gap-12 items-center">
+          {/* Left Column - Service Selection */}
+          <div className="bg-white p-8 rounded-lg shadow-sm border">
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+              Secure jobs and grow your business
+            </h1>
+            <p className="text-gray-600 mb-8">
+              1000's of local and remote clients are already waiting for your services
+            </p>
+
+            <form onSubmit={serviceForm.handleSubmit(onServiceSelectionSubmit)} className="space-y-6">
+              <div>
+                <Label htmlFor="service-search" className="text-sm font-medium text-gray-700">
+                  What service do you provide?
+                </Label>
+                <div className="mt-2 relative">
+                  <Search className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                  <Input
+                    id="service-search"
+                    placeholder="e.g. Web Design, Photography, Cleaning..."
+                    className="pl-10 py-3 text-lg"
+                    data-testid="input-service-search"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-sm font-medium text-gray-700 mb-4">Popular services</h3>
+                <div className="grid grid-cols-1 gap-3">
+                  {popularServices.map((service, index) => {
+                    const IconComponent = service.icon;
+                    const isSelected = serviceForm.watch("selectedServices").includes(service.name);
+                    
+                    return (
+                      <div
+                        key={index}
+                        className={`flex items-center p-3 border rounded-lg cursor-pointer transition-all ${
+                          isSelected 
+                            ? "border-blue-500 bg-blue-50" 
+                            : "border-gray-200 hover:border-gray-300"
+                        }`}
+                        onClick={() => {
+                          const currentServices = serviceForm.getValues("selectedServices");
+                          const newServices = isSelected
+                            ? currentServices.filter(s => s !== service.name)
+                            : [...currentServices, service.name];
+                          serviceForm.setValue("selectedServices", newServices);
+                        }}
+                        data-testid={`service-option-${service.name.toLowerCase().replace(/\s+/g, '-')}`}
+                      >
+                        <div className="mr-3 p-2 bg-gray-100 rounded-lg">
+                          <IconComponent className="h-5 w-5 text-gray-600" />
+                        </div>
+                        <span className="flex-1 text-gray-900">{service.name}</span>
+                        {isSelected && (
+                          <CheckCircle className="h-5 w-5 text-blue-500" />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <Button 
+                type="submit" 
+                className="w-full py-3 text-lg bg-blue-600 hover:bg-blue-700"
+                disabled={serviceForm.watch("selectedServices").length === 0}
+                data-testid="button-get-started"
+              >
+                Get started
+              </Button>
+
+              {serviceForm.formState.errors.selectedServices && (
+                <p className="text-red-500 text-sm">
+                  {serviceForm.formState.errors.selectedServices.message}
+                </p>
+              )}
+            </form>
+          </div>
+
+          {/* Right Column - Trust Indicators */}
+          <div className="hidden lg:block">
+            <div className="relative">
+              <img
+                src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                alt="Professional working"
+                className="rounded-lg shadow-lg w-full h-96 object-cover"
+              />
+              <div className="absolute bottom-4 left-4 right-4">
+                <div className="bg-white/95 backdrop-blur-sm p-4 rounded-lg">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-600">Bark is rated</p>
+                      <p className="font-bold text-lg">Great</p>
+                    </div>
+                    <div className="flex items-center space-x-1">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <div key={star} className="w-4 h-4 bg-green-500 rounded-sm"></div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="mt-2">
+                    <div className="flex items-center space-x-2">
+                      <Shield className="h-4 w-4 text-gray-600" />
+                      <span className="text-xs text-gray-600">Trustpilot</span>
+                    </div>
+                    <p className="text-xs text-gray-500 mt-1">
+                      TrustScore 4.1 | 163,718 reviews
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderStep2 = () => (
     <Card className="w-full max-w-2xl mx-auto">
       <CardHeader className="text-center">
         <div className="flex justify-center mb-4">
@@ -108,10 +270,10 @@ export default function JoinProfessional() {
         <p className="text-gray-600">Tell us the area you cover so we can show you leads for your location</p>
       </CardHeader>
       <CardContent>
-        <form onSubmit={step1Form.handleSubmit(onStep1Submit)} className="space-y-6">
+        <form onSubmit={step2Form.handleSubmit(onStep2Submit)} className="space-y-6">
           <RadioGroup
-            value={step1Form.watch("serviceArea")}
-            onValueChange={(value) => step1Form.setValue("serviceArea", value as "nationwide" | "local")}
+            value={step2Form.watch("serviceArea")}
+            onValueChange={(value) => step2Form.setValue("serviceArea", value as "nationwide" | "local")}
           >
             <div className="flex items-center space-x-3 p-4 border rounded-lg">
               <RadioGroupItem value="nationwide" id="nationwide" />
@@ -127,14 +289,14 @@ export default function JoinProfessional() {
             </div>
           </RadioGroup>
 
-          {step1Form.watch("serviceArea") === "local" && (
+          {step2Form.watch("serviceArea") === "local" && (
             <div className="flex items-center space-x-4 ml-8">
               <div className="flex-1">
                 <Input
                   type="number"
                   placeholder="30"
                   defaultValue="30"
-                  {...step1Form.register("serviceRadius", { valueAsNumber: true })}
+                  {...step2Form.register("serviceRadius", { valueAsNumber: true })}
                   className="w-20"
                 />
               </div>
@@ -142,13 +304,22 @@ export default function JoinProfessional() {
               <div className="flex-1">
                 <Input
                   placeholder="Enter your postcode"
-                  {...step1Form.register("postcode")}
+                  {...step2Form.register("postcode")}
                 />
               </div>
             </div>
           )}
 
           <div className="flex items-center justify-between pt-4">
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => setCurrentStep(1)}
+              className="flex items-center"
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back
+            </Button>
             <div className="flex items-center text-sm text-gray-500">
               <CheckCircle className="h-4 w-4 mr-2" />
               You can change your location at any time
@@ -162,7 +333,7 @@ export default function JoinProfessional() {
     </Card>
   );
 
-  const renderStep2 = () => (
+  const renderStep3 = () => (
     <Card className="w-full max-w-2xl mx-auto">
       <CardHeader className="text-center">
         <div className="flex justify-center mb-4">
@@ -172,16 +343,17 @@ export default function JoinProfessional() {
         <p className="text-gray-600">You're just a few steps away from viewing leads</p>
       </CardHeader>
       <CardContent>
-        <form onSubmit={step2Form.handleSubmit(onStep2Submit)} className="space-y-6">
+        <form onSubmit={step3Form.handleSubmit(onStep3Submit)} className="space-y-6">
           <div>
             <Label htmlFor="name">Your name</Label>
             <Input
               id="name"
-              {...step2Form.register("name")}
+              {...step3Form.register("name")}
               className="mt-1"
+              data-testid="input-name"
             />
-            {step2Form.formState.errors.name && (
-              <p className="text-sm text-red-500 mt-1">{step2Form.formState.errors.name.message}</p>
+            {step3Form.formState.errors.name && (
+              <p className="text-sm text-red-500 mt-1">{step3Form.formState.errors.name.message}</p>
             )}
           </div>
 
@@ -189,9 +361,10 @@ export default function JoinProfessional() {
             <Label htmlFor="companyName">Company name</Label>
             <Input
               id="companyName"
-              {...step2Form.register("companyName")}
+              {...step3Form.register("companyName")}
               className="mt-1"
               placeholder="If you aren't a business or don't have this information, you can leave this blank"
+              data-testid="input-company-name"
             />
           </div>
 
@@ -200,11 +373,12 @@ export default function JoinProfessional() {
             <Input
               id="email"
               type="email"
-              {...step2Form.register("email")}
+              {...step3Form.register("email")}
               className="mt-1"
+              data-testid="input-email"
             />
-            {step2Form.formState.errors.email && (
-              <p className="text-sm text-red-500 mt-1">{step2Form.formState.errors.email.message}</p>
+            {step3Form.formState.errors.email && (
+              <p className="text-sm text-red-500 mt-1">{step3Form.formState.errors.email.message}</p>
             )}
           </div>
 
@@ -212,17 +386,19 @@ export default function JoinProfessional() {
             <Label htmlFor="phoneNumber">Phone number</Label>
             <Input
               id="phoneNumber"
-              {...step2Form.register("phoneNumber")}
+              type="tel"
+              {...step3Form.register("phoneNumber")}
               className="mt-1"
-              placeholder="optional"
+              placeholder="Optional"
+              data-testid="input-phone"
             />
           </div>
 
           <div>
-            <Label>Does your company have a website?</Label>
+            <Label>Do you have a website?</Label>
             <RadioGroup
-              value={step2Form.watch("hasWebsite") ? "yes" : "no"}
-              onValueChange={(value) => step2Form.setValue("hasWebsite", value === "yes")}
+              value={step3Form.watch("hasWebsite") ? "yes" : "no"}
+              onValueChange={(value) => step3Form.setValue("hasWebsite", value === "yes")}
               className="mt-2"
             >
               <div className="flex items-center space-x-2">
@@ -237,42 +413,52 @@ export default function JoinProfessional() {
           </div>
 
           <div>
-            <Label>Company size, employees</Label>
-            <div className="flex flex-wrap gap-2 mt-2">
-              {[
-                { value: "self-employed", label: "Self-employed, Sole trader" },
-                { value: "2-10", label: "2-10" },
-                { value: "11-50", label: "11-50" },
-                { value: "51-200", label: "51-200" },
-                { value: "200+", label: "200+" },
-              ].map((option) => (
-                <Badge
-                  key={option.value}
-                  variant={step2Form.watch("companySize") === option.value ? "default" : "outline"}
-                  className="cursor-pointer px-4 py-2"
-                  onClick={() => step2Form.setValue("companySize", option.value as any)}
-                >
-                  {option.label}
-                </Badge>
-              ))}
-            </div>
+            <Label htmlFor="companySize">Company size</Label>
+            <RadioGroup
+              value={step3Form.watch("companySize")}
+              onValueChange={(value) => step3Form.setValue("companySize", value as any)}
+              className="mt-2 space-y-2"
+            >
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="self-employed" id="self-employed" />
+                <Label htmlFor="self-employed">Self-employed</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="2-10" id="2-10" />
+                <Label htmlFor="2-10">2-10 employees</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="11-50" id="11-50" />
+                <Label htmlFor="11-50">11-50 employees</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="51-200" id="51-200" />
+                <Label htmlFor="51-200">51-200 employees</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="200+" id="200+" />
+                <Label htmlFor="200+">200+ employees</Label>
+              </div>
+            </RadioGroup>
           </div>
 
-          <div className="flex justify-between pt-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setCurrentStep(1)}
+          <div className="flex items-center justify-between pt-4">
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => setCurrentStep(2)}
+              className="flex items-center"
             >
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back
             </Button>
-            <Button
-              type="submit"
-              disabled={submitMutation.isPending}
+            <Button 
+              type="submit" 
               className="px-8"
+              disabled={submitMutation.isPending}
+              data-testid="button-submit"
             >
-              {submitMutation.isPending ? "Submitting..." : "Submit"}
+              {submitMutation.isPending ? "Registering..." : "Complete Registration"}
             </Button>
           </div>
         </form>
@@ -281,42 +467,47 @@ export default function JoinProfessional() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-4xl mx-auto px-4">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <Link href="/">
-            <div className="flex items-center justify-center space-x-2 mb-4">
-              <div className="w-8 h-8 bg-primary rounded-md flex items-center justify-center">
-                <span className="text-white font-bold text-lg">B</span>
+    <div className="min-h-screen bg-gray-50">
+      {/* Header Navigation */}
+      <div className="bg-white border-b">
+        <div className="max-w-7xl mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <Link href="/" className="flex items-center space-x-2">
+              <ArrowLeft className="h-5 w-5" />
+              <span className="font-medium">Back to Home</span>
+            </Link>
+            {currentStep > 1 && (
+              <div className="flex items-center space-x-2 text-sm text-gray-500">
+                <span>Step {currentStep} of 3</span>
+                <div className="flex space-x-1">
+                  {[1, 2, 3].map((step) => (
+                    <div
+                      key={step}
+                      className={`w-2 h-2 rounded-full ${
+                        step <= currentStep ? "bg-blue-500" : "bg-gray-300"
+                      }`}
+                    />
+                  ))}
+                </div>
               </div>
-              <span className="text-xl font-bold text-gray-900">bark</span>
-            </div>
-          </Link>
-          <div className="flex justify-center space-x-4 mb-6">
-            <div className={`flex items-center ${currentStep >= 1 ? 'text-primary' : 'text-gray-400'}`}>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                currentStep >= 1 ? 'bg-primary text-white' : 'bg-gray-200'
-              }`}>
-                1
-              </div>
-              <span className="ml-2 hidden sm:inline">Location</span>
-            </div>
-            <div className="w-12 border-t-2 border-gray-300 mt-4"></div>
-            <div className={`flex items-center ${currentStep >= 2 ? 'text-primary' : 'text-gray-400'}`}>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                currentStep >= 2 ? 'bg-primary text-white' : 'bg-gray-200'
-              }`}>
-                2
-              </div>
-              <span className="ml-2 hidden sm:inline">Details</span>
-            </div>
+            )}
           </div>
         </div>
+      </div>
 
-        {/* Form Steps */}
-        {currentStep === 1 && renderStep1()}
-        {currentStep === 2 && renderStep2()}
+      {/* Main Content */}
+      <div className="py-8">
+        {currentStep === 1 && renderServiceSelection()}
+        {currentStep === 2 && (
+          <div className="max-w-4xl mx-auto px-4">
+            {renderStep2()}
+          </div>
+        )}
+        {currentStep === 3 && (
+          <div className="max-w-4xl mx-auto px-4">
+            {renderStep3()}
+          </div>
+        )}
       </div>
     </div>
   );
