@@ -47,8 +47,8 @@ export default function Landing() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsDetecting(false);
-      if (currentCountry && supportedCountries.find(c => c.code === currentCountry.toLowerCase())) {
-        setLocation(`/${currentCountry.toLowerCase()}`);
+      if (currentCountry && supportedCountries.find(c => c.code === currentCountry.code)) {
+        setLocation(`/${currentCountry.code}`);
       }
     }, 2000);
 

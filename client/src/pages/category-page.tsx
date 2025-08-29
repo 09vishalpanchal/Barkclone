@@ -119,33 +119,35 @@ export default function CategoryPage() {
   const isMainCategory = category.level === 1;
   const hasSubcategories = subcategories.length > 0;
 
-  // SEO implementation
-  useSEO({
-    title: `${category.name} Services in ${countryData?.name || country?.toUpperCase()} | BarkClone`,
-    description: `Find trusted ${category.name.toLowerCase()} professionals in ${countryData?.name || country?.toUpperCase()}. Compare quotes, read reviews, and hire verified experts. ${category.description || `Professional ${category.name.toLowerCase()} services for all your needs.`}`,
-    keywords: `${category.name.toLowerCase()}, ${category.name.toLowerCase()} services, ${category.name.toLowerCase()} professionals, ${countryData?.name?.toLowerCase() || country} ${category.name.toLowerCase()}, hire ${category.name.toLowerCase()}`,
-    canonicalUrl: `${window.location.origin}/${country}/${categorySlug}`,
-    ogTitle: `${category.name} Services in ${countryData?.name || country?.toUpperCase()}`,
-    ogDescription: `Find and hire verified ${category.name.toLowerCase()} professionals. Get free quotes and compare local experts.`,
-    ogType: 'website',
-    schema: {
-      "@context": "https://schema.org",
-      "@graph": [
-        generateOrganizationSchema(),
-        generateBreadcrumbSchema([
-          { name: "Home", url: window.location.origin },
-          { name: countryData?.name || country?.toUpperCase() || "Services", url: `${window.location.origin}/${country}` },
-          { name: "All Services", url: `${window.location.origin}/${country}/services` },
-          { name: category.name, url: `${window.location.origin}/${country}/${categorySlug}` }
-        ]),
-        generateServiceSchema(
-          category.name,
-          category.description || `Professional ${category.name} services`,
-          countryData?.name || country?.toUpperCase() || "Global"
-        )
-      ]
-    }
-  });
+  // SEO implementation - only run when category data is loaded
+  if (category && countryData) {
+    useSEO({
+      title: `${category.name} Services in ${countryData.name} | BarkClone`,
+      description: `Find trusted ${category.name.toLowerCase()} professionals in ${countryData.name}. Compare quotes, read reviews, and hire verified experts. ${category.description || `Professional ${category.name.toLowerCase()} services for all your needs.`}`,
+      keywords: `${category.name.toLowerCase()}, ${category.name.toLowerCase()} services, ${category.name.toLowerCase()} professionals, ${countryData.name.toLowerCase()} ${category.name.toLowerCase()}, hire ${category.name.toLowerCase()}`,
+      canonicalUrl: `${window.location.origin}/${country}/${categorySlug}`,
+      ogTitle: `${category.name} Services in ${countryData.name}`,
+      ogDescription: `Find and hire verified ${category.name.toLowerCase()} professionals. Get free quotes and compare local experts.`,
+      ogType: 'website',
+      schema: {
+        "@context": "https://schema.org",
+        "@graph": [
+          generateOrganizationSchema(),
+          generateBreadcrumbSchema([
+            { name: "Home", url: window.location.origin },
+            { name: countryData.name, url: `${window.location.origin}/${country}` },
+            { name: "All Services", url: `${window.location.origin}/${country}/services` },
+            { name: category.name, url: `${window.location.origin}/${country}/${categorySlug}` }
+          ]),
+          generateServiceSchema(
+            category.name,
+            category.description || `Professional ${category.name} services`,
+            countryData.name
+          )
+        ]
+      }
+    });
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
