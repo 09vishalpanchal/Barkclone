@@ -258,8 +258,4 @@ export type ProfessionalWithDetails = Professional & {
   location?: string; // Computed location string
 };
 
-export type QuoteWithDetails = Quote & {
-  customer: User;
-  professional: Professional & { user: User };
-  serviceCategory: ServiceCategory;
-};
+// Removed quote-related types as quotes table was removed
