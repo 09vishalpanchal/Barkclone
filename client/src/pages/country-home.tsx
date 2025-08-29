@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useLocation, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useCountryDetection } from "@/hooks/use-country-detection";
+import { useSEO, generateBreadcrumbSchema, generateOrganizationSchema, generateServiceSchema } from "@/hooks/useSEO";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -70,6 +71,38 @@ export default function CountryHome() {
       setLocation('/');
     }
   }, [country, countryInfo, setLocation]);
+
+  // SEO implementation
+  useSEO({
+    title: countryInfo ? `Professional Services in ${countryInfo.name} | BarkClone` : 'Professional Services | BarkClone',
+    description: countryInfo 
+      ? `Find trusted local professionals in ${countryInfo.name}. Connect with verified service providers for home improvement, business services, lessons, and more. Get free quotes from top-rated professionals.`
+      : 'Find trusted local professionals for any service. Connect with verified providers for home improvement, business services, lessons, and more.',
+    keywords: countryInfo 
+      ? `professional services ${countryInfo.name.toLowerCase()}, local professionals ${countryInfo.name.toLowerCase()}, service providers ${countryInfo.name.toLowerCase()}, home improvement, business services, freelancers`
+      : 'professional services, local professionals, service providers, home improvement, business services, freelancers',
+    canonicalUrl: `${window.location.origin}/${country || ''}`,
+    ogTitle: countryInfo ? `Professional Services in ${countryInfo.name}` : 'Professional Services',
+    ogDescription: countryInfo 
+      ? `Connect with verified professionals in ${countryInfo.name}. Get free quotes for any service.`
+      : 'Connect with verified professionals. Get free quotes for any service.',
+    ogType: 'website',
+    schema: {
+      "@context": "https://schema.org",
+      "@graph": [
+        generateOrganizationSchema(),
+        generateBreadcrumbSchema([
+          { name: "Home", url: window.location.origin },
+          ...(countryInfo ? [{ name: countryInfo.name, url: `${window.location.origin}/${country}` }] : [])
+        ]),
+        ...(countryInfo ? [generateServiceSchema(
+          `Professional Services in ${countryInfo.name}`,
+          `Complete marketplace for professional services in ${countryInfo.name}. Find verified providers for any service need.`,
+          countryInfo.name
+        )] : [])
+      ]
+    }
+  });
 
   // Icon mapping for categories
   const getServiceIcon = (categoryName: string) => {

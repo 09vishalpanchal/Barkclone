@@ -23,6 +23,7 @@ import CategoryLocation from "@/pages/category-location";
 import AdminFinal from "@/pages/admin-final";
 import AdminReviews from "@/pages/admin-reviews";
 import NotFound from "@/pages/not-found";
+import Landing from "@/pages/landing";
 
 function Router() {
   return (
@@ -47,13 +48,7 @@ function Router() {
         )} />
         
         {/* Home Route */}
-        <Route path="/" component={() => (
-          <div>
-            <Header />
-            <Home />
-            <Footer />
-          </div>
-        )} />
+        <Route path="/" component={Landing} />
         
         {/* Direct Country URL Structure - All with Header */}
         <Route path="/:country" component={() => (

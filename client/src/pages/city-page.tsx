@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { ReviewSection } from "@/components/ReviewSection";
+import { useSEO, generateBreadcrumbSchema, generateOrganizationSchema, generateServiceSchema } from "@/hooks/useSEO";
 
 interface ServiceCategory {
   id: string;
@@ -159,6 +160,44 @@ export default function CityPage() {
         default: return 0;
       }
     });
+
+  // SEO implementation
+  useSEO({
+    title: category && countryData 
+      ? `${category.name} Services in ${cityData.name}, ${countryData.name} | BarkClone`
+      : `Professional Services in ${cityData.name} | BarkClone`,
+    description: category && countryData
+      ? `Find expert ${category.name.toLowerCase()} professionals in ${cityData.name}, ${countryData.name}. Local verified specialists with great reviews. Compare quotes and hire the best ${category.name.toLowerCase()} services in your area.`
+      : `Find local professional services in ${cityData.name}. Compare quotes and hire verified experts.`,
+    keywords: category && countryData
+      ? `${category.name.toLowerCase()} ${cityData.name.toLowerCase()}, ${category.name.toLowerCase()} services ${cityData.name.toLowerCase()}, ${cityData.name.toLowerCase()} ${category.name.toLowerCase()} professionals, local ${category.name.toLowerCase()}`
+      : `professional services ${cityData.name.toLowerCase()}, local professionals ${cityData.name.toLowerCase()}`,
+    canonicalUrl: `${window.location.origin}/${country}/${categorySlug}/${cityName}`,
+    ogTitle: category && countryData 
+      ? `${category.name} Services in ${cityData.name}, ${countryData.name}`
+      : `Professional Services in ${cityData.name}`,
+    ogDescription: category 
+      ? `Connect with top-rated ${category.name.toLowerCase()} professionals in ${cityData.name}. Local expertise, verified reviews, instant quotes.`
+      : `Connect with professional services in ${cityData.name}.`,
+    ogType: 'website',
+    schema: category && countryData ? {
+      "@context": "https://schema.org",
+      "@graph": [
+        generateOrganizationSchema(),
+        generateBreadcrumbSchema([
+          { name: "Home", url: window.location.origin },
+          { name: countryData.name, url: `${window.location.origin}/${country}` },
+          { name: category.name, url: `${window.location.origin}/${country}/${categorySlug}` },
+          { name: `${category.name} in ${cityData.name}`, url: `${window.location.origin}/${country}/${categorySlug}/${cityName}` }
+        ]),
+        generateServiceSchema(
+          `${category.name} in ${cityData.name}`,
+          `Professional ${category.name} services in ${cityData.name}, ${countryData.name}`,
+          `${cityData.name}, ${countryData.name}`
+        )
+      ]
+    } : generateOrganizationSchema()
+  });
 
   if (categoryLoading) {
     return (

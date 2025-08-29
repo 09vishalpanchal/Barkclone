@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useCountryDetection } from "@/hooks/use-country-detection";
+import { useSEO, generateOrganizationSchema } from "@/hooks/useSEO";
 import CountrySelectionPopup from "@/components/country-selection-popup";
 
 export default function Home() {
