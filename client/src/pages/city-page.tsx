@@ -539,7 +539,7 @@ export default function CityPage() {
             title={`${category.name} Reviews in ${cityData.name}, ${countryData.name}`}
             categoryId={category.id}
             countryId={countryData.id}
-            limit={10}
+            limit={9}
           />
         )}
       </div>

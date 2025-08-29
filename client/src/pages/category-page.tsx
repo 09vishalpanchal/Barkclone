@@ -459,7 +459,7 @@ export default function CategoryPage() {
             title={`${category.name} Reviews in ${countryData.name}`}
             categoryId={category.id}
             countryId={countryData.id}
-            limit={10}
+            limit={9}
           />
         )}
       </div>

@@ -307,7 +307,7 @@ export default function CountryHome() {
         <ReviewSection 
           title={`What Our ${countryInfo?.name} Customers Say`}
           countryId={countryDetails.id}
-          limit={10}
+          limit={9}
         />
       )}
     </div>
