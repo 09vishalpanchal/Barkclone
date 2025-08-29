@@ -3,6 +3,10 @@
 BarkClone is a service marketplace platform that connects customers with local service professionals across multiple categories. The platform allows customers to search for professionals, request quotes, and leave reviews, while enabling service providers to showcase their services and manage their business profiles. It's built as a full-stack web application with a modern React frontend and Express.js backend.
 
 ## Recent Changes (August 29, 2025)
+- **Successfully Integrated Database Storage**: Switched from in-memory to PostgreSQL database storage for all data
+  - Admin panel now displays live database data instead of sample data
+  - Fixed category API to read from database with proper hierarchical relationships
+  - Disabled automatic sample data seeding to preserve user-added categories
 - **Added Design & Web Category Structure**: Created complete category hierarchy with 26 categories total
   - Added "Design & Web" parent category with 25 specialized subcategories
   - Includes services like 3D Modeling, Animation, Brand Design, Web Development, UX/UI Design, and more
