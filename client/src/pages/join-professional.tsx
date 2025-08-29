@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -17,7 +17,7 @@ import { Link } from "wouter";
 
 // Form validation schemas
 const serviceSelectionSchema = z.object({
-  selectedServices: z.array(z.string()).min(1, "Please select at least one service"),
+  selectedService: z.string().min(1, "Please select a service"),
 });
 
 const step2Schema = z.object({
@@ -58,10 +58,13 @@ export default function JoinProfessional() {
     queryKey: ["/api/categories"],
   });
 
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showDropdown, setShowDropdown] = useState(false);
+
   const serviceForm = useForm<ServiceSelectionData>({
     resolver: zodResolver(serviceSelectionSchema),
     defaultValues: {
-      selectedServices: [],
+      selectedService: "",
     },
   });
 
@@ -95,8 +98,8 @@ export default function JoinProfessional() {
       const registrationData = {
         ...data,
         password,
-        // Flatten selected services into a comma-separated string for now
-        services: data.selectedServices.join(', '),
+        // Store the selected service
+        services: data.selectedService,
         additionalServices: data.additionalServices.join(', '),
       };
 
@@ -168,6 +171,29 @@ export default function JoinProfessional() {
     { name: "Commercial & Office Cleaning", icon: Building },
   ];
 
+  // Get subcategories for autocomplete
+  const subcategories = categories.filter(cat => cat.parentId !== null);
+  
+  // Filter subcategories based on search query
+  const filteredSubcategories = subcategories.filter(cat =>
+    cat.name.toLowerCase().includes(searchQuery.toLowerCase())
+  ).slice(0, 10); // Limit to 10 results
+
+  // Handle clicking outside to close dropdown
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Element;
+      if (!target.closest('.search-container')) {
+        setShowDropdown(false);
+      }
+    };
+
+    if (showDropdown) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [showDropdown]);
+
   const renderServiceSelection = () => (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 py-8">
@@ -186,14 +212,39 @@ export default function JoinProfessional() {
                 <Label htmlFor="service-search" className="text-sm font-medium text-gray-700">
                   What service do you provide?
                 </Label>
-                <div className="mt-2 relative">
+                <div className="mt-2 relative search-container">
                   <Search className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
                   <Input
                     id="service-search"
                     placeholder="e.g. Web Design, Photography, Cleaning..."
                     className="pl-10 py-3 text-lg"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setShowDropdown(e.target.value.length > 0);
+                    }}
+                    onFocus={() => setShowDropdown(searchQuery.length > 0)}
                     data-testid="input-service-search"
                   />
+                  
+                  {/* Autocomplete Dropdown */}
+                  {showDropdown && filteredSubcategories.length > 0 && (
+                    <div className="absolute z-10 w-full bg-white border border-gray-200 rounded-lg shadow-lg mt-1 max-h-60 overflow-y-auto">
+                      {filteredSubcategories.map((subcategory) => (
+                        <div
+                          key={subcategory.id}
+                          className="px-4 py-2 hover:bg-gray-50 cursor-pointer border-b border-gray-100 last:border-b-0"
+                          onClick={() => {
+                            serviceForm.setValue("selectedService", subcategory.name);
+                            setSearchQuery(subcategory.name);
+                            setShowDropdown(false);
+                          }}
+                        >
+                          <div className="font-medium text-gray-900">{subcategory.name}</div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -202,7 +253,7 @@ export default function JoinProfessional() {
                 <div className="grid grid-cols-1 gap-3">
                   {popularServices.map((service, index) => {
                     const IconComponent = service.icon;
-                    const isSelected = serviceForm.watch("selectedServices").includes(service.name);
+                    const isSelected = serviceForm.watch("selectedService") === service.name;
                     
                     return (
                       <div
@@ -213,11 +264,9 @@ export default function JoinProfessional() {
                             : "border-gray-200 hover:border-gray-300"
                         }`}
                         onClick={() => {
-                          const currentServices = serviceForm.getValues("selectedServices");
-                          const newServices = isSelected
-                            ? currentServices.filter(s => s !== service.name)
-                            : [...currentServices, service.name];
-                          serviceForm.setValue("selectedServices", newServices);
+                          serviceForm.setValue("selectedService", service.name);
+                          setSearchQuery(service.name);
+                          setShowDropdown(false);
                         }}
                         data-testid={`service-option-${service.name.toLowerCase().replace(/\s+/g, '-')}`}
                       >
@@ -237,15 +286,15 @@ export default function JoinProfessional() {
               <Button 
                 type="submit" 
                 className="w-full py-3 text-lg bg-blue-600 hover:bg-blue-700"
-                disabled={serviceForm.watch("selectedServices").length === 0}
+                disabled={!serviceForm.watch("selectedService")}
                 data-testid="button-get-started"
               >
                 Get started
               </Button>
 
-              {serviceForm.formState.errors.selectedServices && (
+              {serviceForm.formState.errors.selectedService && (
                 <p className="text-red-500 text-sm">
-                  {serviceForm.formState.errors.selectedServices.message}
+                  {serviceForm.formState.errors.selectedService.message}
                 </p>
               )}
             </form>
@@ -501,7 +550,7 @@ export default function JoinProfessional() {
       "Counselling", "Web Development", "Graphic Design", "Social Media Marketing", 
       "Photography", "Video Production", "Content Writing", "Business Consulting",
       "Digital Marketing", "SEO Services", "Branding", "Training & Workshops"
-    ].filter(service => !serviceSelectionData?.selectedServices.includes(service));
+    ].filter(service => service !== serviceSelectionData?.selectedService);
 
     return (
       <Card className="w-full max-w-2xl mx-auto">
@@ -514,11 +563,9 @@ export default function JoinProfessional() {
             <div className="bg-gray-50 p-4 rounded-lg">
               <h3 className="font-medium text-gray-900 mb-2">You've signed up for</h3>
               <div className="flex flex-wrap gap-2">
-                {serviceSelectionData?.selectedServices.map((service, index) => (
-                  <Badge key={index} variant="secondary" className="bg-gray-200 text-gray-800">
-                    {service}
-                  </Badge>
-                ))}
+                <Badge variant="secondary" className="bg-gray-200 text-gray-800">
+                  {serviceSelectionData?.selectedService}
+                </Badge>
               </div>
             </div>
 
