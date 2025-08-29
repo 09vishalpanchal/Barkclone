@@ -140,25 +140,30 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
   // Save incomplete lead data
   const saveIncompleteLeadMutation = useMutation({
     mutationFn: async (data: any) => {
+      const currentLeadId = leadIdRef.current || leadId;
+      console.log("API call with leadId:", currentLeadId);
+      
       const response = await apiRequest("POST", "/api/leads/incomplete", {
         categoryId,
         formData: data.formData,
         contactInfo: data.contactInfo,
-        leadId: leadIdRef.current || leadId, // Use ref value first, then state
+        leadId: currentLeadId,
         currentStep,
         status: "incomplete",
         priority: "low"
       });
-      return response.json();
-    },
-    onSuccess: (response) => {
-      console.log("Incomplete lead save response:", response);
-      // Store lead ID for future updates if this is the first save
-      if (!leadId && response && response.id) {
-        console.log("Setting leadId to:", response.id);
-        setLeadId(response.id);
-        leadIdRef.current = response.id; // Also store in ref for immediate access
+      
+      const result = await response.json();
+      console.log("API response:", result);
+      
+      // Immediately update leadId if this was the first call
+      if (!currentLeadId && result.id) {
+        console.log("First save - setting leadId immediately to:", result.id);
+        leadIdRef.current = result.id;
+        setLeadId(result.id);
       }
+      
+      return result;
     }
   });
 
