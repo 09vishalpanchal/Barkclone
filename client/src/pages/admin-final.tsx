@@ -1764,6 +1764,11 @@ export default function AdminFinal() {
                           {review.customerLocation && (
                             <p className="text-sm text-gray-500">{review.customerLocation}</p>
                           )}
+                          {review.countryId && (
+                            <p className="text-xs text-blue-600">
+                              {(countries || []).find(c => c.id === review.countryId)?.name || 'Unknown Country'}
+                            </p>
+                          )}
                         </div>
                       </TableCell>
                       <TableCell>
@@ -2856,6 +2861,111 @@ function ProfessionalForm({
   );
 }
 
+// Category Multi-Select Component
+function CategoryMultiSelect({ 
+  categories, 
+  selectedCategories, 
+  onSelectionChange 
+}: {
+  categories: any[];
+  selectedCategories: string[];
+  onSelectionChange: (selected: string[]) => void;
+}) {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [isOpen, setIsOpen] = useState(false);
+
+  // Get all categories (parent and subcategories) and filter by search
+  const allCategories = categories.filter(cat => 
+    cat.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const toggleCategory = (categoryId: string) => {
+    const isSelected = selectedCategories.includes(categoryId);
+    if (isSelected) {
+      onSelectionChange(selectedCategories.filter(id => id !== categoryId));
+    } else {
+      onSelectionChange([...selectedCategories, categoryId]);
+    }
+  };
+
+  const getSelectedCategoryNames = () => {
+    return selectedCategories
+      .map(id => categories.find(cat => cat.id === id)?.name)
+      .filter(Boolean)
+      .join(', ');
+  };
+
+  return (
+    <div className="relative">
+      <Button
+        type="button"
+        variant="outline"
+        className="w-full justify-between text-left"
+        onClick={() => setIsOpen(!isOpen)}
+        data-testid="select-categories"
+      >
+        <span className="truncate">
+          {selectedCategories.length > 0 
+            ? `${selectedCategories.length} categories selected`
+            : "Select categories..."
+          }
+        </span>
+        <ChevronDown className="h-4 w-4" />
+      </Button>
+      
+      {isOpen && (
+        <div className="absolute z-50 w-full mt-1 bg-white border rounded-md shadow-lg max-h-60 overflow-y-auto">
+          <div className="p-2 border-b">
+            <Input
+              placeholder="Search categories..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full"
+            />
+          </div>
+          <div className="p-2 space-y-1">
+            {allCategories.map((category) => (
+              <div
+                key={category.id}
+                className={`flex items-center space-x-2 p-2 rounded cursor-pointer hover:bg-gray-100 ${
+                  category.parentId ? 'ml-4 text-sm' : 'font-medium'
+                }`}
+                onClick={() => toggleCategory(category.id)}
+              >
+                <input
+                  type="checkbox"
+                  checked={selectedCategories.includes(category.id)}
+                  onChange={() => {}} // Handled by onClick
+                  className="rounded"
+                />
+                <span>{category.name}</span>
+                {category.parentId && <span className="text-xs text-gray-500">(Subcategory)</span>}
+              </div>
+            ))}
+          </div>
+          <div className="p-2 border-t">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsOpen(false)}
+              className="w-full"
+            >
+              Done
+            </Button>
+          </div>
+        </div>
+      )}
+      
+      {selectedCategories.length > 0 && (
+        <div className="mt-2 text-xs text-gray-600">
+          Selected: {getSelectedCategoryNames()}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // Simple Review Form Component
 function SimpleReviewForm({ 
   review, 
@@ -2876,8 +2986,8 @@ function SimpleReviewForm({
     rating: review?.rating || 5,
     reviewText: review?.reviewText || '',
     serviceName: review?.serviceName || '',
-    countryId: review?.countryId || 'none',
-    categoryId: review?.categoryId || 'none',
+    countryId: review?.countryId || '',
+    categoryId: review?.categoryIds || [],
     position: review?.position || 'home',
     isActive: review?.isActive ?? true,
     id: review?.id || null
@@ -2892,8 +3002,8 @@ function SimpleReviewForm({
         rating: review.rating || 5,
         reviewText: review.reviewText || '',
         serviceName: review.serviceName || '',
-        countryId: review.countryId || 'none',
-        categoryId: review.categoryId || 'none',
+        countryId: review.countryId || '',
+        categoryId: review.categoryIds || [],
         position: review.position || 'home',
         isActive: review.isActive ?? true,
         id: review.id || null
@@ -2907,9 +3017,12 @@ function SimpleReviewForm({
     // Clean the data before sending
     const cleanedData = {
       ...formData,
-      countryId: formData.countryId === 'none' || !formData.countryId ? null : formData.countryId,
-      categoryId: formData.categoryId === 'none' || !formData.categoryId ? null : formData.categoryId,
+      countryId: formData.countryId || null,
+      categoryIds: Array.isArray(formData.categoryId) && formData.categoryId.length > 0 ? formData.categoryId : null,
     };
+    
+    // Remove the old categoryId field since we're using categoryIds now
+    delete cleanedData.categoryId;
     
     onSave(cleanedData);
   };
@@ -3018,16 +3131,16 @@ function SimpleReviewForm({
       {/* Optional Advanced Settings */}
       <div className="grid grid-cols-2 gap-4 pt-4 border-t">
         <div>
-          <Label htmlFor="country">Country (Optional)</Label>
+          <Label htmlFor="country">Country *</Label>
           <Select
             value={formData.countryId}
             onValueChange={(value) => setFormData({ ...formData, countryId: value })}
+            required
           >
             <SelectTrigger data-testid="select-country">
               <SelectValue placeholder="Select Country" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="none">No specific country</SelectItem>
               {(countries || []).map((country) => (
                 <SelectItem key={country.id} value={country.id || ""}>
                   {country.name}
@@ -3037,23 +3150,12 @@ function SimpleReviewForm({
           </Select>
         </div>
         <div>
-          <Label htmlFor="category">Category (Optional)</Label>
-          <Select
-            value={formData.categoryId}
-            onValueChange={(value) => setFormData({ ...formData, categoryId: value })}
-          >
-            <SelectTrigger data-testid="select-category">
-              <SelectValue placeholder="Select Category" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="none">No specific category</SelectItem>
-              {(categories || []).filter((cat) => !cat.parentId).map((category) => (
-                <SelectItem key={category.id} value={category.id || ""}>
-                  {category.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Label htmlFor="category">Categories (Optional)</Label>
+          <CategoryMultiSelect
+            categories={categories || []}
+            selectedCategories={formData.categoryId}
+            onSelectionChange={(selected) => setFormData({ ...formData, categoryId: selected })}
+          />
         </div>
       </div>
 

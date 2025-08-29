@@ -206,7 +206,7 @@ export const reviews = pgTable("reviews", {
   
   // Display settings
   countryId: varchar("country_id").references(() => countries.id),
-  categoryId: varchar("category_id").references(() => serviceCategories.id),
+  categoryIds: varchar("category_ids").array(), // Array of category IDs
   position: varchar("position").notNull().default("home"), // "home" or "category"
   isActive: boolean("is_active").notNull().default(true),
   
@@ -218,10 +218,6 @@ export const reviewsRelations = relations(reviews, ({ one }) => ({
   country: one(countries, {
     fields: [reviews.countryId],
     references: [countries.id],
-  }),
-  category: one(serviceCategories, {
-    fields: [reviews.categoryId],
-    references: [serviceCategories.id],
   }),
 }));
 
