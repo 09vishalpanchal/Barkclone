@@ -101,7 +101,7 @@ export default function CategoryPage() {
     );
   }
 
-  if (!category) {
+  if (!categoryLoading && !category) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
@@ -116,38 +116,46 @@ export default function CategoryPage() {
     );
   }
 
-  const isMainCategory = category.level === 1;
+  const isMainCategory = category?.level === 1;
   const hasSubcategories = subcategories.length > 0;
 
-  // SEO implementation - only run when category data is loaded
-  if (category && countryData) {
-    useSEO({
-      title: `${category.name} Services in ${countryData.name} | BarkClone`,
-      description: `Find trusted ${category.name.toLowerCase()} professionals in ${countryData.name}. Compare quotes, read reviews, and hire verified experts. ${category.description || `Professional ${category.name.toLowerCase()} services for all your needs.`}`,
-      keywords: `${category.name.toLowerCase()}, ${category.name.toLowerCase()} services, ${category.name.toLowerCase()} professionals, ${countryData.name.toLowerCase()} ${category.name.toLowerCase()}, hire ${category.name.toLowerCase()}`,
-      canonicalUrl: `${window.location.origin}/${country}/${categorySlug}`,
-      ogTitle: `${category.name} Services in ${countryData.name}`,
-      ogDescription: `Find and hire verified ${category.name.toLowerCase()} professionals. Get free quotes and compare local experts.`,
-      ogType: 'website',
-      schema: {
-        "@context": "https://schema.org",
-        "@graph": [
-          generateOrganizationSchema(),
-          generateBreadcrumbSchema([
-            { name: "Home", url: window.location.origin },
-            { name: countryData.name, url: `${window.location.origin}/${country}` },
-            { name: "All Services", url: `${window.location.origin}/${country}/services` },
-            { name: category.name, url: `${window.location.origin}/${country}/${categorySlug}` }
-          ]),
-          generateServiceSchema(
-            category.name,
-            category.description || `Professional ${category.name} services`,
-            countryData.name
-          )
-        ]
-      }
-    });
-  }
+  // SEO implementation - always call hook, but conditionally set data
+  useSEO({
+    title: category && countryData 
+      ? `${category.name} Services in ${countryData.name} | BarkClone`
+      : 'Professional Services | BarkClone',
+    description: category && countryData
+      ? `Find trusted ${category.name.toLowerCase()} professionals in ${countryData.name}. Compare quotes, read reviews, and hire verified experts. ${category.description || `Professional ${category.name.toLowerCase()} services for all your needs.`}`
+      : 'Find trusted professional services. Compare quotes and hire verified experts.',
+    keywords: category && countryData
+      ? `${category.name.toLowerCase()}, ${category.name.toLowerCase()} services, ${category.name.toLowerCase()} professionals, ${countryData.name.toLowerCase()} ${category.name.toLowerCase()}, hire ${category.name.toLowerCase()}`
+      : 'professional services, hire experts, get quotes',
+    canonicalUrl: `${window.location.origin}/${country}/${categorySlug}`,
+    ogTitle: category && countryData 
+      ? `${category.name} Services in ${countryData.name}`
+      : 'Professional Services',
+    ogDescription: category 
+      ? `Find and hire verified ${category.name.toLowerCase()} professionals. Get free quotes and compare local experts.`
+      : 'Find and hire verified professionals. Get free quotes and compare local experts.',
+    ogType: 'website',
+    schema: category && countryData ? {
+      "@context": "https://schema.org",
+      "@graph": [
+        generateOrganizationSchema(),
+        generateBreadcrumbSchema([
+          { name: "Home", url: window.location.origin },
+          { name: countryData.name, url: `${window.location.origin}/${country}` },
+          { name: "All Services", url: `${window.location.origin}/${country}/services` },
+          { name: category.name, url: `${window.location.origin}/${country}/${categorySlug}` }
+        ]),
+        generateServiceSchema(
+          category.name,
+          category.description || `Professional ${category.name} services`,
+          countryData.name
+        )
+      ]
+    } : generateOrganizationSchema()
+  });
 
   return (
     <div className="min-h-screen bg-gray-50">
