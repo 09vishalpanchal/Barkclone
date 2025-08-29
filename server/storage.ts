@@ -107,7 +107,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getCountryByCode(code: string): Promise<Country | undefined> {
-    const [country] = await db.select().from(countries).where(eq(countries.code, code));
+    const upperCode = code.toUpperCase();
+    const [country] = await db.select().from(countries).where(eq(countries.code, upperCode));
     return country;
   }
 
@@ -346,7 +347,7 @@ export class DatabaseStorage implements IStorage {
                country_id, category_ids, position, is_active, 
                created_at, updated_at
         FROM reviews 
-        WHERE is_active = true AND category_ids ? ${categoryId}
+        WHERE is_active = true AND ${categoryId} = ANY(category_ids)
       `;
       
       if (countryId) {
@@ -384,7 +385,7 @@ export class DatabaseStorage implements IStorage {
         FROM reviews 
         WHERE country_id = ${countryId} 
           AND is_active = true 
-          AND category_ids ? ${categoryId}
+          AND ${categoryId} = ANY(category_ids)
         ORDER BY created_at DESC
         LIMIT ${limit}
       `);
