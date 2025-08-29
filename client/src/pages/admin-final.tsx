@@ -111,7 +111,7 @@ export default function AdminFinal() {
   });
 
   const { data: leads = [] } = useQuery<any[]>({
-    queryKey: ["/api/leads"],
+    queryKey: ["/api/simple-leads"],
   });
 
   const { data: contactLeads = [] } = useQuery({

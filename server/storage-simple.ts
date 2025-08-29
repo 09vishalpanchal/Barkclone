@@ -1856,6 +1856,100 @@ export class SimpleStorage {
 
   // Seed sample leads for testing
   private seedSampleLeads() {
+    // Add simple contact form leads for the demo
+    this.leads.push(
+      {
+        id: "simple-lead-1",
+        categoryId: "general",
+        customerName: "Sarah Johnson",
+        customerEmail: "sarah.johnson@email.com",
+        customerPhone: "+1 (555) 123-4567",
+        location: "Los Angeles, CA",
+        postcode: "90210",
+        formData: {
+          serviceCategory: "Home Cleaning Services",
+          source: "contact_form",
+          timestamp: new Date().toISOString()
+        },
+        status: "new" as const,
+        priority: "medium" as const,
+        createdAt: new Date("2025-01-25T10:30:00Z"),
+        updatedAt: new Date("2025-01-25T10:30:00Z")
+      },
+      {
+        id: "simple-lead-2", 
+        categoryId: "general",
+        customerName: "Michael Chen",
+        customerEmail: "m.chen@company.com",
+        customerPhone: "+1 (555) 987-6543",
+        location: "San Francisco, CA",
+        postcode: "94102",
+        formData: {
+          serviceCategory: "Web Design Services",
+          source: "contact_form",
+          timestamp: new Date().toISOString()
+        },
+        status: "contacted" as const,
+        priority: "high" as const,
+        createdAt: new Date("2025-01-24T14:15:00Z"),
+        updatedAt: new Date("2025-01-25T09:00:00Z")
+      },
+      {
+        id: "simple-lead-3",
+        categoryId: "general", 
+        customerName: "Emma Rodriguez",
+        customerEmail: "emma.rodriguez@gmail.com",
+        customerPhone: "+1 (555) 456-7890",
+        location: "Austin, TX",
+        postcode: "78701",
+        formData: {
+          serviceCategory: "Personal Training",
+          source: "contact_form", 
+          timestamp: new Date().toISOString()
+        },
+        status: "qualified" as const,
+        priority: "medium" as const,
+        createdAt: new Date("2025-01-23T16:45:00Z"),
+        updatedAt: new Date("2025-01-24T11:20:00Z")
+      },
+      {
+        id: "simple-lead-4",
+        categoryId: "general",
+        customerName: "David Thompson", 
+        customerEmail: "david.t@outlook.com",
+        customerPhone: "+1 (555) 321-0987",
+        location: "Seattle, WA",
+        postcode: "98101",
+        formData: {
+          serviceCategory: "Business Consulting",
+          source: "contact_form",
+          timestamp: new Date().toISOString()
+        },
+        status: "new" as const,
+        priority: "low" as const,
+        createdAt: new Date("2025-01-25T08:20:00Z"),
+        updatedAt: new Date("2025-01-25T08:20:00Z")
+      },
+      {
+        id: "simple-lead-5",
+        categoryId: "general",
+        customerName: "Lisa Park",
+        customerEmail: "lisa.park@company.org", 
+        customerPhone: "+1 (555) 654-3210",
+        location: "Boston, MA",
+        postcode: "02101",
+        formData: {
+          serviceCategory: "Photography Services",
+          source: "contact_form",
+          timestamp: new Date().toISOString()
+        },
+        status: "closed" as const,
+        priority: "medium" as const,
+        createdAt: new Date("2025-01-22T13:30:00Z"),
+        updatedAt: new Date("2025-01-23T15:45:00Z")
+      }
+    );
+
     // Get some category IDs for realistic leads
     const plumbingCategory = Array.from(this.serviceCategories.values())
       .find(cat => cat.name.toLowerCase().includes('plumbing'));

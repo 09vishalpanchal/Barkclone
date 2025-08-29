@@ -24,7 +24,6 @@ import CategoryLocation from "@/pages/category-location";
 import AdminPanel from "@/pages/admin";
 import AdminEnhanced from "@/pages/admin-enhanced";
 import AdminSimple from "@/pages/admin-simple";
-import AdminFinal from "@/pages/admin-final";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -32,7 +31,7 @@ function Router() {
     <div className="min-h-screen bg-gray-50">
       <Switch>
         {/* Admin Panel - No Header */}
-        <Route path="/admin" component={AdminFinal} />
+        <Route path="/admin" component={AdminSimple} />
         
         {/* All other routes with Header */}
         <Route path="/" component={() => (

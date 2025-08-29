@@ -3,8 +3,8 @@ import { Search, MapPin } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import DynamicQuoteForm from "@/components/dynamic-quote-form";
+// Removed Dialog imports - using direct popup now
+import SimpleContactForm from "@/components/simple-contact-form";
 
 interface SearchSuggestion {
   id: string;
@@ -157,36 +157,19 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
         )}
       </div>
 
-      <Dialog open={showQuoteForm} onOpenChange={() => {
-        // Prevent automatic closing - let DynamicQuoteForm handle it with confirmation
-      }}>
-        <DialogContent 
-          className="max-w-2xl max-h-[90vh] overflow-y-auto search-popup"
-          onInteractOutside={(e) => e.preventDefault()}
-          onEscapeKeyDown={(e) => e.preventDefault()}
-          onPointerDownOutside={(e) => e.preventDefault()}
-        >
-          <DialogHeader>
-            <DialogTitle className="text-2xl font-semibold">
-              Get Free Quotes for {selectedSuggestion?.name}
-            </DialogTitle>
-            <DialogDescription className="text-gray-600">
-              Tell us about your project and we'll connect you with up to 5 qualified professionals
-            </DialogDescription>
-          </DialogHeader>
-          {selectedSuggestion && (
-            <DynamicQuoteForm
-              categoryId={selectedSuggestion.id}
-              categoryName={selectedSuggestion.name}
-              onClose={() => setShowQuoteForm(false)}
-              onComplete={(leadId) => {
-                console.log("Lead created:", leadId);
-                setShowQuoteForm(false);
-              }}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
+      {showQuoteForm && selectedSuggestion && (
+        <SimpleContactForm
+          categoryName={selectedSuggestion.name}
+          onClose={() => {
+            setShowQuoteForm(false);
+            setSelectedSuggestion(null);
+          }}
+          onComplete={() => {
+            setShowQuoteForm(false);
+            setSelectedSuggestion(null);
+          }}
+        />
+      )}
     </>
   );
 }

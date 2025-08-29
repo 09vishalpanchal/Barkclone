@@ -1,8 +1,9 @@
+import { useState } from "react";
 import { useParams, Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
-import QuoteForm from "@/components/quote-form";
+import SimpleContactForm from "@/components/simple-contact-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -28,6 +29,7 @@ interface ReviewWithCustomer extends Review {
 
 export default function ProfessionalProfile() {
   const { id } = useParams();
+  const [showQuoteForm, setShowQuoteForm] = useState(false);
 
   const { data: professional, isLoading, error } = useQuery({
     queryKey: ["/api/professionals", id],
@@ -327,18 +329,13 @@ export default function ProfessionalProfile() {
                     Request a personalized quote for your project
                   </p>
                   
-                  <QuoteForm 
-                    professionalId={prof.id}
-                    serviceCategoryId={prof.services?.[0]}
-                    trigger={
-                      <Button 
-                        className="w-full bg-secondary hover:bg-secondary/90 text-secondary-foreground"
-                        data-testid={`button-request-quote-${prof.id}`}
-                      >
-                        Request Quote
-                      </Button>
-                    }
-                  />
+                  <Button 
+                    onClick={() => setShowQuoteForm(true)}
+                    className="w-full bg-secondary hover:bg-secondary/90 text-secondary-foreground"
+                    data-testid={`button-request-quote-${prof.id}`}
+                  >
+                    Request Quote
+                  </Button>
                   
                   <Separator className="my-4" />
                   
@@ -403,6 +400,14 @@ export default function ProfessionalProfile() {
           </div>
         </div>
       </section>
+
+      {showQuoteForm && professional && (
+        <SimpleContactForm
+          categoryName={`Service from ${professional.businessName || professional.user?.firstName}`}
+          onClose={() => setShowQuoteForm(false)}
+          onComplete={() => setShowQuoteForm(false)}
+        />
+      )}
 
       <Footer />
     </div>

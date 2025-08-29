@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage-simple";
+import { registerSimpleLeadsRoutes } from "./routes-simple";
 import { insertQuoteSchema, insertReviewSchema, localities, cities, serviceCategories, countries } from "@shared/schema";
 import { db } from "./db";
 import { z } from "zod";
@@ -718,6 +719,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: "Failed to reseed data" });
     }
   });
+
+  // Register simple leads routes
+  registerSimpleLeadsRoutes(app);
 
   const httpServer = createServer(app);
   return httpServer;
