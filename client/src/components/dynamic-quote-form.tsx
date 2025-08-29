@@ -143,8 +143,9 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
         title: "Quote Request Submitted!",
         description: "We'll connect you with qualified professionals soon.",
       });
-      // Clear saved progress after successful submission
+      // Clear saved progress and session after successful submission
       localStorage.removeItem(`form_progress_${categoryId}`);
+      localStorage.removeItem(`session_${categoryId}`);
       onComplete?.(data.id);
       onClose();
     },
@@ -157,7 +158,30 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
     },
   });
 
-  // Removed saveIncompleteLeadMutation - form now only saves at final submission to prevent duplicates
+  // Smart incomplete lead tracking - creates/updates single incomplete lead per session
+  const saveIncompleteLeadMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const sessionKey = localStorage.getItem(`session_${categoryId}`) || `session_${Date.now()}`;
+      localStorage.setItem(`session_${categoryId}`, sessionKey);
+      
+      const response = await apiRequest("POST", "/api/leads/incomplete", {
+        categoryId,
+        formData: data.formData,
+        contactInfo: data.contactInfo,
+        currentStep: data.currentStep,
+        sessionId: sessionKey,
+        status: "incomplete",
+        priority: "low"
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Progress Saved",
+        description: "Your form progress has been saved.",
+      });
+    }
+  });
 
   const handleNext = () => {
     form.handleSubmit((data) => {
@@ -180,7 +204,7 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
         const updatedFormData = { ...formData, ...data };
         setFormData(updatedFormData);
         
-        // Save progress to localStorage and move to next step
+        // Save progress both locally AND to database with deduplication
         const newStep = currentStep + 1;
         const progressData = {
           step: newStep,
@@ -189,14 +213,19 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
           categoryId,
           timestamp: new Date().toISOString()
         };
-        localStorage.setItem(`form_progress_${categoryId}`, JSON.stringify(progressData));
-        console.log("Progress saved to localStorage, moving to next step");
         
-        // Show progress saved toast
-        toast({
-          title: "Progress Saved",
-          description: "Your form progress has been saved locally.",
+        // Save locally
+        localStorage.setItem(`form_progress_${categoryId}`, JSON.stringify(progressData));
+        
+        // Save to database for admin tracking (with unique key to prevent duplicates)
+        saveIncompleteLeadMutation.mutate({
+          formData: updatedFormData,
+          contactInfo: contactData,
+          currentStep: newStep,
+          sessionId: `${categoryId}_${Date.now()}` // Unique session per category + timestamp
         });
+        
+        console.log("Progress saved both locally and to database");
         setCurrentStep(newStep);
         form.reset(); // Reset form for next step
       }

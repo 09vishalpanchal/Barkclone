@@ -557,44 +557,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Save incomplete lead data (step-by-step form saving)
+  // Save incomplete lead data with session-based deduplication
   app.post("/api/leads/incomplete", async (req, res) => {
     try {
-      const { contactInfo, formData, categoryId, leadId, currentStep, status = "incomplete", priority = "low" } = req.body;
+      const { contactInfo, formData, categoryId, currentStep, sessionId, status = "incomplete", priority = "low" } = req.body;
       
-      console.log("Incomplete lead request:", { leadId, categoryId, hasContactInfo: !!contactInfo });
+      console.log("Incomplete lead request:", { sessionId, categoryId, currentStep });
       
-      // Transform nested contactInfo to flat structure for consistency
+      // Transform nested contactInfo to flat structure
       const leadData = {
         categoryId,
-        customerName: contactInfo?.name || "N/A",
-        customerEmail: contactInfo?.email || "N/A", 
+        customerName: contactInfo?.name || "Form in Progress",
+        customerEmail: contactInfo?.email || "In Progress", 
         customerPhone: contactInfo?.phone || "",
-        location: contactInfo?.location || "",
+        location: contactInfo?.location || "Not specified",
         postcode: "",
         formData: formData || {},
         status,
         priority
       };
       
+      // Find existing incomplete lead by sessionId to prevent duplicates
+      const existingLeads = await storage.getLeads();
+      const existingLead = existingLeads.find(lead => 
+        lead.formData && 
+        typeof lead.formData === 'object' && 
+        'sessionId' in lead.formData && 
+        lead.formData.sessionId === sessionId &&
+        lead.status === 'incomplete'
+      );
+      
       let lead;
-      if (leadId) {
-        try {
-          // Always try to update existing lead first
-          console.log("Attempting to update existing lead:", leadId);
-          lead = await storage.updateLead(leadId, leadData);
-          console.log("Successfully updated lead:", leadId);
-        } catch (error) {
-          console.log("Update failed, lead not found:", leadId);
-          // If update fails, create new lead
-          lead = await storage.createLead(leadData);
-          console.log("Created new lead:", lead.id);
-        }
+      if (existingLead) {
+        // Update existing incomplete lead
+        console.log("Updating existing incomplete lead:", existingLead.id);
+        lead = await storage.updateLead(existingLead.id, {
+          ...leadData,
+          formData: { ...leadData.formData, sessionId, currentStep }
+        });
       } else {
         // Create new incomplete lead
-        console.log("Creating new incomplete lead");
-        lead = await storage.createLead(leadData);
-        console.log("Created new lead:", lead.id);
+        console.log("Creating new incomplete lead with sessionId:", sessionId);
+        lead = await storage.createLead({
+          ...leadData,
+          formData: { ...leadData.formData, sessionId, currentStep }
+        });
       }
       
       res.json(lead);
