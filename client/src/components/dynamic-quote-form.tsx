@@ -31,6 +31,7 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
     phone: "",
     location: ""
   });
+  const [leadId, setLeadId] = useState<string | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -145,27 +146,48 @@ export default function DynamicQuoteForm({ categoryId, categoryName, onClose, on
           categoryId,
           formData: data.formData,
           contactInfo: data.contactInfo,
+          leadId: leadId, // Include leadId for updates
           currentStep,
           status: "incomplete",
           priority: "low"
         }),
       });
     },
+    onSuccess: (response) => {
+      // Store lead ID for future updates if this is the first save
+      if (!leadId && response.id) {
+        setLeadId(response.id);
+      }
+    }
   });
 
   const handleNext = () => {
     form.handleSubmit((data) => {
       if (isContactStep) {
-        // Final submission
+        // Final submission - update existing lead to completed status
         const finalContactData = { ...contactData, ...data };
         setContactData(finalContactData);
-        submitLeadMutation.mutate({
-          categoryId,
-          formData,
-          contactInfo: finalContactData,
-          status: "new",
-          priority: "medium"
-        });
+        
+        if (leadId) {
+          // Update existing incomplete lead to completed
+          submitLeadMutation.mutate({
+            leadId,
+            categoryId,
+            formData,
+            contactInfo: finalContactData,
+            status: "new",
+            priority: "medium"
+          });
+        } else {
+          // Create new lead (fallback if no previous saves)
+          submitLeadMutation.mutate({
+            categoryId,
+            formData,
+            contactInfo: finalContactData,
+            status: "new",
+            priority: "medium"
+          });
+        }
       } else {
         // Save current step data and move to next
         const updatedFormData = { ...formData, ...data };

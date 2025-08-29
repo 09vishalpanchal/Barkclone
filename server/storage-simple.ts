@@ -2092,6 +2092,26 @@ export class SimpleStorage {
   async deleteContactLead(id: string): Promise<boolean> {
     return this.contactLeads.delete(id);
   }
+
+  // Clear duplicate leads (for testing)
+  async clearDuplicateLeads(): Promise<void> {
+    // Remove all incomplete leads and keep only completed ones
+    const uniqueLeads = new Map<string, Lead>();
+    
+    // First pass: collect completed leads
+    for (const lead of this.leads) {
+      if (lead.status === "new" || lead.status === "completed") {
+        const key = `${lead.customerEmail}-${lead.categoryId}`;
+        if (!uniqueLeads.has(key) || 
+            new Date(lead.createdAt).getTime() > new Date(uniqueLeads.get(key)!.createdAt).getTime()) {
+          uniqueLeads.set(key, lead);
+        }
+      }
+    }
+    
+    // Replace leads array with unique completed leads only
+    this.leads = Array.from(uniqueLeads.values());
+  }
 }
 
 export const storage = new SimpleStorage();

@@ -526,7 +526,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Leads API endpoints
   app.post("/api/leads", async (req, res) => {
     try {
-      const { contactInfo, formData, categoryId, status = "new", priority = "medium" } = req.body;
+      const { contactInfo, formData, categoryId, leadId, status = "new", priority = "medium" } = req.body;
       
       // Transform nested contactInfo to flat structure for consistency with admin panel
       const leadData = {
@@ -541,18 +541,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         priority
       };
       
-      const lead = await storage.createLead(leadData);
+      let lead;
+      if (leadId) {
+        // Update existing incomplete lead to completed status
+        lead = await storage.updateLead(leadId, leadData);
+      } else {
+        // Create new lead
+        lead = await storage.createLead(leadData);
+      }
+      
       res.json(lead);
     } catch (error) {
-      console.error("Error creating lead:", error);
-      res.status(500).json({ message: "Failed to create lead" });
+      console.error("Error creating/updating lead:", error);
+      res.status(500).json({ message: "Failed to process lead" });
     }
   });
 
   // Save incomplete lead data
   app.post("/api/leads/incomplete", async (req, res) => {
     try {
-      const { contactInfo, formData, categoryId } = req.body;
+      const { contactInfo, formData, categoryId, leadId } = req.body;
       
       // Transform nested contactInfo to flat structure for consistency
       const leadData = {
@@ -567,10 +575,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         priority: "medium"
       };
       
-      const lead = await storage.createLead(leadData);
+      let lead;
+      if (leadId) {
+        // Update existing lead
+        lead = await storage.updateLead(leadId, leadData);
+      } else {
+        // Create new lead and return ID for future updates
+        lead = await storage.createLead(leadData);
+      }
+      
       res.json(lead);
     } catch (error) {
-      console.error("Error creating incomplete lead:", error);
+      console.error("Error saving incomplete lead:", error);
       res.status(500).json({ message: "Failed to save progress" });
     }
   });
@@ -687,6 +703,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating lead:", error);
       res.status(500).json({ message: "Failed to update lead" });
+    }
+  });
+
+  // Clear duplicate leads (for testing - remove duplicate entries)
+  app.delete("/api/leads/clear-duplicates", async (req, res) => {
+    try {
+      await storage.clearDuplicateLeads();
+      res.json({ message: "Duplicate leads cleared" });
+    } catch (error) {
+      console.error("Error clearing duplicates:", error);
+      res.status(500).json({ message: "Failed to clear duplicates" });
     }
   });
 
