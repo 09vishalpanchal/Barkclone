@@ -3,6 +3,30 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Custom animations for review section */
+@keyframes fade-in-up {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.8s ease-out forwards;
+}
+
+.delay-200 {
+  animation-delay: 200ms;
+}
+
+.delay-400 {
+  animation-delay: 400ms;
+}
+
 :root {
   /* Bark.com inspired light design colors */
   --background: hsl(0, 0%, 100%);
