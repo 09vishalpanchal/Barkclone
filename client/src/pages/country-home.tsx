@@ -236,61 +236,60 @@ export default function CountryHome() {
         </div>
       </section>
 
-      {/* Featured Categories */}
-      {categories && categories.length > 0 && (
-        <section className="py-16 px-4 bg-white">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                Browse All Services
-              </h2>
-              <p className="text-gray-600">
-                Find professionals for any project, big or small
-              </p>
-            </div>
+      {/* Browse All Services - More Popular Categories */}
+      <section className="py-16 px-4 bg-gray-50">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">
+              Browse All Services
+            </h2>
+            <p className="text-gray-600">
+              Find professionals for any project, big or small
+            </p>
+          </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {categories.slice(0, 6).map((category) => (
-                <Card 
-                  key={category.id} 
-                  className="cursor-pointer hover:shadow-lg transition-shadow"
-                  onClick={() => setLocation(`/${country}/${category.slug}`)}
-                  data-testid={`category-card-${category.slug}`}
-                >
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-3">
-                      <h3 className="font-semibold text-gray-900">
-                        {category.name}
-                      </h3>
-                      <ArrowRight className="w-5 h-5 text-gray-400" />
-                    </div>
-                    <p className="text-gray-600 text-sm mb-3">
-                      {category.description || `Find professional ${category.name.toLowerCase()} services`}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {popularCategories.slice(12, 27).map((category) => (
+              <Card 
+                key={category.id} 
+                className="cursor-pointer hover:shadow-md transition-all duration-200 hover:border-primary/20 group"
+                onClick={() => setLocation(`/${country}/${category.slug}`)}
+                data-testid={`browse-service-${category.slug}`}
+              >
+                <CardContent className="p-4 h-32 flex flex-col justify-between">
+                  <div>
+                    <h3 className="text-base font-semibold text-gray-900 mb-1 group-hover:text-primary transition-colors">
+                      {category.name}
+                    </h3>
+                    <p className="text-gray-600 text-sm line-clamp-2">
+                      Find professional {category.name.toLowerCase()} services
                     </p>
-                    <div className="flex items-center text-sm text-gray-500">
-                      <MapPin className="w-4 h-4 mr-1" />
+                  </div>
+                  <div className="flex items-center justify-between mt-3">
+                    <div className="flex items-center text-green-600 text-sm">
+                      <MapPin className="w-3 h-3 mr-1" />
                       <span>Available in {countryInfo.name}</span>
                     </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-
-            {categories.length > 6 && (
-              <div className="text-center mt-8">
-                <Button 
-                  variant="outline" 
-                  onClick={() => setLocation(`/${country}/services`)}
-                  data-testid="button-view-all-services"
-                >
-                  View All Services
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-              </div>
-            )}
+                    <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-primary transition-colors" />
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
-        </section>
-      )}
+
+          <div className="text-center mt-8">
+            <Button 
+              onClick={() => setLocation(`/${country}/services`)}
+              variant="outline"
+              className="border-primary text-primary hover:bg-primary hover:text-white"
+              data-testid="view-all-services"
+            >
+              View All Services
+              <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
