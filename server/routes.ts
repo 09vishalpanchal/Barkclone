@@ -1,7 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage-simple";
-import { registerSimpleLeadsRoutes } from "./routes-simple";
 import { insertQuoteSchema, insertReviewSchema, localities, cities, serviceCategories, countries } from "@shared/schema";
 import { db } from "./db";
 import { z } from "zod";
@@ -413,7 +412,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(professional);
     } catch (error) {
       console.error("Error creating professional:", error);
-      res.status(500).json({ error: error instanceof Error ? error.message : "Unknown error" });
+      res.status(500).json({ error: error.message });
     }
   });
 
@@ -427,7 +426,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(professional);
     } catch (error) {
       console.error("Error updating professional:", error);
-      res.status(500).json({ error: error instanceof Error ? error.message : "Unknown error" });
+      res.status(500).json({ error: error.message });
     }
   });
 
@@ -441,7 +440,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Professional deleted successfully" });
     } catch (error) {
       console.error("Error deleting professional:", error);
-      res.status(500).json({ error: error instanceof Error ? error.message : "Unknown error" });
+      res.status(500).json({ error: error.message });
     }
   });
 
@@ -481,7 +480,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Dynamic form fields API endpoints
-  // Removed form-fields API routes - form generation functionality removed
+  app.get("/api/categories/:categoryId/form-fields", async (req, res) => {
+    try {
+      const fields = await storage.getLeadFormFieldsByCategory(req.params.categoryId);
+      res.json(fields);
+    } catch (error) {
+      console.error("Error fetching form fields:", error);
+      res.status(500).json({ message: "Failed to fetch form fields" });
+    }
+  });
+
+  app.post("/api/categories/:categoryId/form-fields", async (req, res) => {
+    try {
+      const field = await storage.createLeadFormField({
+        ...req.body,
+        categoryId: req.params.categoryId
+      });
+      res.json(field);
+    } catch (error) {
+      console.error("Error creating form field:", error);
+      res.status(500).json({ message: "Failed to create form field" });
+    }
+  });
+
+  app.patch("/api/form-fields/:id", async (req, res) => {
+    try {
+      const field = await storage.updateLeadFormField(req.params.id, req.body);
+      res.json(field);
+    } catch (error) {
+      console.error("Error updating form field:", error);
+      res.status(500).json({ message: "Failed to update form field" });
+    }
+  });
+
+  app.delete("/api/form-fields/:id", async (req, res) => {
+    try {
+      await storage.deleteLeadFormField(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting form field:", error);
+      res.status(500).json({ message: "Failed to delete form field" });
+    }
+  });
 
   // Leads API endpoints
   app.post("/api/leads", async (req, res) => {
@@ -577,7 +617,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/leads/:id", async (req, res) => {
     try {
       const { id } = req.params;
-      await storage.deleteLead(id);
+      const success = await storage.deleteLead(id);
+      if (!success) {
+        return res.status(404).json({ message: "Lead not found" });
+      }
       res.json({ message: "Lead deleted successfully" });
     } catch (error) {
       console.error("Error deleting lead:", error);
@@ -719,9 +762,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: "Failed to reseed data" });
     }
   });
-
-  // Register simple leads routes
-  registerSimpleLeadsRoutes(app);
 
   const httpServer = createServer(app);
   return httpServer;

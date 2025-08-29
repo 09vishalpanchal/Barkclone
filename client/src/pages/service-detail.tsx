@@ -5,9 +5,9 @@ import { MapPin, Star, Users, Clock, DollarSign } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-// Removed Dialog imports - using direct popup now
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Link } from "wouter";
-import SimpleContactForm from "@/components/simple-contact-form";
+import MultistepQuoteForm from "@/components/multistep-quote-form";
 
 export default function ServiceDetailPage() {
   const [match] = useRoute("/services/:category/:service?");
@@ -149,14 +149,27 @@ export default function ServiceDetailPage() {
                 </div>
               </div>
               <div className="mt-6 lg:mt-0">
-                <Button 
-                  onClick={() => setShowQuoteForm(true)}
-                  size="lg" 
-                  className="w-full lg:w-auto px-8 py-3 text-lg"
-                  data-testid="button-get-quotes"
-                >
-                  Get Free Quotes
-                </Button>
+                <Dialog open={showQuoteForm} onOpenChange={setShowQuoteForm}>
+                  <DialogTrigger asChild>
+                    <Button 
+                      size="lg" 
+                      className="w-full lg:w-auto px-8 py-3 text-lg"
+                      data-testid="button-get-quotes"
+                    >
+                      Get Free Quotes
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
+                      <DialogTitle className="text-2xl">Get Quotes for {serviceDetails.name}</DialogTitle>
+                    </DialogHeader>
+                    <MultistepQuoteForm
+                      serviceName={serviceDetails.name}
+                      serviceCategory={serviceSlug || "general"}
+                      onSuccess={() => setShowQuoteForm(false)}
+                    />
+                  </DialogContent>
+                </Dialog>
               </div>
             </div>
           </div>
@@ -354,14 +367,6 @@ export default function ServiceDetailPage() {
           </div>
         </div>
       </div>
-
-      {showQuoteForm && (
-        <SimpleContactForm
-          categoryName={serviceDetails.name}
-          onClose={() => setShowQuoteForm(false)}
-          onComplete={() => setShowQuoteForm(false)}
-        />
-      )}
     </div>
   );
 }
