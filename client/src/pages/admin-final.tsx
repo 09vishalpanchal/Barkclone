@@ -1747,7 +1747,6 @@ export default function AdminFinal() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Customer</TableHead>
-                    <TableHead>Service</TableHead>
                     <TableHead>Rating</TableHead>
                     <TableHead>Country</TableHead>
                     <TableHead>Category</TableHead>
@@ -1765,15 +1764,7 @@ export default function AdminFinal() {
                     return (
                       <TableRow key={review.id} data-testid={`row-review-${review.id}`}>
                         <TableCell>
-                          <div>
-                            <p className="font-medium text-gray-900">{review.customerName}</p>
-                            {review.customerLocation && (
-                              <p className="text-sm text-gray-500">{review.customerLocation}</p>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <p className="font-medium">{review.serviceName}</p>
+                          <p className="font-medium text-gray-900">{review.customerName}</p>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center space-x-1">
@@ -2909,10 +2900,8 @@ function SimpleReviewForm({
 }) {
   const [formData, setFormData] = useState({
     customerName: review?.customerName || '',
-    customerLocation: review?.customerLocation || '',
     rating: review?.rating || 5,
     reviewText: review?.reviewText || '',
-    serviceName: review?.serviceName || '',
     countryId: review?.countryId || '',
     categoryId: review?.categoryIds && review.categoryIds.length > 0 ? review.categoryIds[0] : '',
     isActive: review?.isActive ?? true,
@@ -2924,10 +2913,8 @@ function SimpleReviewForm({
     if (review) {
       setFormData({
         customerName: review.customerName || '',
-        customerLocation: review.customerLocation || '',
         rating: review.rating || 5,
         reviewText: review.reviewText || '',
-        serviceName: review.serviceName || '',
         countryId: review.countryId || '',
         categoryId: review.categoryIds && review.categoryIds.length > 0 ? review.categoryIds[0] : '',
         isActive: review.isActive ?? true,
@@ -2975,28 +2962,6 @@ function SimpleReviewForm({
             onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
             required
             data-testid="input-customer-name"
-          />
-        </div>
-        <div>
-          <Label htmlFor="customerLocation">Customer Location</Label>
-          <Input
-            id="customerLocation"
-            value={formData.customerLocation}
-            onChange={(e) => setFormData({ ...formData, customerLocation: e.target.value })}
-            data-testid="input-customer-location"
-          />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="serviceName">Service Name *</Label>
-          <Input
-            id="serviceName"
-            value={formData.serviceName}
-            onChange={(e) => setFormData({ ...formData, serviceName: e.target.value })}
-            required
-            data-testid="input-service-name"
           />
         </div>
         <div>

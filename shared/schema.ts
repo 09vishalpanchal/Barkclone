@@ -199,10 +199,8 @@ export type InsertContactLead = typeof contactLeads.$inferInsert;
 export const reviews = pgTable("reviews", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   customerName: varchar("customer_name").notNull(),
-  customerLocation: varchar("customer_location"),
   rating: integer("rating").notNull(), // 1-5 stars
   reviewText: text("review_text").notNull(),
-  serviceName: varchar("service_name").notNull(),
   
   // Display settings
   countryId: varchar("country_id").references(() => countries.id),

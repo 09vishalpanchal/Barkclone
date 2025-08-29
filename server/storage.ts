@@ -264,8 +264,8 @@ export class DatabaseStorage implements IStorage {
     try {
       // Use raw SQL to avoid Drizzle issues with array fields
       const result = await db.execute(sql`
-        SELECT id, customer_name, customer_location, rating, review_text, 
-               service_name, country_id, category_ids, position, is_active, 
+        SELECT id, customer_name, rating, review_text, 
+               country_id, category_ids, position, is_active, 
                created_at, updated_at
         FROM reviews 
         ORDER BY created_at DESC
@@ -274,10 +274,8 @@ export class DatabaseStorage implements IStorage {
       return result.rows.map((row: any) => ({
         id: row.id,
         customerName: row.customer_name,
-        customerLocation: row.customer_location,
         rating: row.rating,
         reviewText: row.review_text,
-        serviceName: row.service_name,
         countryId: row.country_id,
         categoryIds: row.category_ids,
         position: row.position,
