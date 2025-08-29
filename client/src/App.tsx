@@ -15,7 +15,7 @@ import PrivacyPolicy from "@/pages/privacy-policy";
 import TermsOfService from "@/pages/terms-of-service";
 
 import Contact from "@/pages/contact";
-// Removed unused professional pages - focusing on lead generation only
+import JoinProfessional from "@/pages/join-professional";
 import LocationPage from "@/pages/location";
 import ServiceDetailPage from "@/pages/service-detail";
 import CategoryCityPage from "@/pages/category-city";
@@ -88,6 +88,9 @@ function Router() {
         
         <Route path="/contact" component={() => (
           <div><Header /><Contact /><Footer /></div>
+        )} />
+        <Route path="/join-professional" component={() => (
+          <div><JoinProfessional /><Footer /></div>
         )} />
         
         <Route component={() => (

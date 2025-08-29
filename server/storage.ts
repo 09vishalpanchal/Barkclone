@@ -3,6 +3,8 @@ import {
   type InsertUser,
   type ServiceCategory,
   type InsertServiceCategory,
+  type Professional,
+  type InsertProfessional,
   type Country,
   type InsertCountry,
   type City,
@@ -11,6 +13,7 @@ import {
   type InsertLocality,
   users,
   serviceCategories,
+  professionals,
   countries,
   cities,
   localities
@@ -47,7 +50,18 @@ export interface IStorage {
   getServiceCategoryBySlug(slug: string): Promise<ServiceCategory | undefined>;
   createServiceCategory(category: InsertServiceCategory): Promise<ServiceCategory>;
   
-  // Removed Lead Form Fields - using static contact form only
+  // Professionals
+  getProfessionals(): Promise<Professional[]>;
+  getProfessional(id: string): Promise<Professional | undefined>;
+  createProfessional(professional: InsertProfessional): Promise<Professional>;
+  updateProfessional(id: string, updates: Partial<Professional>): Promise<Professional | undefined>;
+  deleteProfessional(id: string): Promise<boolean>;
+  
+  // Leads
+  getLeads(): Promise<any[]>;
+  createLead(lead: any): Promise<any>;
+  updateLead(id: string, updates: any): Promise<any>;
+  deleteLead(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -139,7 +153,51 @@ export class DatabaseStorage implements IStorage {
     return updated;
   }
 
-  // Removed professional operations - focusing on lead generation only
+  // Professional operations
+  async getProfessionals(): Promise<Professional[]> {
+    return await db.select().from(professionals).orderBy(desc(professionals.createdAt));
+  }
+
+  async getProfessional(id: string): Promise<Professional | undefined> {
+    const [professional] = await db.select().from(professionals).where(eq(professionals.id, id));
+    return professional;
+  }
+
+  async createProfessional(professionalData: InsertProfessional): Promise<Professional> {
+    const [professional] = await db.insert(professionals).values(professionalData).returning();
+    return professional;
+  }
+
+  async updateProfessional(id: string, updates: Partial<Professional>): Promise<Professional | undefined> {
+    const [updated] = await db.update(professionals).set({ ...updates, updatedAt: new Date() }).where(eq(professionals.id, id)).returning();
+    return updated;
+  }
+
+  async deleteProfessional(id: string): Promise<boolean> {
+    const result = await db.delete(professionals).where(eq(professionals.id, id));
+    return result.rowCount > 0;
+  }
+
+  // Leads operations  
+  async getLeads(): Promise<any[]> {
+    // Return empty array for now since leads table structure needs updating
+    return [];
+  }
+
+  async createLead(lead: any): Promise<any> {
+    // Placeholder for lead creation
+    return { id: "temp", ...lead };
+  }
+
+  async updateLead(id: string, updates: any): Promise<any> {
+    // Placeholder for lead updates
+    return { id, ...updates };
+  }
+
+  async deleteLead(id: string): Promise<boolean> {
+    // Placeholder for lead deletion
+    return true;
+  }
 
   // Service Categories  
   async getServiceCategories(): Promise<ServiceCategory[]> {

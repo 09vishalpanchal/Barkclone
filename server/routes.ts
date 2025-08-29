@@ -557,10 +557,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin - Professionals management (returning empty array)
+  // Admin - Professionals management
   app.get('/api/admin/professionals', async (req, res) => {
-    // Return empty array since we removed professionals functionality
-    res.json([]);
+    try {
+      const professionals = await storage.getProfessionals();
+      res.json(professionals);
+    } catch (error) {
+      console.error("Error fetching professionals:", error);
+      res.status(500).json({ message: "Failed to fetch professionals" });
+    }
+  });
+
+  app.post('/api/admin/professionals', async (req, res) => {
+    try {
+      const professional = await storage.createProfessional(req.body);
+      res.json(professional);
+    } catch (error) {
+      console.error("Error creating professional:", error);
+      res.status(500).json({ message: "Failed to create professional" });
+    }
+  });
+
+  app.put('/api/admin/professionals/:id', async (req, res) => {
+    try {
+      const professional = await storage.updateProfessional(req.params.id, req.body);
+      if (!professional) {
+        return res.status(404).json({ message: "Professional not found" });
+      }
+      res.json(professional);
+    } catch (error) {
+      console.error("Error updating professional:", error);
+      res.status(500).json({ message: "Failed to update professional" });
+    }
+  });
+
+  app.delete('/api/admin/professionals/:id', async (req, res) => {
+    try {
+      const success = await storage.deleteProfessional(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Professional not found" });
+      }
+      res.json({ message: "Professional deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting professional:", error);
+      res.status(500).json({ message: "Failed to delete professional" });
+    }
+  });
+
+  // Professional registration endpoint
+  app.post('/api/register-professional', async (req, res) => {
+    try {
+      const professional = await storage.createProfessional(req.body);
+      res.json(professional);
+    } catch (error) {
+      console.error("Error registering professional:", error);
+      res.status(500).json({ message: "Failed to register professional" });
+    }
   });
 
   // Admin - Get leads for popup forms
