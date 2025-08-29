@@ -523,28 +523,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Advanced form fields API endpoints with conditional logic
-  app.get("/api/categories/:categoryId/advanced-form-fields", async (req, res) => {
-    try {
-      const fields = await storage.getAdvancedFormFields(req.params.categoryId);
-      res.json(fields);
-    } catch (error) {
-      console.error("Error fetching advanced form fields:", error);
-      res.status(500).json({ message: "Failed to fetch advanced form fields" });
-    }
-  });
-
-  app.post("/api/categories/:categoryId/advanced-form-fields", async (req, res) => {
-    try {
-      const { fields } = req.body;
-      const savedFields = await storage.saveAdvancedFormFields(req.params.categoryId, fields);
-      res.json(savedFields);
-    } catch (error) {
-      console.error("Error saving advanced form fields:", error);
-      res.status(500).json({ message: "Failed to save advanced form fields" });
-    }
-  });
-
   // Leads API endpoints
   app.post("/api/leads", async (req, res) => {
     try {

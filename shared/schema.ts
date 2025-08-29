@@ -103,33 +103,19 @@ export const quotes = pgTable("quotes", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Enhanced lead form fields with conditional logic
+// Lead form fields configuration table
 export const leadFormFields = pgTable("lead_form_fields", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   categoryId: varchar("category_id").references(() => serviceCategories.id).notNull(),
-  fieldType: varchar("field_type").notNull(), // text, email, phone, select, checkbox, radio, textarea, postcode
+  fieldType: varchar("field_type").notNull(), // text, email, phone, select, checkbox, radio, textarea
   fieldName: varchar("field_name").notNull(),
   label: varchar("label").notNull(),
-  labelExtra: text("label_extra"), // Additional help text
   placeholder: varchar("placeholder"),
   required: boolean("required").default(false),
-  options: jsonb("options").$type<Array<{id: string, label: string, tags?: string[]}>>().default([]),
+  options: jsonb("options").$type<string[]>().default([]), // For select, checkbox, radio fields
   stepNumber: integer("step_number").default(1),
   orderIndex: integer("order_index").default(0),
   isActive: boolean("is_active").default(true),
-  isConditional: boolean("is_conditional").default(false), // Whether this field shows conditionally
-  rules: jsonb("rules").$type<Array<{
-    condition: string; // Field value that triggers this rule
-    action: 'show_question' | 'hide_question' | 'append_question'; // What happens when condition is met
-    target: string; // Field ID affected by this rule
-    value?: string; // Optional value for more complex conditions
-  }>>().default([]),
-  validation: jsonb("validation").$type<{
-    minLength?: number;
-    maxLength?: number;
-    pattern?: string;
-    customMessage?: string;
-  }>(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

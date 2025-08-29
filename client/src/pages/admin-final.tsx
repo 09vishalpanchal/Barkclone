@@ -20,7 +20,7 @@ import {
   Plus, Edit, Trash2, MapPin, Settings, ArrowLeft, ChevronRight, 
   BarChart3, User, LogOut, Lock, Home, Menu, X, FileText, ChevronDown, ChevronUp,
   Users, Bell, CreditCard, Filter, TrendingUp, Clock, MessageSquare, Mail, Smartphone,
-  ArrowUpDown, ArrowUp, ArrowDown, Search, Eye, UserCheck, Zap
+  ArrowUpDown, ArrowUp, ArrowDown, Search, Eye, UserCheck
 } from "lucide-react";
 import type { 
   ServiceCategory, 
@@ -37,7 +37,6 @@ type ViewState =
   | { type: 'localities'; cityId: string; cityName: string }
   | { type: 'parent-categories' }
   | { type: 'child-categories'; parentId: string; parentName: string }
-  | { type: 'advanced-forms' }
   | { type: 'leads'; categoryId?: string; categoryName?: string }
   | { type: 'contact-leads' }
   | { type: 'professionals' }
@@ -49,7 +48,6 @@ const sidebarItems = [
   { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
   { id: 'locations', label: 'Locations', icon: MapPin },
   { id: 'categories', label: 'Categories', icon: Settings },
-  { id: 'advanced-forms', label: 'Advanced Forms', icon: Zap },
   { id: 'leads', label: 'Popup Leads', icon: FileText },
   { id: 'contact-leads', label: 'Contact Leads', icon: MessageSquare },
   { id: 'professionals', label: 'Professionals', icon: Users },
