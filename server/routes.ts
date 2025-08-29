@@ -548,6 +548,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get all leads for admin panel
+  app.get("/api/leads", async (req, res) => {
+    try {
+      const leads = await storage.getLeads();
+      res.json(leads);
+    } catch (error) {
+      console.error("Error fetching leads:", error);
+      res.status(500).json({ message: "Failed to fetch leads" });
+    }
+  });
+
   app.get("/api/admin/leads", async (req, res) => {
     try {
       const leads = await storage.getLeads();

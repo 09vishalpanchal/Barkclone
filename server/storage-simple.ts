@@ -42,6 +42,7 @@ export class SimpleStorage {
     this.initializeData();
     this.seedFormFields();
     this.seedProfessionals();
+    this.seedSampleLeads();
   }
 
   private initializeData() {
@@ -1875,6 +1876,115 @@ export class SimpleStorage {
     };
 
     return this.leads[leadIndex];
+  }
+
+  // Seed sample leads for testing
+  private seedSampleLeads() {
+    // Get some category IDs for realistic leads
+    const plumbingCategory = Array.from(this.serviceCategories.values())
+      .find(cat => cat.name.toLowerCase().includes('plumbing'));
+    const electricalCategory = Array.from(this.serviceCategories.values())
+      .find(cat => cat.name.toLowerCase().includes('electrical'));
+    
+    if (plumbingCategory) {
+      this.leads.push({
+        id: randomUUID(),
+        categoryId: plumbingCategory.id,
+        customerName: "Sarah Johnson",
+        customerEmail: "sarah.johnson@email.com",
+        customerPhone: "+44 20 7946 0958",
+        location: "Manchester",
+        postcode: "M1 1AA",
+        formData: {
+          service_type: ["Fix leak", "Pipe repair/replacement"],
+          urgency: "Normal (within 1 week)",
+          description: "Kitchen sink has been leaking for a few days. Need professional plumber to assess and fix the issue."
+        },
+        status: "completed",
+        createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
+        updatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000)
+      });
+
+      this.leads.push({
+        id: randomUUID(),
+        categoryId: plumbingCategory.id,
+        customerName: "Michael Brown",
+        customerEmail: "m.brown@example.com",
+        customerPhone: "+44 161 496 0123",
+        location: "London",
+        postcode: "SW1A 1AA",
+        formData: {
+          service_type: ["Unclog drain"],
+          urgency: "Emergency (within 24 hours)",
+          description: "Bathroom drain completely blocked, water not draining at all."
+        },
+        status: "incomplete",
+        createdAt: new Date(Date.now() - 4 * 60 * 60 * 1000), // 4 hours ago
+        updatedAt: new Date(Date.now() - 4 * 60 * 60 * 1000)
+      });
+    }
+    
+    if (electricalCategory) {
+      this.leads.push({
+        id: randomUUID(),
+        categoryId: electricalCategory.id,
+        customerName: "Emma Wilson",
+        customerEmail: "emma.wilson@gmail.com",
+        customerPhone: "+44 20 8123 4567",
+        location: "Birmingham",
+        postcode: "B1 1TT",
+        formData: {
+          service_type: "Light fixture installation",
+          property_type: "Residential home",
+          description: "Need to install 3 ceiling lights in newly renovated living room."
+        },
+        status: "completed",
+        createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000), // 1 day ago
+        updatedAt: new Date(Date.now() - 24 * 60 * 60 * 1000)
+      });
+
+      this.leads.push({
+        id: randomUUID(),
+        categoryId: electricalCategory.id,
+        customerName: "David Thompson",
+        customerEmail: "david.t@outlook.com",
+        customerPhone: "+44 113 496 7890",
+        location: "Leeds",
+        postcode: "LS1 3EX",
+        formData: {
+          service_type: "Outlet/switch installation",
+          property_type: "Apartment/condo",
+          description: "Need additional power outlets installed in home office area."
+        },
+        status: "completed",
+        createdAt: new Date(Date.now() - 6 * 60 * 60 * 1000), // 6 hours ago
+        updatedAt: new Date(Date.now() - 6 * 60 * 60 * 1000)
+      });
+    }
+
+    // Add a lead from the handyman category
+    const handymanCategory = Array.from(this.serviceCategories.values())
+      .find(cat => cat.name.toLowerCase().includes('handyman'));
+    
+    if (handymanCategory) {
+      this.leads.push({
+        id: randomUUID(),
+        categoryId: handymanCategory.id,
+        customerName: "Lisa Anderson",
+        customerEmail: "lisa.anderson@email.co.uk",
+        customerPhone: "+44 20 7123 9876",
+        location: "Edinburgh",
+        postcode: "EH1 1YZ",
+        formData: {
+          services_needed: ["Furniture assembly", "Wall mounting (TV, shelves)"],
+          description: "Need help assembling IKEA wardrobe and mounting 55-inch TV on wall.",
+          preferred_time: "Weekends preferred"
+        },
+        status: "incomplete",
+        createdAt: new Date(Date.now() - 30 * 60 * 1000), // 30 minutes ago
+        updatedAt: new Date(Date.now() - 30 * 60 * 1000)
+      });
+    }
   }
 
   // Seed sample form fields for testing
