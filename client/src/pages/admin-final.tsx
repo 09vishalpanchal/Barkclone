@@ -16,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { useForm } from "react-hook-form";
 import { RichTextEditor } from "@/components/rich-text-editor";
+import AutoFormGenerator from "@/components/auto-form-generator";
 import { 
   Plus, Edit, Trash2, MapPin, Settings, ArrowLeft, ChevronRight, 
   BarChart3, User, LogOut, Lock, Home, Menu, X, FileText, ChevronDown, ChevronUp,
@@ -2499,6 +2500,14 @@ export default function AdminFinal() {
             </p>
           </DialogHeader>
           
+          {/* Auto Form Generator */}
+          <div className="mb-6">
+            <AutoFormGenerator 
+              categoryId={leadFormDialog.categoryId} 
+              categoryName={leadFormDialog.categoryName} 
+            />
+          </div>
+
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[70vh]">
             {/* Left Side - Form Fields Builder */}
             <div className="space-y-4 overflow-y-auto pr-4">

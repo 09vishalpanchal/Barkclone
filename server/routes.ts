@@ -1,11 +1,14 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage-simple";
+import { setupAutoFormRoutes } from "./auto-form-api";
 import { insertQuoteSchema, insertReviewSchema, localities, cities, serviceCategories, countries } from "@shared/schema";
 import { db } from "./db";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Setup auto form generation routes
+  setupAutoFormRoutes(app, storage);
   // Service Categories
   app.get("/api/categories", async (_req, res) => {
     try {

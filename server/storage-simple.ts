@@ -23,6 +23,7 @@ import {
   type InsertLead,
 } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { FormGenerator } from "./form-generator";
 
 // Simple in-memory storage for demonstration
 export class SimpleStorage {
@@ -1808,6 +1809,10 @@ export class SimpleStorage {
 
     this.leadFormFields.push(field);
     return field;
+  }
+
+  async clearLeadFormFields(categoryId: string): Promise<void> {
+    this.leadFormFields = this.leadFormFields.filter(field => field.categoryId !== categoryId);
   }
 
   async getLeadFormFieldsByCategory(categoryId: string): Promise<LeadFormField[]> {
