@@ -3,6 +3,8 @@
 BarkClone is a service marketplace platform that connects customers with local service professionals across multiple categories. The platform allows customers to search for professionals, request quotes, and leave reviews, while enabling service providers to showcase their services and manage their business profiles. It's built as a full-stack web application with a modern React frontend and Express.js backend.
 
 ## Recent Changes (August 29, 2025)
+- **Database Cleanup**: Removed all category and subcategory data from the database per user request
+  - Cleared service_categories table to allow fresh category structure setup
 - **Completed Lead Form Removal**: Successfully removed all lead form functionality from admin panel per user request
   - Completely removed popup leads section including renderLeads function, dashboard stats, menu items, and all related components
   - Removed "Manage Lead Form" functionality from admin category and subcategory sections including buttons and dialog components
