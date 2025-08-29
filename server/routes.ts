@@ -460,15 +460,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const query = req.params.query.toLowerCase();
       const categories = await storage.getServiceCategories();
       
-      // Filter categories that match the query and are active
+      // Filter categories that match the query, are active, AND have a parent (subcategories only)
       const suggestions = categories
-        .filter(cat => cat.isActive && cat.name.toLowerCase().includes(query))
+        .filter(cat => 
+          cat.isActive && 
+          cat.parentId && // Only include subcategories (categories with parents)
+          cat.name.toLowerCase().includes(query)
+        )
         .map(cat => ({
           id: cat.id,
           name: cat.name,
           type: "service",
-          category: cat.parentId ? "Subcategory" : "Main Category",
-          parentName: cat.parentId ? categories.find(p => p.id === cat.parentId)?.name : null
+          category: "Subcategory",
+          parentName: categories.find(p => p.id === cat.parentId)?.name || null
         }))
         .slice(0, 6);
       
