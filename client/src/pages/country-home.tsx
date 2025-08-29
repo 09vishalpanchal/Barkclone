@@ -29,7 +29,7 @@ export default function CountryHome() {
   const { currentCountry, supportedCountries } = useCountryDetection();
   const [, setLocation] = useLocation();
 
-  // Get popular services
+  // Get all categories
   const { data: categories = [] } = useQuery<Array<{
     id: string;
     name: string;
@@ -37,6 +37,17 @@ export default function CountryHome() {
     description?: string;
   }>>({
     queryKey: ["/api/categories"]
+  });
+
+  // Get popular categories (limit to 9)
+  const { data: popularCategories = [] } = useQuery<Array<{
+    id: string;
+    name: string;
+    slug: string;
+    description?: string;
+    isPopular: boolean;
+  }>>({
+    queryKey: ["/api/categories/popular"]
   });
 
   // Verify country exists
@@ -49,20 +60,38 @@ export default function CountryHome() {
     }
   }, [country, countryInfo, setLocation]);
 
-  // Popular service categories with icons
-  const popularServices = [
-    { name: "Home Improvement", icon: HomeIcon, color: "bg-blue-100 text-blue-700", category: "home" },
-    { name: "Handyman", icon: Wrench, color: "bg-green-100 text-green-700", category: "handyman" },
-    { name: "Health & Wellness", icon: Heart, color: "bg-pink-100 text-pink-700", category: "health" },
-    { name: "Business Services", icon: Briefcase, color: "bg-purple-100 text-purple-700", category: "business" },
-    { name: "Tutoring", icon: GraduationCap, color: "bg-orange-100 text-orange-700", category: "education" },
-    { name: "Automotive", icon: Car, color: "bg-red-100 text-red-700", category: "automotive" },
-    { name: "Design", icon: Palette, color: "bg-yellow-100 text-yellow-700", category: "design" },
-    { name: "Music Lessons", icon: Music, color: "bg-indigo-100 text-indigo-700", category: "music" }
-  ];
+  // Icon mapping for categories
+  const getServiceIcon = (categoryName: string) => {
+    const name = categoryName.toLowerCase();
+    if (name.includes('home') || name.includes('house') || name.includes('property')) return HomeIcon;
+    if (name.includes('handyman') || name.includes('repair') || name.includes('maintenance')) return Wrench;
+    if (name.includes('health') || name.includes('wellness') || name.includes('fitness') || name.includes('personal training')) return Heart;
+    if (name.includes('business') || name.includes('office') || name.includes('professional')) return Briefcase;
+    if (name.includes('tutor') || name.includes('lesson') || name.includes('education') || name.includes('academic')) return GraduationCap;
+    if (name.includes('car') || name.includes('automotive') || name.includes('vehicle')) return Car;
+    if (name.includes('design') || name.includes('creative') || name.includes('art')) return Palette;
+    if (name.includes('music') || name.includes('audio') || name.includes('sound')) return Music;
+    return Briefcase; // Default icon
+  };
 
-  const handleServiceClick = (categoryName: string) => {
-    setLocation(`/${country}/${categoryName.toLowerCase().replace(/\s+/g, '-')}`);
+  // Color mapping for categories
+  const getServiceColor = (index: number) => {
+    const colors = [
+      "bg-blue-100 text-blue-700",
+      "bg-green-100 text-green-700", 
+      "bg-pink-100 text-pink-700",
+      "bg-purple-100 text-purple-700",
+      "bg-orange-100 text-orange-700",
+      "bg-red-100 text-red-700",
+      "bg-yellow-100 text-yellow-700",
+      "bg-indigo-100 text-indigo-700",
+      "bg-teal-100 text-teal-700"
+    ];
+    return colors[index % colors.length];
+  };
+
+  const handleServiceClick = (categorySlug: string) => {
+    setLocation(`/${country}/${categorySlug}`);
   };
 
   if (!countryInfo) {
@@ -132,22 +161,23 @@ export default function CountryHome() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {popularServices.map((service, index) => {
-              const IconComponent = service.icon;
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            {popularCategories.slice(0, 9).map((category, index) => {
+              const IconComponent = getServiceIcon(category.name);
+              const colorClass = getServiceColor(index);
               return (
                 <Card 
-                  key={index} 
+                  key={category.id} 
                   className="cursor-pointer hover:shadow-lg transition-shadow"
-                  onClick={() => handleServiceClick(service.name)}
-                  data-testid={`service-card-${service.category}`}
+                  onClick={() => handleServiceClick(category.slug)}
+                  data-testid={`service-card-${category.slug}`}
                 >
                   <CardContent className="p-6 text-center">
-                    <div className={`w-12 h-12 rounded-lg ${service.color} flex items-center justify-center mx-auto mb-3`}>
+                    <div className={`w-12 h-12 rounded-lg ${colorClass} flex items-center justify-center mx-auto mb-3`}>
                       <IconComponent className="w-6 h-6" />
                     </div>
                     <h3 className="font-semibold text-gray-900 text-sm">
-                      {service.name}
+                      {category.name}
                     </h3>
                   </CardContent>
                 </Card>
