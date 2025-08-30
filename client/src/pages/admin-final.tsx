@@ -3281,7 +3281,7 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
       delete businessData.id;
     }
     
-    console.log('Business form data being submitted:', businessData);
+
     onSave(businessData);
   };
 
@@ -3325,8 +3325,8 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
   
   // Filter categories based on search term
   const filteredCategories = React.useMemo(() => {
-    if (!categorySearchTerm) {
-      return childCategories; // Show all child categories when no search term
+    if (!categorySearchTerm || categorySearchTerm.trim().length === 0) {
+      return []; // Show no categories until user starts typing
     }
     
     const searchLower = categorySearchTerm.toLowerCase();
@@ -3525,9 +3525,9 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
 
         {/* Filtered Categories Display */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-64 overflow-y-auto border rounded-lg p-4">
-          {!categorySearchTerm && childCategories.length === 0 && (
+          {!categorySearchTerm && (
             <div className="text-center text-gray-500 py-4 col-span-full">
-              Loading categories...
+              Start typing to search from {childCategories.length} available categories...
             </div>
           )}
           {filteredCategories.map((category) => {
@@ -3552,14 +3552,9 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
               </div>
             );
           })}
-          {filteredCategories.length === 0 && categorySearchTerm && childCategories.length > 0 && (
+          {filteredCategories.length === 0 && categorySearchTerm && categorySearchTerm.trim().length > 0 && (
             <div className="text-center text-gray-500 py-4 col-span-full">
               No categories found matching "{categorySearchTerm}"
-            </div>
-          )}
-          {!categorySearchTerm && childCategories.length > 0 && filteredCategories.length === 0 && (
-            <div className="text-center text-gray-500 py-4 col-span-full">
-              Start typing to search categories...
             </div>
           )}
         </div>
