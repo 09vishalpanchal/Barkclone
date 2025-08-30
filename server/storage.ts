@@ -65,6 +65,7 @@ export interface IStorage {
   // Reviews
   getReviews(): Promise<Review[]>;
   getReview(id: string): Promise<Review | undefined>;
+  getReviewsByCity(cityId: string, limit?: number): Promise<Review[]>;
   getReviewsByCountry(countryId: string, limit?: number): Promise<Review[]>;
   getReviewsByCategory(categoryId: string, countryId?: string, limit?: number): Promise<Review[]>;
   getReviewsByCategoryAndCountry(categoryId: string, countryId: string, limit?: number): Promise<Review[]>;
@@ -278,6 +279,39 @@ export class DatabaseStorage implements IStorage {
   async getReview(id: string): Promise<Review | undefined> {
     const [review] = await db.select().from(reviews).where(eq(reviews.id, id));
     return review;
+  }
+
+  async getReviewsByCity(cityId: string, limit: number = 10): Promise<Review[]> {
+    try {
+      // Get reviews from cities in the same country as the selected city
+      const result = await db.execute(sql`
+        SELECT r.id, r.customer_name, r.rating, r.review_text, 
+               r.country_id, r.category_ids, r.position, r.is_active, 
+               r.created_at, r.updated_at, c.name as customer_name
+        FROM reviews r
+        JOIN cities ci ON r.country_id = ci.country_id
+        WHERE ci.id = ${cityId} AND r.is_active = true
+        ORDER BY r.created_at DESC
+        LIMIT ${limit}
+      `);
+      
+      return result.rows.map((row: any) => ({
+        id: row.id,
+        customerName: row.customer_name,
+        rating: row.rating,
+        reviewText: row.review_text,
+        comment: row.review_text, // Alias for compatibility
+        countryId: row.country_id,
+        categoryIds: row.category_ids,
+        position: row.position,
+        isActive: row.is_active,
+        createdAt: new Date(row.created_at),
+        updatedAt: new Date(row.updated_at),
+      }));
+    } catch (error) {
+      console.error("Error fetching reviews by city:", error);
+      return [];
+    }
   }
 
   async getReviewsByCountry(countryId: string, limit: number = 10): Promise<Review[]> {

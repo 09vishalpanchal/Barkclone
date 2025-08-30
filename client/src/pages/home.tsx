@@ -1,15 +1,34 @@
 import { useSEO, generateOrganizationSchema } from "@/hooks/useSEO";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowRight, CheckCircle, Star, Users, Globe, Shield } from "lucide-react";
+import { ArrowRight, CheckCircle, Star, Users, Globe, Shield, MapPin } from "lucide-react";
 import { Link } from "wouter";
+import { useLocationDetection } from "@/hooks/useLocationDetection";
+import { useQuery } from "@tanstack/react-query";
 
 export default function Home() {
+  const { selectedCity } = useLocationDetection();
+  
+  // Fetch location-specific data based on selected city
+  const { data: cityReviews = [] } = useQuery<any[]>({
+    queryKey: ["/api/reviews/city", selectedCity?.id],
+    enabled: !!selectedCity?.id,
+    staleTime: 30 * 60 * 1000,
+  });
+
+  const { data: popularCategories = [] } = useQuery<any[]>({
+    queryKey: ["/api/categories/popular"],
+    staleTime: 30 * 60 * 1000,
+  });
+
   useSEO({
-    title: "BarkClone - Find Local Professional Services",
-    description: "Connect with trusted local professionals for any service. Get free quotes, read reviews, and hire verified experts in your area.",
-    keywords: "local services, professionals, quotes, reviews, home improvement, business services",
-    structuredData: [generateOrganizationSchema()]
+    title: selectedCity 
+      ? `Find Local Professional Services in ${selectedCity.name} - BarkClone`
+      : "BarkClone - Find Local Professional Services",
+    description: selectedCity
+      ? `Connect with trusted local professionals in ${selectedCity.name}. Get free quotes, read reviews, and hire verified experts in your area.`
+      : "Connect with trusted local professionals for any service. Get free quotes, read reviews, and hire verified experts in your area.",
+    keywords: `local services, professionals, quotes, reviews, home improvement, business services${selectedCity ? `, ${selectedCity.name}` : ''}`
   });
 
   return (
@@ -19,14 +38,25 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center space-y-8">
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-gray-900 leading-tight">
-              Find Local
-              <span className="block bg-gradient-to-r from-primary to-blue-600 bg-clip-text text-transparent">
-                Professional Services
-              </span>
+              Find Local Professionals
+              {selectedCity && (
+                <span className="block bg-gradient-to-r from-primary to-blue-600 bg-clip-text text-transparent flex items-center justify-center gap-2 mt-2">
+                  <MapPin className="w-8 h-8 md:w-12 md:h-12" />
+                  in {selectedCity.name}
+                </span>
+              )}
+              {!selectedCity && (
+                <span className="block bg-gradient-to-r from-primary to-blue-600 bg-clip-text text-transparent">
+                  Near You
+                </span>
+              )}
             </h1>
             
             <p className="text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto">
-              Connect with trusted local professionals for any service. Get free quotes, read reviews, and hire verified experts in your area.
+              {selectedCity 
+                ? `Connect with trusted professionals in ${selectedCity.name}. Get free quotes, read reviews, and hire verified experts in your area.`
+                : "Connect with trusted local professionals for any service. Get free quotes, read reviews, and hire verified experts in your area."
+              }
             </p>
 
             {/* Call to Action */}
@@ -46,6 +76,70 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Location-based Content */}
+      {selectedCity && (
+        <section className="py-16 bg-gray-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                Popular Services in {selectedCity.name}
+              </h2>
+              <p className="text-xl text-gray-600">
+                Most requested professional services in your area
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {popularCategories.slice(0, 8).map((category: any) => (
+                <Card key={category.id} className="hover:shadow-lg transition-shadow cursor-pointer">
+                  <CardContent className="p-4 text-center">
+                    <div className="text-2xl mb-2">{category.icon || '🔧'}</div>
+                    <h3 className="font-semibold text-sm">{category.name}</h3>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Reviews Section */}
+      {selectedCity && cityReviews.length > 0 && (
+        <section className="py-16 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                Recent Reviews in {selectedCity.name}
+              </h2>
+              <p className="text-xl text-gray-600">
+                See what customers are saying about local professionals
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {cityReviews.slice(0, 3).map((review: any) => (
+                <Card key={review.id} className="hover:shadow-lg transition-shadow">
+                  <CardContent className="p-6">
+                    <div className="flex items-center mb-4">
+                      <div className="flex text-yellow-400">
+                        {[...Array(5)].map((_, i) => (
+                          <Star key={i} className={`w-4 h-4 ${i < review.rating ? 'fill-current' : ''}`} />
+                        ))}
+                      </div>
+                      <span className="ml-2 text-sm text-gray-600">
+                        {review.rating}/5
+                      </span>
+                    </div>
+                    <p className="text-gray-700 mb-4">"{review.comment}"</p>
+                    <p className="text-sm text-gray-500">- {review.customerName}</p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Features Section */}
       <section className="py-20 bg-white">
@@ -86,7 +180,7 @@ export default function Home() {
 
             <Card className="text-center hover:shadow-lg transition-shadow">
               <CardContent className="p-6">
-                <Globe className="w-12 h-12 text-primary mx-auto mb-4" />
+                <MapPin className="w-12 h-12 text-primary mx-auto mb-4" />
                 <h3 className="text-xl font-semibold mb-2">Local Experts</h3>
                 <p className="text-gray-600">Find professionals in your local area for faster service</p>
               </CardContent>

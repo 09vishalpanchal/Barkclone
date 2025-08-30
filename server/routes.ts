@@ -51,6 +51,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/reviews/city/:cityId", async (req, res) => {
+    try {
+      const reviews = await storage.getReviewsByCity(req.params.cityId);
+      res.json(reviews);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch city reviews" });
+    }
+  });
+
   app.get("/api/reviews/country/:countryId", async (req, res) => {
     try {
       const { countryId } = req.params;
