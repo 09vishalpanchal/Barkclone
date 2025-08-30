@@ -3276,6 +3276,11 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
         formData.modeOfPayment ? formData.modeOfPayment.split(',').map((s: string) => s.trim()) : []
     };
     
+    // Remove empty id field for new businesses
+    if (!businessData.id || businessData.id === '') {
+      delete businessData.id;
+    }
+    
     console.log('Business form data being submitted:', businessData);
     onSave(businessData);
   };
