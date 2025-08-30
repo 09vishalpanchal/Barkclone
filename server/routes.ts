@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { db } from "./db";
-import { sql } from "drizzle-orm";
+import { sql, eq, like, and } from "drizzle-orm";
 import { localities, cities, serviceCategories, countries, insertReviewSchema } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
@@ -53,61 +53,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const searchTerm = q.trim().toLowerCase();
       const searchLimit = Math.min(parseInt(limit), 20);
 
-      // Search cities and localities with country information
-      const result = await db.execute(sql`
-        SELECT 
-          c.id,
-          c.name,
-          'city' as type,
-          co.name as country_name,
-          co.code as country_code,
-          co.id as country_id
-        FROM cities c
-        JOIN countries co ON c.country_id = co.id
-        WHERE LOWER(c.name) LIKE ${'%' + searchTerm + '%'} 
-          AND c.is_active = true 
-          AND co.is_active = true
+      // Use storage methods instead of direct DB queries
+      const allCities = await storage.getCities();
+      const allCountries = await storage.getCountries();
+      
+      console.log(`Searching for "${searchTerm}" in ${allCities.length} cities`);
+      
+      // Filter cities by search term
+      const matchingCities = allCities
+        .filter(city => 
+          city.isActive && 
+          city.name.toLowerCase().includes(searchTerm)
+        )
+        .slice(0, searchLimit)
+        .map(city => {
+          const country = allCountries.find(c => c.id === city.countryId);
+          return {
+            id: city.id,
+            name: city.name,
+            type: 'city',
+            country: {
+              id: country?.id || '',
+              name: country?.name || 'India',
+              code: country?.code?.toLowerCase() || 'in'
+            },
+            displayName: `${city.name}, ${country?.name || 'India'}`
+          };
+        });
         
-        UNION ALL
-        
-        SELECT 
-          l.id,
-          l.name,
-          'locality' as type,
-          co.name as country_name,
-          co.code as country_code,
-          co.id as country_id
-        FROM localities l
-        JOIN cities c ON l.city_id = c.id
-        JOIN countries co ON c.country_id = co.id
-        WHERE LOWER(l.name) LIKE ${'%' + searchTerm + '%'} 
-          AND l.is_active = true 
-          AND c.is_active = true 
-          AND co.is_active = true
-        
-        ORDER BY 
-          CASE 
-            WHEN LOWER(name) = ${searchTerm} THEN 1
-            WHEN LOWER(name) LIKE ${searchTerm + '%'} THEN 2
-            ELSE 3
-          END,
-          name
-        LIMIT ${searchLimit}
-      `);
+      console.log(`Found ${matchingCities.length} matching cities`);
 
-      const locations = result.rows.map((row: any) => ({
-        id: row.id,
-        name: row.name,
-        type: row.type,
-        country: {
-          id: row.country_id,
-          name: row.country_name,
-          code: row.country_code.toLowerCase()
-        },
-        displayName: `${row.name}, ${row.country_name}`
-      }));
-
-      res.json(locations);
+      res.json(matchingCities);
     } catch (error) {
       console.error("Error searching locations:", error);
       res.status(500).json({ message: "Failed to search locations" });
