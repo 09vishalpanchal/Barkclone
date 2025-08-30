@@ -263,7 +263,7 @@ export function useLocationDetection() {
     getLocationSlug: () => {
       if (!selectedLocation) return '';
       if (selectedLocation.type === 'locality' && selectedLocation.locality) {
-        return `${selectedLocation.city.name.toLowerCase().replace(/\s+/g, '-')}-${selectedLocation.locality.name.toLowerCase().replace(/\s+/g, '-')}`;
+        return `${selectedLocation.locality.name.toLowerCase().replace(/\s+/g, '-')}-at-${selectedLocation.city.name.toLowerCase().replace(/\s+/g, '-')}`;
       }
       return selectedLocation.city.name.toLowerCase().replace(/\s+/g, '-');
     }

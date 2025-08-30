@@ -51,7 +51,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ success: false, message: 'Slug is required' });
       }
       
-      // Try to parse as locality-city pattern (e.g., "jaipur-mansarover")
+      // Parse URL formats:
+      // City format: "jaipur" 
+      // Locality format: "jaipur-mansarover" (city-locality for API compatibility)
       const parts = slug.split('-');
       
       if (parts.length >= 2) {
@@ -59,45 +61,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const localityName = parts.slice(1).join('-').replace(/-/g, ' ');
         
         // Find locality by name and city
-        const locality = await db
-          .select({
-            id: localities.id,
-            name: localities.name,
-            cityId: localities.cityId,
-            city: {
-              id: cities.id,
-              name: cities.name,
-              countryId: cities.countryId,
-              isActive: cities.isActive,
-              createdAt: cities.createdAt,
-              updatedAt: cities.updatedAt,
-              country: {
-                id: countries.id,
-                name: countries.name,
-                code: countries.code
-              }
-            }
-          })
-          .from(localities)
-          .innerJoin(cities, eq(localities.cityId, cities.id))
-          .innerJoin(countries, eq(cities.countryId, countries.id))
-          .where(
-            and(
-              ilike(localities.name, localityName),
-              ilike(cities.name, cityName)
-            )
-          )
-          .limit(1);
+        const locality = await storage.getLocalityByCityAndName(cityName, localityName);
         
-        if (locality.length > 0) {
+        if (locality) {
+          const city = await storage.getCity(locality.cityId);
+          const country = city ? await storage.getCountry(city.countryId) : null;
+          
           return res.json({
             success: true,
             location: {
               type: 'locality',
-              id: locality[0].id,
-              name: locality[0].name,
-              city: locality[0].city,
-              locality: locality[0]
+              id: locality.id,
+              name: locality.name,
+              city: { ...city, country },
+              locality: locality
             }
           });
         }
@@ -105,33 +82,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Fallback: try to find as city
       const cityName = slug.replace(/-/g, ' ');
-      const city = await db
-        .select({
-          id: cities.id,
-          name: cities.name,
-          countryId: cities.countryId,
-          isActive: cities.isActive,
-          createdAt: cities.createdAt,
-          updatedAt: cities.updatedAt,
-          country: {
-            id: countries.id,
-            name: countries.name,
-            code: countries.code
-          }
-        })
-        .from(cities)
-        .innerJoin(countries, eq(cities.countryId, countries.id))
-        .where(ilike(cities.name, cityName))
-        .limit(1);
+      const city = await storage.getCityByName(cityName);
       
-      if (city.length > 0) {
+      if (city) {
+        const country = await storage.getCountry(city.countryId);
         return res.json({
           success: true,
           location: {
             type: 'city',
-            id: city[0].id,
-            name: city[0].name,
-            city: city[0]
+            id: city.id,
+            name: city.name,
+            city: { ...city, country }
           }
         });
       }

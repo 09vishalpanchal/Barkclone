@@ -44,6 +44,8 @@ export interface IStorage {
 
   getLocalities(cityId?: string): Promise<Locality[]>;
   getLocality(id: string): Promise<Locality | undefined>;
+  getLocalityByCityAndName(cityName: string, localityName: string): Promise<Locality | undefined>;
+  getCityByName(cityName: string): Promise<City | undefined>;
   createLocality(locality: InsertLocality): Promise<Locality>;
   updateLocality(id: string, locality: Partial<InsertLocality>): Promise<Locality | undefined>;
   
@@ -135,6 +137,13 @@ export class DatabaseStorage implements IStorage {
     return city;
   }
 
+  async getCityByName(cityName: string): Promise<City | undefined> {
+    const [city] = await db.select().from(cities).where(
+      sql`LOWER(${cities.name}) = LOWER(${cityName})`
+    );
+    return city;
+  }
+
   async createCity(city: InsertCity): Promise<City> {
     const [newCity] = await db.insert(cities).values(city).returning();
     return newCity;
@@ -160,6 +169,27 @@ export class DatabaseStorage implements IStorage {
 
   async getLocality(id: string): Promise<Locality | undefined> {
     const [locality] = await db.select().from(localities).where(eq(localities.id, id));
+    return locality;
+  }
+
+  async getLocalityByCityAndName(cityName: string, localityName: string): Promise<Locality | undefined> {
+    const [locality] = await db
+      .select({
+        id: localities.id,
+        name: localities.name,
+        cityId: localities.cityId,
+        isActive: localities.isActive,
+        createdAt: localities.createdAt,
+        updatedAt: localities.updatedAt,
+      })
+      .from(localities)
+      .innerJoin(cities, eq(localities.cityId, cities.id))
+      .where(
+        and(
+          sql`LOWER(${localities.name}) = LOWER(${localityName})`,
+          sql`LOWER(${cities.name}) = LOWER(${cityName})`
+        )
+      );
     return locality;
   }
 

@@ -41,7 +41,20 @@ function Router() {
     
     if (categoryPageMatch && !hasDetectedFromUrl) {
       const locationSlug = categoryPageMatch[2];
-      detectLocationFromUrl(locationSlug, true).then(() => {
+      // Parse the new URL format: city or locality-at-city
+      let finalLocationSlug = locationSlug;
+      
+      // Convert new format (locality-at-city) to old format (city-locality) for API compatibility
+      if (locationSlug.includes('-at-')) {
+        const parts = locationSlug.split('-at-');
+        if (parts.length === 2) {
+          const locality = parts[0];
+          const city = parts[1];
+          finalLocationSlug = `${city}-${locality}`;
+        }
+      }
+      
+      detectLocationFromUrl(finalLocationSlug, true).then(() => {
         setHasDetectedFromUrl(true);
       }).catch(() => {
         setHasDetectedFromUrl(true);
