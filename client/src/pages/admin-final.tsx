@@ -3546,8 +3546,10 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
                   }}
                 />
                 <Label htmlFor={`category-${category.id}`} className="text-sm flex-1 cursor-pointer">
-                  <div className="font-medium">{category.name}</div>
-                  <div className="text-xs text-gray-500">{parent?.name}</div>
+                  <div className="flex flex-col">
+                    <div className="text-xs text-blue-600 font-medium mb-1">{parent?.name}</div>
+                    <div className="font-medium text-gray-900">{category.name}</div>
+                  </div>
                 </Label>
               </div>
             );
@@ -3586,7 +3588,7 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
                 return (
                   <Badge key={categoryId} variant="secondary" className="flex items-center gap-1">
                     <span className="text-xs">
-                      {category.name} <span className="text-gray-500">({parent?.name})</span>
+                      <span className="text-blue-600 font-medium">{parent?.name}</span> → {category.name}
                     </span>
                     <X 
                       className="w-3 h-3 cursor-pointer hover:text-red-500" 
