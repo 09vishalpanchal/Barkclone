@@ -10,6 +10,7 @@ import PrivacyPolicy from "@/pages/privacy-policy";
 import TermsOfService from "@/pages/terms-of-service";
 
 import Contact from "@/pages/contact";
+import Category from "@/pages/category";
 
 
 
@@ -36,6 +37,11 @@ function Router() {
         )} />
         <Route path="/terms" component={() => (
           <div><Header /><TermsOfService /><Footer /></div>
+        )} />
+        
+        {/* Category Routes */}
+        <Route path="/:cityName/:categorySlug" component={() => (
+          <div><Header /><Category /><Footer /></div>
         )} />
         
         {/* Home Route */}
