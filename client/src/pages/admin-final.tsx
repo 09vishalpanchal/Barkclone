@@ -2463,6 +2463,7 @@ export default function AdminFinal() {
             categories={categories}
             cities={cities}
             localities={localities}
+            countries={countries}
             onSave={(businessData) => {
               saveBusinessMutation.mutate(businessData);
             }}
@@ -3227,11 +3228,12 @@ function SimpleReviewForm({
 }
 
 // Business Form Component
-function BusinessForm({ business, categories, cities, localities, onSave, onCancel }: {
+function BusinessForm({ business, categories, cities, localities, countries, onSave, onCancel }: {
   business?: any;
   categories: any[];
   cities: any[];
   localities: any[];
+  countries: any[];
   onSave: (data: any) => void;
   onCancel: () => void;
 }) {
@@ -3254,6 +3256,7 @@ function BusinessForm({ business, categories, cities, localities, onSave, onCanc
       whatsappNumber: '', 
       address: '', 
       postcode: '', 
+      countryId: '',
       cityId: '', 
       localityId: '', 
       isPrimary: true 
@@ -3282,6 +3285,7 @@ function BusinessForm({ business, categories, cities, localities, onSave, onCanc
         whatsappNumber: '',
         address: '',
         postcode: '',
+        countryId: '',
         cityId: '',
         localityId: '',
         isPrimary: false
@@ -3631,20 +3635,51 @@ function BusinessForm({ business, categories, cities, localities, onSave, onCanc
               </div>
 
               <div>
+                <Label>Country</Label>
+                <Select
+                  value={contact.countryId}
+                  onValueChange={(value) => {
+                    updateContact(index, 'countryId', value);
+                    // Reset city and locality when country changes
+                    updateContact(index, 'cityId', '');
+                    updateContact(index, 'localityId', '');
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select Country" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {countries.map((country) => (
+                      <SelectItem key={country.id} value={country.id}>
+                        {country.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
                 <Label>City</Label>
                 <Select
                   value={contact.cityId}
-                  onValueChange={(value) => updateContact(index, 'cityId', value)}
+                  onValueChange={(value) => {
+                    updateContact(index, 'cityId', value);
+                    // Reset locality when city changes
+                    updateContact(index, 'localityId', '');
+                  }}
+                  disabled={!contact.countryId}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select City" />
+                    <SelectValue placeholder={contact.countryId ? "Select City" : "Select Country first"} />
                   </SelectTrigger>
                   <SelectContent>
-                    {cities.map((city) => (
-                      <SelectItem key={city.id} value={city.id}>
-                        {city.name}
-                      </SelectItem>
-                    ))}
+                    {cities
+                      .filter(city => city.countryId === contact.countryId)
+                      .map((city) => (
+                        <SelectItem key={city.id} value={city.id}>
+                          {city.name}
+                        </SelectItem>
+                      ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -3654,9 +3689,10 @@ function BusinessForm({ business, categories, cities, localities, onSave, onCanc
                 <Select
                   value={contact.localityId}
                   onValueChange={(value) => updateContact(index, 'localityId', value)}
+                  disabled={!contact.cityId}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select Locality" />
+                    <SelectValue placeholder={contact.cityId ? "Select Locality" : "Select City first"} />
                   </SelectTrigger>
                   <SelectContent>
                     {localities
