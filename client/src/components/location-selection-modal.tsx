@@ -167,10 +167,7 @@ export function LocationSelectionModal({ isOpen, onLocationSelected }: LocationS
                     <MapPin className="mr-3 h-4 w-4 text-gray-400" />
                     <div className="text-left">
                       <div className="font-medium">
-                        {location.type === 'locality' 
-                          ? `${location.name}, ${location.city?.name || 'Unknown City'}`
-                          : location.name
-                        }
+                        {location.displayName || location.name}
                       </div>
                       <div className="text-xs text-gray-500">
                         {location.type === 'locality' ? 'Locality' : 'City'} in {location.country?.name || 'India'}

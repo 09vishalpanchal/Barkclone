@@ -117,7 +117,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
               name: country?.name || 'India',
               code: country?.code?.toLowerCase() || 'in'
             },
-            displayName: `${locality.name}, ${parentCity?.name || ''}, ${country?.name || 'India'}`
+            displayName: `${locality.name}, ${parentCity?.name || 'Unknown City'}, ${country?.name || 'India'}`,
+            city: {
+              id: parentCity?.id || '',
+              name: parentCity?.name || 'Unknown City',
+              countryId: parentCity?.countryId || '',
+              isActive: parentCity?.isActive ?? true,
+              createdAt: parentCity?.createdAt || new Date(),
+              updatedAt: parentCity?.updatedAt || new Date(),
+              country: {
+                id: country?.id || '',
+                name: country?.name || 'India',
+                code: country?.code?.toLowerCase() || 'in'
+              }
+            }
           };
         })
       ].slice(0, searchLimit);
