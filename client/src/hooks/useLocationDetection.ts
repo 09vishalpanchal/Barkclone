@@ -12,6 +12,19 @@ interface CityData {
   };
 }
 
+interface LocalityData {
+  id: string;
+  name: string;
+  cityId: string;
+  city?: CityData;
+}
+
+interface LocationData {
+  type: 'city' | 'locality';
+  city: CityData;
+  locality?: LocalityData;
+}
+
 interface CountryData {
   id: string;
   name: string;
@@ -19,8 +32,11 @@ interface CountryData {
 }
 
 export function useLocationDetection() {
-  const [selectedCity, setSelectedCity] = useState<CityData | null>(null);
+  const [selectedLocation, setSelectedLocation] = useState<LocationData | null>(null);
   const [isDetecting, setIsDetecting] = useState(false);
+  
+  // Backward compatibility
+  const selectedCity = selectedLocation?.city || null;
 
   // Fetch countries and cities from database
   const { data: countries = [] } = useQuery<CountryData[]>({
@@ -33,15 +49,39 @@ export function useLocationDetection() {
     staleTime: 30 * 60 * 1000,
   });
 
-  // Load saved city from localStorage on mount
+  // Load saved location from localStorage on mount
   useEffect(() => {
-    const savedCityId = localStorage.getItem('selectedCityId');
-    if (savedCityId && cities.length > 0) {
-      const savedCity = cities.find(city => city.id === savedCityId);
-      if (savedCity) {
-        // Add country data to city object
-        const country = countries.find(c => c.id === savedCity.countryId);
-        setSelectedCity({ ...savedCity, country });
+    const savedLocationData = localStorage.getItem('selectedLocationData');
+    if (savedLocationData && cities.length > 0) {
+      try {
+        const locationData = JSON.parse(savedLocationData);
+        if (locationData) {
+          // Find the city and add country data
+          const city = cities.find(c => c.id === locationData.city.id);
+          if (city) {
+            const country = countries.find(c => c.id === city.countryId);
+            const location: LocationData = {
+              type: locationData.type,
+              city: { ...city, country },
+              locality: locationData.locality
+            };
+            setSelectedLocation(location);
+          }
+        }
+      } catch (error) {
+        console.error('Error parsing saved location data:', error);
+        // Fallback to old city-only format
+        const savedCityId = localStorage.getItem('selectedCityId');
+        if (savedCityId) {
+          const savedCity = cities.find(city => city.id === savedCityId);
+          if (savedCity) {
+            const country = countries.find(c => c.id === savedCity.countryId);
+            setSelectedLocation({
+              type: 'city',
+              city: { ...savedCity, country }
+            });
+          }
+        }
       }
     }
   }, [cities, countries]);
@@ -51,25 +91,29 @@ export function useLocationDetection() {
     setIsDetecting(false);
   };
 
-  const selectCityInternal = (city: CityData) => {
-    const previousCityId = selectedCity?.id;
-    const wasFirstSelection = !selectedCity;
+  const selectLocationInternal = (location: LocationData) => {
+    const previousLocationId = selectedLocation?.city.id;
+    const wasFirstSelection = !selectedLocation;
     
     // Update state and localStorage immediately
-    setSelectedCity(city);
-    localStorage.setItem('selectedCityId', city.id);
-    localStorage.setItem('selectedCityData', JSON.stringify(city));
+    setSelectedLocation(location);
+    localStorage.setItem('selectedLocationData', JSON.stringify(location));
+    
+    // Backward compatibility
+    localStorage.setItem('selectedCityId', location.city.id);
+    localStorage.setItem('selectedCityData', JSON.stringify(location.city));
     
     // Store complete location info for homepage updates
     const locationInfo = {
-      city: city,
-      country: city.country,
+      location: location,
+      city: location.city,
+      country: location.city.country,
       lastUpdated: new Date().toISOString()
     };
     localStorage.setItem('currentLocationInfo', JSON.stringify(locationInfo));
     
-    // Trigger page refresh only if city changed (not on first selection)
-    if (!wasFirstSelection && previousCityId && previousCityId !== city.id) {
+    // Trigger page refresh only if location changed (not on first selection)
+    if (!wasFirstSelection && previousLocationId && previousLocationId !== location.city.id) {
       // Small delay to ensure state updates, then refresh to update all content
       setTimeout(() => {
         window.location.reload();
@@ -78,7 +122,8 @@ export function useLocationDetection() {
   };
 
   const clearLocation = () => {
-    setSelectedCity(null);
+    setSelectedLocation(null);
+    localStorage.removeItem('selectedLocationData');
     localStorage.removeItem('selectedCityId');
     localStorage.removeItem('selectedCityData');
     localStorage.removeItem('currentLocationInfo');
@@ -117,17 +162,37 @@ export function useLocationDetection() {
   };
 
   return {
-    selectedCity,
+    selectedCity, // Backward compatibility
+    selectedLocation,
     isDetecting,
     cities,
     countries,
     detectLocation,
     selectCity: (city: CityData) => {
+      const location: LocationData = { type: 'city', city };
       addToRecentLocations(city);
-      selectCityInternal(city);
+      selectLocationInternal(location);
+    },
+    selectLocation: (location: LocationData) => {
+      addToRecentLocations(location.city);
+      selectLocationInternal(location);
     },
     clearLocation,
     getRecentLocations,
-    getTrendingAreas
+    getTrendingAreas,
+    getLocationDisplayName: () => {
+      if (!selectedLocation) return '';
+      if (selectedLocation.type === 'locality' && selectedLocation.locality) {
+        return `${selectedLocation.locality.name}, ${selectedLocation.city.name}`;
+      }
+      return selectedLocation.city.name;
+    },
+    getLocationSlug: () => {
+      if (!selectedLocation) return '';
+      if (selectedLocation.type === 'locality' && selectedLocation.locality) {
+        return `${selectedLocation.city.name.toLowerCase().replace(/\s+/g, '-')}-${selectedLocation.locality.name.toLowerCase().replace(/\s+/g, '-')}`;
+      }
+      return selectedLocation.city.name.toLowerCase().replace(/\s+/g, '-');
+    }
   };
 }

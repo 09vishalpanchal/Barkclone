@@ -59,8 +59,8 @@ function Router() {
           <div><Header /><TermsOfService /><Footer /></div>
         )} />
         
-        {/* Category Routes */}
-        <Route path="/:cityName/:categorySlug" component={() => (
+        {/* Category Routes - New URL Structure */}
+        <Route path="/:categoryAndLocation" component={() => (
           <div><Header /><Category /><Footer /></div>
         )} />
         

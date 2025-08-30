@@ -39,7 +39,7 @@ export function LocationSelectionModal({ isOpen, onLocationSelected }: LocationS
   const {
     selectedCity,
     cities,
-    selectCity,
+    selectLocation,
     getTrendingAreas
   } = useLocationDetection();
 
@@ -69,17 +69,43 @@ export function LocationSelectionModal({ isOpen, onLocationSelected }: LocationS
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
 
-  const handleCitySelect = (city: any) => {
-    // Ensure we have proper country data when selecting from search results
-    const cityWithCountry = {
-      ...city,
-      country: city.country || selectedCity?.country,
-      isActive: city.isActive ?? true,
-      createdAt: city.createdAt || new Date(),
-      updatedAt: city.updatedAt || new Date()
-    };
+  const handleLocationSelect = (location: any) => {
+    // Check if this is a city or locality
+    if (location.type === 'city') {
+      const cityWithCountry = {
+        ...location,
+        country: location.country || selectedCity?.country,
+        isActive: location.isActive ?? true,
+        createdAt: location.createdAt || new Date(),
+        updatedAt: location.updatedAt || new Date()
+      };
+      
+      selectLocation({
+        type: 'city',
+        city: cityWithCountry
+      });
+    } else if (location.type === 'locality') {
+      // For locality, we need both city and locality data
+      const cityWithCountry = {
+        ...location.city,
+        country: location.city.country || location.country,
+        isActive: location.city.isActive ?? true,
+        createdAt: location.city.createdAt || new Date(),
+        updatedAt: location.city.updatedAt || new Date()
+      };
+      
+      selectLocation({
+        type: 'locality',
+        city: cityWithCountry,
+        locality: {
+          id: location.id,
+          name: location.name,
+          cityId: location.city.id,
+          city: cityWithCountry
+        }
+      });
+    }
     
-    selectCity(cityWithCountry);
     setSearchQuery("");
     onLocationSelected();
   };
@@ -129,22 +155,21 @@ export function LocationSelectionModal({ isOpen, onLocationSelected }: LocationS
                   <Button
                     key={location.id}
                     variant="ghost"
-                    onClick={() => handleCitySelect({
-                      id: location.id,
-                      name: location.name,
-                      countryId: location.country.id,
-                      country: location.country,
-                      isActive: true,
-                      createdAt: new Date(),
-                      updatedAt: new Date()
-                    })}
+                    onClick={() => handleLocationSelect(location)}
                     className="w-full justify-start text-gray-700 hover:bg-gray-50 h-auto py-3"
                     data-testid={`search-result-${location.id}`}
                   >
                     <MapPin className="mr-3 h-4 w-4 text-gray-400" />
                     <div className="text-left">
-                      <div className="font-medium">{location.name}</div>
-                      <div className="text-xs text-gray-500">{location.country.name}</div>
+                      <div className="font-medium">
+                        {location.type === 'locality' 
+                          ? `${location.name}, ${location.city.name}`
+                          : location.name
+                        }
+                      </div>
+                      <div className="text-xs text-gray-500">
+                        {location.type === 'locality' ? 'Locality' : 'City'} in {location.country.name}
+                      </div>
                     </div>
                   </Button>
                 ))}
@@ -169,7 +194,7 @@ export function LocationSelectionModal({ isOpen, onLocationSelected }: LocationS
                   <Button
                     key={city.id}
                     variant="ghost"
-                    onClick={() => handleCitySelect(city)}
+                    onClick={() => handleLocationSelect({ ...city, type: 'city', country: city.country })}
                     className="w-full justify-start text-gray-700 hover:bg-gray-50 h-auto py-3"
                     data-testid={`popular-city-${city.id}`}
                   >
@@ -190,7 +215,7 @@ export function LocationSelectionModal({ isOpen, onLocationSelected }: LocationS
                   <Button
                     key={city.id}
                     variant="ghost"
-                    onClick={() => handleCitySelect(city)}
+                    onClick={() => handleLocationSelect({ ...city, type: 'city', country: city.country })}
                     className="w-full justify-start text-gray-700 hover:bg-gray-50 h-auto py-3"
                     data-testid={`suggestion-city-${city.id}`}
                   >

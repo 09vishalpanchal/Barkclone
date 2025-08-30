@@ -170,13 +170,33 @@ const categoryInfo = {
 
 export default function Category() {
   const params = useParams();
-  const { selectedCity } = useLocationDetection();
+  const { selectedCity, selectedLocation } = useLocationDetection();
   
+  // Parse the new URL structure: category-slug-in-city-name or category-slug-in-city-locality
+  const parseUrlParams = (urlParam: string) => {
+    if (!urlParam) return { categorySlug: 'restaurants', locationSlug: '', locationType: 'city' };
+    
+    const inIndex = urlParam.lastIndexOf('-in-');
+    if (inIndex === -1) return { categorySlug: urlParam, locationSlug: '', locationType: 'city' };
+    
+    const categorySlug = urlParam.substring(0, inIndex);
+    const locationSlug = urlParam.substring(inIndex + 4); // Remove '-in-'
+    
+    // Check if this is a locality (has dash indicating city-locality pattern)
+    const locationParts = locationSlug.split('-');
+    const locationType = locationParts.length > 1 ? 'locality' : 'city';
+    
+    return { categorySlug, locationSlug, locationType };
+  };
+  
+  const { categorySlug, locationSlug, locationType } = parseUrlParams(params.categoryAndLocation);
+  
+  // For backward compatibility, also handle old format
+  const finalCategorySlug = categorySlug || params.categorySlug || "restaurants";
   const cityName = params.cityName || selectedCity?.name || "Your City";
-  const categorySlug = params.categorySlug || "restaurants";
   
-  const category = categoryInfo[categorySlug as keyof typeof categoryInfo] || categoryInfo.restaurants;
-  const listings = staticListings[categorySlug as keyof typeof staticListings] || staticListings.restaurants;
+  const category = categoryInfo[finalCategorySlug as keyof typeof categoryInfo] || categoryInfo.restaurants;
+  const listings = staticListings[finalCategorySlug as keyof typeof staticListings] || staticListings.restaurants;
 
   useSEO({
     title: `${category.title} in ${cityName} - BarkClone`,

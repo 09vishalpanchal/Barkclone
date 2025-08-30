@@ -13,12 +13,14 @@ import { useQuery } from "@tanstack/react-query";
 export default function LocationSelector() {
   const {
     selectedCity,
+    selectedLocation,
     isDetecting,
     cities,
     detectLocation,
-    selectCity,
+    selectLocation,
     getRecentLocations,
-    getTrendingAreas
+    getTrendingAreas,
+    getLocationDisplayName
   } = useLocationDetection();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -64,7 +66,10 @@ export default function LocationSelector() {
       updatedAt: city.updatedAt || new Date()
     };
     
-    selectCity(cityWithCountry);
+    selectLocation({
+      type: 'city',
+      city: cityWithCountry
+    });
     setIsOpen(false);
     setSearchQuery("");
   };
@@ -84,7 +89,7 @@ export default function LocationSelector() {
         >
           <MapPin className="mr-2 h-4 w-4 text-gray-400" />
           <span className="truncate">
-            {selectedCity ? selectedCity.name : "Select Location"}
+            {selectedLocation ? getLocationDisplayName() : "Select Location"}
           </span>
         </Button>
       </PopoverTrigger>

@@ -7,7 +7,7 @@ import { useLocationDetection } from "@/hooks/useLocationDetection";
 import { useQuery } from "@tanstack/react-query";
 
 export default function Home() {
-  const { selectedCity } = useLocationDetection();
+  const { selectedCity, selectedLocation, getLocationSlug } = useLocationDetection();
   
   // Get current location info from localStorage for immediate updates
   const getCurrentLocationInfo = () => {
