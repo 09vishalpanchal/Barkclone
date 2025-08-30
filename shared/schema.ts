@@ -29,6 +29,7 @@ export const cities = pgTable("cities", {
   slug: text("slug").notNull().unique(),
   countryId: varchar("country_id").notNull().references(() => countries.id),
   isActive: boolean("is_active").default(true),
+  isPopular: boolean("is_popular").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

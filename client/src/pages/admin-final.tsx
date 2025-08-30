@@ -825,6 +825,7 @@ export default function AdminFinal() {
                   <TableHead>City Name</TableHead>
                   <TableHead>Slug</TableHead>
                   <TableHead>Localities</TableHead>
+                  <TableHead>Popular</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Actions</TableHead>
                 </TableRow>
@@ -841,6 +842,11 @@ export default function AdminFinal() {
                       <TableCell>
                         <Badge variant="secondary" className="bg-green-100 text-green-800">
                           {localityCount} {localityCount === 1 ? 'locality' : 'localities'}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={city.isPopular ? "default" : "outline"} className={city.isPopular ? "bg-yellow-100 text-yellow-800" : ""}>
+                          {city.isPopular ? "Popular" : "Standard"}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -2457,6 +2463,32 @@ function ItemForm({
                   placeholder="Brief description about services available in this city"
                   className="mt-1"
                 />
+              </div>
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="isPopular"
+                  checked={formData.isPopular || false}
+                  onChange={(e) => setFormData({ ...formData, isPopular: e.target.checked })}
+                  className="w-4 h-4 text-primary focus:ring-primary border-gray-300 rounded"
+                />
+                <Label htmlFor="isPopular" className="text-sm font-medium">
+                  Popular City
+                </Label>
+                <span className="text-xs text-gray-500">(Featured in city lists)</span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="isActive"
+                  checked={formData.isActive !== false}
+                  onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
+                  className="w-4 h-4 text-primary focus:ring-primary border-gray-300 rounded"
+                />
+                <Label htmlFor="isActive" className="text-sm font-medium">
+                  Active
+                </Label>
+                <span className="text-xs text-gray-500">(Visible to users)</span>
               </div>
               <div className="flex items-center space-x-2">
                 <Switch
