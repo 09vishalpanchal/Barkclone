@@ -3268,12 +3268,16 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave({
+    
+    const businessData = {
       ...formData,
       categories: selectedCategories,
       modeOfPayment: Array.isArray(formData.modeOfPayment) ? formData.modeOfPayment : 
         formData.modeOfPayment ? formData.modeOfPayment.split(',').map((s: string) => s.trim()) : []
-    });
+    };
+    
+    console.log('Business form data being submitted:', businessData);
+    onSave(businessData);
   };
 
   const addContact = () => {
@@ -3312,15 +3316,7 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
   const parentCategories = categories.filter(c => c.level === 0);
   const childCategories = categories.filter(c => c.level === 1);
   
-  // Debug logging
-  console.log('Categories data:', {
-    total: categories.length,
-    parent: parentCategories.length,
-    child: childCategories.length,
-    searchTerm: categorySearchTerm,
-    sampleCategory: categories[0],
-    allCategories: categories.slice(0, 5)
-  });
+  // Categories are now loading properly
   
   // Filter categories based on search term
   const filteredCategories = React.useMemo(() => {
@@ -3341,7 +3337,7 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
     });
   }, [childCategories, parentCategories, categorySearchTerm]);
   
-  console.log('Filtered categories:', filteredCategories.length);
+
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
