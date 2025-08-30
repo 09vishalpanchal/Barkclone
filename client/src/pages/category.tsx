@@ -6,6 +6,7 @@ import { Star, MapPin, Phone, Clock, CheckCircle, ArrowLeft } from "lucide-react
 import { Link, useParams } from "wouter";
 import { useLocationDetection } from "@/hooks/useLocationDetection";
 import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 
 // Static listing data for demonstration
 const staticListings = {
@@ -173,7 +174,7 @@ export default function Category() {
   const params = useParams();
   const { selectedCity, selectedLocation, detectLocationFromUrl, selectLocation, cities, countries } = useLocationDetection();
   
-  // Parse the new URL structure: category-slug-in-city-name or category-slug-in-city-locality
+  // Parse the new URL structure: category-slug-in-city-name or category-slug-in-locality-at-city
   const parseUrlParams = (urlParam: string) => {
     if (!urlParam) return { categorySlug: 'restaurants', locationSlug: '', locationType: 'city' };
     
@@ -183,9 +184,8 @@ export default function Category() {
     const categorySlug = urlParam.substring(0, inIndex);
     const locationSlug = urlParam.substring(inIndex + 4); // Remove '-in-'
     
-    // Check if this is a locality (has dash indicating city-locality pattern)
-    const locationParts = locationSlug.split('-');
-    const locationType = locationParts.length > 1 ? 'locality' : 'city';
+    // Check if this is a locality (has '-at-' indicating locality-at-city pattern)
+    const locationType = locationSlug.includes('-at-') ? 'locality' : 'city';
     
     return { categorySlug, locationSlug, locationType };
   };
@@ -198,13 +198,25 @@ export default function Category() {
   const finalCategorySlug = categorySlug || params.categorySlug || "restaurants";
   const cityName = params.cityName || selectedCity?.name || "Your City";
   
-  const category = categoryInfo[finalCategorySlug as keyof typeof categoryInfo] || categoryInfo.restaurants;
+  const category = categoryData[finalCategorySlug as keyof typeof categoryData] || categoryData.restaurants;
   const listings = staticListings[finalCategorySlug as keyof typeof staticListings] || staticListings.restaurants;
 
+  // Get localities for city if this is a city page
+  const { data: cityLocalities } = useQuery({
+    queryKey: ['/api/admin/localities', selectedLocation?.city?.id],
+    enabled: !!selectedLocation?.city?.id && locationType === 'city'
+  });
+
+  const locationName = selectedLocation ? 
+    (selectedLocation.type === 'locality' && selectedLocation.locality ? 
+      `${selectedLocation.locality.name}, ${selectedLocation.city.name}` :
+      selectedLocation.city.name
+    ) : cityName;
+
   useSEO({
-    title: `${category.title} in ${cityName} - BarkClone`,
-    description: `Find the best ${category.title.toLowerCase()} in ${cityName}. ${category.description}`,
-    keywords: `${category.title.toLowerCase()}, ${cityName}, local services, professionals, quotes, reviews`
+    title: `${category.title} in ${locationName} - BarkClone`,
+    description: `Find the best ${category.title.toLowerCase()} in ${locationName}. ${category.description}`,
+    keywords: `${category.title.toLowerCase()}, ${locationName}, local services, professionals, quotes, reviews`
   });
 
   return (
@@ -225,26 +237,79 @@ export default function Category() {
             <div className="text-4xl">{category.icon}</div>
             <div>
               <h1 className="text-3xl font-bold text-gray-900">
-                {category.title} in {cityName}
+                {category.title} in {locationName}
               </h1>
               <p className="text-lg text-gray-600 mt-1">
                 {category.description}
               </p>
+              {locationType === 'city' && (
+                <p className="text-sm text-blue-600 mt-1">
+                  City-wide services • Browse localities below
+                </p>
+              )}
+              {locationType === 'locality' && (
+                <p className="text-sm text-green-600 mt-1">
+                  Locality-specific services • {selectedLocation?.locality?.name} area
+                </p>
+              )}
             </div>
           </div>
           
           <div className="flex items-center gap-4 mt-4 text-sm text-gray-600">
             <span className="flex items-center gap-1">
               <MapPin className="w-4 h-4" />
-              {cityName}
+              {locationName}
             </span>
             <span>{listings.length} services found</span>
+            {locationType === 'city' && cityLocalities && (
+              <span>• {cityLocalities.filter((l: any) => l.isActive).length} localities available</span>
+            )}
           </div>
         </div>
       </div>
 
+      {/* City Page: Show Localities Section */}
+      {locationType === 'city' && cityLocalities && cityLocalities.length > 0 && (
+        <div className="bg-blue-50 border-b">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">
+              Browse {category.title} by Locality in {selectedLocation?.city?.name}
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+              {cityLocalities.filter((locality: any) => locality.isActive).map((locality: any) => (
+                <Link 
+                  key={locality.id}
+                  href={`/${finalCategorySlug}-in-${locality.name.toLowerCase().replace(/\s+/g, '-')}-at-${selectedLocation?.city?.name.toLowerCase().replace(/\s+/g, '-')}/`}
+                >
+                  <div className="bg-white rounded-lg p-4 border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+                    <div className="text-center">
+                      <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-3 mx-auto group-hover:bg-blue-200 transition-colors">
+                        <MapPin className="w-6 h-6 text-blue-600" />
+                      </div>
+                      <span className="text-sm font-medium text-gray-700 group-hover:text-blue-600 transition-colors">
+                        {locality.name}
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Listings */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-2xl font-bold text-gray-900">
+            {locationType === 'locality' ? 'Local Providers' : 'Featured Services'}
+          </h2>
+          {locationType === 'city' && (
+            <p className="text-sm text-gray-600">
+              Showing city-wide services • Select a locality above for area-specific results
+            </p>
+          )}
+        </div>
         <div className="grid gap-6">
           {listings.map((listing) => (
             <Card key={listing.id} className="hover:shadow-lg transition-shadow">
