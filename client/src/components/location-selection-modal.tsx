@@ -168,12 +168,12 @@ export function LocationSelectionModal({ isOpen, onLocationSelected }: LocationS
                     <div className="text-left">
                       <div className="font-medium">
                         {location.type === 'locality' 
-                          ? `${location.name}, ${location.city.name}`
+                          ? `${location.name}, ${location.city?.name || 'Unknown City'}`
                           : location.name
                         }
                       </div>
                       <div className="text-xs text-gray-500">
-                        {location.type === 'locality' ? 'Locality' : 'City'} in {location.country.name}
+                        {location.type === 'locality' ? 'Locality' : 'City'} in {location.country?.name || 'India'}
                       </div>
                     </div>
                   </Button>
