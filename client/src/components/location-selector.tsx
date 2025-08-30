@@ -42,7 +42,7 @@ export default function LocationSelector() {
     queryKey: ["/api/locations/search", debouncedQuery],
     enabled: debouncedQuery.length >= 2,
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
-  });
+  }) as { data: any[], isLoading: boolean };
 
   // Fallback to local filtering if no search query
   const filteredCities = searchQuery.length < 2 
@@ -156,7 +156,7 @@ export default function LocationSelector() {
             </div>
             
             <div className="space-y-1 max-h-48 overflow-y-auto">
-              {searchQuery.length >= 2 && searchResults.length > 0 && (
+              {searchQuery.length >= 2 && Array.isArray(searchResults) && searchResults.length > 0 && (
                 searchResults.map((location: any) => (
                   <Button
                     key={location.id}
@@ -182,7 +182,7 @@ export default function LocationSelector() {
                 ))
               )}
 
-              {searchQuery.length >= 2 && searchResults.length === 0 && !isSearching && (
+              {searchQuery.length >= 2 && Array.isArray(searchResults) && searchResults.length === 0 && !isSearching && (
                 <div className="py-4 text-center">
                   <p className="text-sm text-gray-500">No locations found</p>
                   <p className="text-xs text-gray-400 mt-1">Try a different search term</p>

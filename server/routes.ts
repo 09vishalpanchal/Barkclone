@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { db } from "./db";
-import { sql, eq, like, and } from "drizzle-orm";
+import { sql, eq, and } from "drizzle-orm";
 import { localities, cities, serviceCategories, countries, insertReviewSchema } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
@@ -53,20 +53,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const searchTerm = q.trim().toLowerCase();
       const searchLimit = Math.min(parseInt(limit), 20);
 
-      // Use storage methods instead of direct DB queries
-      const allCities = await storage.getCities();
-      const allCountries = await storage.getCountries();
-      
-      console.log(`Searching for "${searchTerm}" in ${allCities.length} cities`);
-      
-      // Filter cities by search term
-      const matchingCities = allCities
-        .filter(city => 
-          city.isActive && 
-          city.name.toLowerCase().includes(searchTerm)
+      // Search cities using simple database queries
+      const cityResults = await db.select({
+        id: cities.id,
+        name: cities.name,
+        countryId: cities.countryId,
+        type: sql<string>`'city'`
+      })
+      .from(cities)
+      .where(
+        and(
+          sql`LOWER(${cities.name}) LIKE ${`%${searchTerm}%`}`,
+          eq(cities.isActive, true)
         )
-        .slice(0, searchLimit)
-        .map(city => {
+      )
+      .limit(Math.ceil(searchLimit / 2));
+
+      // Search localities
+      const localityResults = await db.select({
+        id: localities.id,
+        name: localities.name,
+        cityId: localities.cityId,
+        type: sql<string>`'locality'`
+      })
+      .from(localities)
+      .where(
+        and(
+          sql`LOWER(${localities.name}) LIKE ${`%${searchTerm}%`}`,
+          eq(localities.isActive, true)
+        )
+      )
+      .limit(Math.ceil(searchLimit / 2));
+
+      // Get countries for mapping
+      const allCountries = await storage.getCountries();
+      const allCities = await storage.getCities();
+
+      // Format results
+      const results = [
+        ...cityResults.map(city => {
           const country = allCountries.find(c => c.id === city.countryId);
           return {
             id: city.id,
@@ -79,11 +104,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
             },
             displayName: `${city.name}, ${country?.name || 'India'}`
           };
-        });
-        
-      console.log(`Found ${matchingCities.length} matching cities`);
+        }),
+        ...localityResults.map(locality => {
+          const parentCity = allCities.find(c => c.id === locality.cityId);
+          const country = allCountries.find(c => c.id === parentCity?.countryId);
+          return {
+            id: locality.id,
+            name: locality.name,
+            type: 'locality',
+            country: {
+              id: country?.id || '',
+              name: country?.name || 'India',
+              code: country?.code?.toLowerCase() || 'in'
+            },
+            displayName: `${locality.name}, ${parentCity?.name || ''}, ${country?.name || 'India'}`
+          };
+        })
+      ].slice(0, searchLimit);
 
-      res.json(matchingCities);
+      res.json(results);
     } catch (error) {
       console.error("Error searching locations:", error);
       res.status(500).json({ message: "Failed to search locations" });
