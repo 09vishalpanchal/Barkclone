@@ -54,9 +54,12 @@ function Router() {
         }
       }
       
-      detectLocationFromUrl(finalLocationSlug, true).then(() => {
+      console.log('Detecting location from URL:', finalLocationSlug);
+      detectLocationFromUrl(finalLocationSlug, true).then((detectedLocation) => {
+        console.log('Location detected from URL:', detectedLocation);
         setHasDetectedFromUrl(true);
-      }).catch(() => {
+      }).catch((error) => {
+        console.error('Failed to detect location from URL:', error);
         setHasDetectedFromUrl(true);
       });
     } else {

@@ -99,41 +99,74 @@ export function useLocationDetection() {
   };
 
   // Function to detect location from URL slug and save to localStorage
-  const detectLocationFromUrl = async (locationSlug: string, saveToStorage = true) => {
+  const detectLocationFromUrl = async (locationSlug: string, saveToStorage = true): Promise<LocationData | null> => {
+    if (!locationSlug) return null;
+    
+    console.log('Starting location detection for slug:', locationSlug);
+    setIsDetecting(true);
+    
     try {
-      setIsDetecting(true);
+      // First try API call to find location by slug
+      console.log('Calling API to find location by slug');
+      const response = await fetch(`/api/locations/find-by-slug?slug=${encodeURIComponent(locationSlug)}`);
+      if (response.ok) {
+        const data = await response.json();
+        console.log('API response:', data);
+        if (data.success && data.location) {
+          const location: LocationData = {
+            type: data.location.type,
+            city: data.location.city,
+            locality: data.location.locality || undefined
+          };
+          
+          console.log('Location found via API:', location);
+          if (saveToStorage) {
+            console.log('Saving location to storage');
+            addToRecentLocations(location.city);
+            selectLocationInternal(location);
+          }
+          setIsDetecting(false);
+          return location;
+        }
+      }
       
-      // Check if it's a compound slug (locality-city format)
+      // Fallback to local matching
+      console.log('API failed, trying local matching');
+      // Check for locality pattern: "city-locality"
       const parts = locationSlug.split('-');
-      
       if (parts.length >= 2) {
-        // Try to match as locality-city pattern (e.g., "jaipur-mansarover" = "mansarover, jaipur")
-        const potentialCity = parts[0];
-        const potentialLocality = parts.slice(1).join('-');
-        
-        // First try to find as locality, city combination
-        const response = await fetch(`/api/locations/find-by-slug?slug=${encodeURIComponent(locationSlug)}`);
-        if (response.ok) {
-          const result = await response.json();
-          if (result.success && result.location) {
-            const location: LocationData = {
-              type: result.location.type as 'city' | 'locality',
-              city: result.location.city,
-              locality: result.location.locality
-            };
+        // Try to find locality
+        for (const city of cities) {
+          if (localities.length > 0) {
+            const matchedLocality = localities.find(locality => {
+              const cityName = city.name.toLowerCase().replace(/\s+/g, '-');
+              const localityName = locality.name.toLowerCase().replace(/\s+/g, '-');
+              return locationSlug === `${cityName}-${localityName}`;
+            });
             
-            if (saveToStorage) {
-              addToRecentLocations(location.city);
-              selectLocationInternal(location);
+            if (matchedLocality) {
+              const country = countries.find(c => c.id === city.countryId);
+              const location: LocationData = {
+                type: 'locality',
+                city: { ...city, country },
+                locality: matchedLocality
+              };
+              
+              console.log('Locality found locally:', location);
+              if (saveToStorage) {
+                addToRecentLocations(location.city);
+                selectLocationInternal(location);
+              }
+              setIsDetecting(false);
+              return location;
             }
-            setIsDetecting(false);
-            return location;
           }
         }
       }
       
       // Fallback: try to match as single city name
       const cityName = locationSlug.replace(/-/g, ' ');
+      console.log('Trying to match city name:', cityName);
       const matchedCity = cities.find(city => 
         city.name.toLowerCase() === cityName.toLowerCase()
       );
@@ -145,6 +178,7 @@ export function useLocationDetection() {
           city: { ...matchedCity, country }
         };
         
+        console.log('City found locally:', location);
         if (saveToStorage) {
           addToRecentLocations(matchedCity);
           selectLocationInternal(location);
@@ -153,6 +187,7 @@ export function useLocationDetection() {
         return location;
       }
       
+      console.log('No location found');
       setIsDetecting(false);
       return null;
     } catch (error) {
