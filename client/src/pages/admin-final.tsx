@@ -179,9 +179,9 @@ export default function AdminFinal() {
   const saveBusinessMutation = useMutation({
     mutationFn: async (businessData: any) => {
       if (businessData.id) {
-        return apiRequest(`/api/admin/businesses/${businessData.id}`, "PUT", businessData);
+        return apiRequest("PUT", `/api/admin/businesses/${businessData.id}`, businessData);
       } else {
-        return apiRequest("/api/admin/businesses", "POST", businessData);
+        return apiRequest("POST", "/api/admin/businesses", businessData);
       }
     },
     onSuccess: () => {
