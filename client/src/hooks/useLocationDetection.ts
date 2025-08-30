@@ -183,11 +183,11 @@ export function useLocationDetection() {
     };
     localStorage.setItem('currentLocationInfo', JSON.stringify(locationInfo));
     
-    // Trigger page refresh only if location changed (not on first selection)
+    // Redirect to homepage when location changed (not on first selection)
     if (!wasFirstSelection && previousLocationId && previousLocationId !== location.city.id) {
-      // Small delay to ensure state updates, then refresh to update all content
+      // Small delay to ensure state updates, then redirect to homepage
       setTimeout(() => {
-        window.location.reload();
+        window.location.href = '/';
       }, 100);
     }
   };
