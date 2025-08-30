@@ -3255,20 +3255,20 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
   onSave: (data: any) => void;
   onCancel: () => void;
 }) {
-  const [formData, setFormData] = useState({
-    id: business?.id || '',
-    name: business?.name || '',
-    profilePicUrl: business?.profilePicUrl || '',
-    businessSummary: business?.businessSummary || '',
-    yearOfEstablishment: business?.yearOfEstablishment || new Date().getFullYear(),
-    numberOfEmployees: business?.numberOfEmployees || 1,
-    gstin: business?.gstin || '',
-    modeOfPayment: business?.modeOfPayment || [],
-    isClaimed: business?.isClaimed || false,
-    isApprovedByAdmin: business?.isApprovedByAdmin || false,
-    isFeaturedBusiness: business?.isFeaturedBusiness || false,
-    categories: business?.categories?.map((c: any) => c.categoryId || c.id) || [],
-    contacts: business?.contacts || [{ 
+  const [formData, setFormData] = useState(() => ({
+    id: '',
+    name: '',
+    profilePicUrl: '',
+    businessSummary: '',
+    yearOfEstablishment: new Date().getFullYear(),
+    numberOfEmployees: 1,
+    gstin: '',
+    modeOfPayment: [],
+    isClaimed: false,
+    isApprovedByAdmin: false,
+    isFeaturedBusiness: false,
+    categories: [],
+    contacts: [{ 
       email: '', 
       contactNumber: '', 
       whatsappNumber: '', 
@@ -3279,11 +3279,9 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
       localityId: '', 
       isPrimary: true 
     }]
-  });
+  }));
 
-  const [selectedCategories, setSelectedCategories] = useState<string[]>(
-    business?.categories?.map((c: any) => c.categoryId || c.id) || []
-  );
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [categorySearchTerm, setCategorySearchTerm] = useState('');
 
   // Update form data and selectedCategories when business prop changes (for edit forms)
@@ -3314,10 +3312,12 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
           isPrimary: true 
         }]
       };
+      console.log("Setting form data to:", newFormData);
       setFormData(newFormData);
       
       if (business.categories && business.categories.length > 0) {
         const categoryIds = business.categories.map((c: any) => c.categoryId || c.id);
+        console.log("Setting selected categories to:", categoryIds);
         setSelectedCategories(categoryIds);
       }
     } else if (business === null) {
