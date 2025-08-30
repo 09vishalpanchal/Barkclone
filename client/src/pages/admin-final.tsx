@@ -3255,47 +3255,18 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
   onSave: (data: any) => void;
   onCancel: () => void;
 }) {
-  const [formData, setFormData] = useState(() => ({
-    id: '',
-    name: '',
-    profilePicUrl: '',
-    businessSummary: '',
-    yearOfEstablishment: new Date().getFullYear(),
-    numberOfEmployees: 1,
-    gstin: '',
-    modeOfPayment: [],
-    isClaimed: false,
-    isApprovedByAdmin: false,
-    isFeaturedBusiness: false,
-    categories: [],
-    contacts: [{ 
-      email: '', 
-      contactNumber: '', 
-      whatsappNumber: '', 
-      address: '', 
-      postcode: '', 
-      countryId: '',
-      cityId: '', 
-      localityId: '', 
-      isPrimary: true 
-    }]
-  }));
-
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [categorySearchTerm, setCategorySearchTerm] = useState('');
-
-  // Update form data and selectedCategories when business prop changes (for edit forms)
-  React.useEffect(() => {
+  // Initialize form with business data or empty defaults
+  const initializeFormData = () => {
     if (business && business.id) {
-      const newFormData = {
-        id: business.id || '',
+      return {
+        id: business.id,
         name: business.name || '',
         profilePicUrl: business.profilePicUrl || '',
         businessSummary: business.businessSummary || '',
         yearOfEstablishment: business.yearOfEstablishment || new Date().getFullYear(),
         numberOfEmployees: business.numberOfEmployees || 1,
         gstin: business.gstin || '',
-        modeOfPayment: business.modeOfPayment || [],
+        modeOfPayment: Array.isArray(business.modeOfPayment) ? business.modeOfPayment : [],
         isClaimed: business.isClaimed || false,
         isApprovedByAdmin: business.isApprovedByAdmin || false,
         isFeaturedBusiness: business.isFeaturedBusiness || false,
@@ -3312,44 +3283,46 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
           isPrimary: true 
         }]
       };
-      console.log("Setting form data to:", newFormData);
-      setFormData(newFormData);
-      
-      if (business.categories && business.categories.length > 0) {
-        const categoryIds = business.categories.map((c: any) => c.categoryId || c.id);
-        console.log("Setting selected categories to:", categoryIds);
-        setSelectedCategories(categoryIds);
-      }
-    } else if (business === null) {
-      // Reset form for new business
-      setFormData({
-        id: '',
-        name: '',
-        profilePicUrl: '',
-        businessSummary: '',
-        yearOfEstablishment: new Date().getFullYear(),
-        numberOfEmployees: 1,
-        gstin: '',
-        modeOfPayment: [],
-        isClaimed: false,
-        isApprovedByAdmin: false,
-        isFeaturedBusiness: false,
-        categories: [],
-        contacts: [{ 
-          email: '', 
-          contactNumber: '', 
-          whatsappNumber: '', 
-          address: '', 
-          postcode: '', 
-          countryId: '',
-          cityId: '', 
-          localityId: '', 
-          isPrimary: true 
-        }]
-      });
-      setSelectedCategories([]);
     }
-  }, [business]);
+    return {
+      id: '',
+      name: '',
+      profilePicUrl: '',
+      businessSummary: '',
+      yearOfEstablishment: new Date().getFullYear(),
+      numberOfEmployees: 1,
+      gstin: '',
+      modeOfPayment: [],
+      isClaimed: false,
+      isApprovedByAdmin: false,
+      isFeaturedBusiness: false,
+      categories: [],
+      contacts: [{ 
+        email: '', 
+        contactNumber: '', 
+        whatsappNumber: '', 
+        address: '', 
+        postcode: '', 
+        countryId: '',
+        cityId: '', 
+        localityId: '', 
+        isPrimary: true 
+      }]
+    };
+  };
+
+  const [formData, setFormData] = useState(initializeFormData);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(
+    business?.categories?.map((c: any) => c.categoryId || c.id) || []
+  );
+  const [categorySearchTerm, setCategorySearchTerm] = useState('');
+
+  // Reset form when business changes
+  React.useEffect(() => {
+    const newFormData = initializeFormData();
+    setFormData(newFormData);
+    setSelectedCategories(business?.categories?.map((c: any) => c.categoryId || c.id) || []);
+  }, [business?.id]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
