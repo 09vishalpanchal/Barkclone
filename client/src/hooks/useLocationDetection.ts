@@ -1,12 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
-interface DetectedLocation {
-  city: string;
-  country: string;
-  countryCode: string;
-}
-
 interface CityData {
   id: string;
   name: string;
@@ -27,7 +21,6 @@ interface CountryData {
 export function useLocationDetection() {
   const [selectedCity, setSelectedCity] = useState<CityData | null>(null);
   const [isDetecting, setIsDetecting] = useState(false);
-  const [detectionError, setDetectionError] = useState<string | null>(null);
 
   // Fetch countries and cities from database
   const { data: countries = [] } = useQuery<CountryData[]>({
@@ -53,125 +46,9 @@ export function useLocationDetection() {
     }
   }, [cities, countries]);
 
-  // Auto-detect location if no saved city
-  useEffect(() => {
-    if (!selectedCity && cities.length > 0 && countries.length > 0) {
-      detectLocation();
-    }
-  }, [selectedCity, cities, countries]);
-
+  // Manual location detection only
   const detectLocation = async () => {
-    setIsDetecting(true);
-    setDetectionError(null);
-
-    try {
-      // Try to get location from browser geolocation API
-      if ('geolocation' in navigator) {
-        navigator.geolocation.getCurrentPosition(
-          async (position) => {
-            try {
-              // Use a free IP geolocation service as fallback
-              const response = await fetch('https://ipapi.co/json/');
-              const data = await response.json();
-              
-              if (data.city && data.country_code) {
-                const detectedLocation: DetectedLocation = {
-                  city: data.city,
-                  country: data.country_name,
-                  countryCode: data.country_code.toLowerCase()
-                };
-                
-                selectCityFromDetection(detectedLocation);
-              } else {
-                fallbackToPopularCity();
-              }
-            } catch (error) {
-              console.error('IP geolocation failed:', error);
-              fallbackToPopularCity();
-            }
-            setIsDetecting(false);
-          },
-          (error) => {
-            console.error('Browser geolocation failed:', error);
-            // Try IP-based detection as fallback
-            detectLocationByIP();
-          }
-        );
-      } else {
-        // Browser doesn't support geolocation
-        detectLocationByIP();
-      }
-    } catch (error) {
-      console.error('Location detection failed:', error);
-      setDetectionError('Unable to detect location');
-      fallbackToPopularCity();
-      setIsDetecting(false);
-    }
-  };
-
-  const detectLocationByIP = async () => {
-    try {
-      const response = await fetch('https://ipapi.co/json/');
-      const data = await response.json();
-      
-      if (data.city && data.country_code) {
-        const detectedLocation: DetectedLocation = {
-          city: data.city,
-          country: data.country_name,
-          countryCode: data.country_code.toLowerCase()
-        };
-        
-        selectCityFromDetection(detectedLocation);
-      } else {
-        fallbackToPopularCity();
-      }
-    } catch (error) {
-      console.error('IP geolocation failed:', error);
-      fallbackToPopularCity();
-    }
     setIsDetecting(false);
-  };
-
-  const selectCityFromDetection = (detectedLocation: DetectedLocation) => {
-    // Find matching country
-    const country = countries.find(c => 
-      c.code.toLowerCase() === detectedLocation.countryCode
-    );
-
-    if (!country) {
-      fallbackToPopularCity();
-      return;
-    }
-
-    // Find matching city in the country
-    const citiesInCountry = cities.filter(city => city.countryId === country.id);
-    const matchingCity = citiesInCountry.find(city => 
-      city.name.toLowerCase().includes(detectedLocation.city.toLowerCase()) ||
-      detectedLocation.city.toLowerCase().includes(city.name.toLowerCase())
-    );
-
-    if (matchingCity) {
-      selectCityInternal({ ...matchingCity, country });
-    } else {
-      // If exact city not found, use the first popular city in the country
-      const firstCityInCountry = citiesInCountry[0];
-      if (firstCityInCountry) {
-        selectCityInternal({ ...firstCityInCountry, country });
-      } else {
-        fallbackToPopularCity();
-      }
-    }
-  };
-
-  const fallbackToPopularCity = () => {
-    // Default to first available city (most popular)
-    if (cities.length > 0 && countries.length > 0) {
-      const firstCity = cities[0];
-      const country = countries.find(c => c.id === firstCity.countryId);
-      if (country) {
-        selectCityInternal({ ...firstCity, country });
-      }
-    }
   };
 
   const selectCityInternal = (city: CityData) => {
@@ -204,6 +81,7 @@ export function useLocationDetection() {
     setSelectedCity(null);
     localStorage.removeItem('selectedCityId');
     localStorage.removeItem('selectedCityData');
+    localStorage.removeItem('currentLocationInfo');
   };
 
   const getRecentLocations = (): CityData[] => {
@@ -241,7 +119,6 @@ export function useLocationDetection() {
   return {
     selectedCity,
     isDetecting,
-    detectionError,
     cities,
     countries,
     detectLocation,
