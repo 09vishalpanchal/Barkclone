@@ -283,11 +283,11 @@ export class DatabaseStorage implements IStorage {
 
   async getReviewsByCity(cityId: string, limit: number = 10): Promise<Review[]> {
     try {
-      // Get reviews from cities in the same country as the selected city
+      // Get reviews from the same country as the selected city
       const result = await db.execute(sql`
         SELECT r.id, r.customer_name, r.rating, r.review_text, 
                r.country_id, r.category_ids, r.position, r.is_active, 
-               r.created_at, r.updated_at, c.name as customer_name
+               r.created_at, r.updated_at
         FROM reviews r
         JOIN cities ci ON r.country_id = ci.country_id
         WHERE ci.id = ${cityId} AND r.is_active = true

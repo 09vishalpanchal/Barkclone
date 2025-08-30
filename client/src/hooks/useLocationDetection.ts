@@ -151,12 +151,12 @@ export function useLocationDetection() {
     );
 
     if (matchingCity) {
-      selectCity({ ...matchingCity, country });
+      selectCityInternal({ ...matchingCity, country });
     } else {
       // If exact city not found, use the first popular city in the country
       const firstCityInCountry = citiesInCountry[0];
       if (firstCityInCountry) {
-        selectCity({ ...firstCityInCountry, country });
+        selectCityInternal({ ...firstCityInCountry, country });
       } else {
         fallbackToPopularCity();
       }
@@ -169,12 +169,12 @@ export function useLocationDetection() {
       const firstCity = cities[0];
       const country = countries.find(c => c.id === firstCity.countryId);
       if (country) {
-        selectCity({ ...firstCity, country });
+        selectCityInternal({ ...firstCity, country });
       }
     }
   };
 
-  const selectCity = (city: CityData) => {
+  const selectCityInternal = (city: CityData) => {
     setSelectedCity(city);
     localStorage.setItem('selectedCityId', city.id);
     localStorage.setItem('selectedCityData', JSON.stringify(city));
@@ -222,7 +222,7 @@ export function useLocationDetection() {
     detectLocation,
     selectCity: (city: CityData) => {
       addToRecentLocations(city);
-      selectCity(city);
+      selectCityInternal(city);
     },
     clearLocation,
     getRecentLocations,

@@ -41,6 +41,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 
 
+  // Location Search API for autocomplete
+  app.get("/api/locations/search", async (req, res) => {
+    try {
+      const { q, limit = "10" } = req.query as { q?: string; limit?: string };
+      
+      if (!q || q.trim().length < 2) {
+        return res.json([]);
+      }
+
+      const searchTerm = q.trim().toLowerCase();
+      const searchLimit = Math.min(parseInt(limit), 20);
+
+      // Search cities and localities with country information
+      const result = await db.execute(sql`
+        SELECT 
+          c.id,
+          c.name,
+          'city' as type,
+          co.name as country_name,
+          co.code as country_code,
+          co.id as country_id
+        FROM cities c
+        JOIN countries co ON c.country_id = co.id
+        WHERE LOWER(c.name) LIKE ${'%' + searchTerm + '%'} 
+          AND c.is_active = true 
+          AND co.is_active = true
+        
+        UNION ALL
+        
+        SELECT 
+          l.id,
+          l.name,
+          'locality' as type,
+          co.name as country_name,
+          co.code as country_code,
+          co.id as country_id
+        FROM localities l
+        JOIN cities c ON l.city_id = c.id
+        JOIN countries co ON c.country_id = co.id
+        WHERE LOWER(l.name) LIKE ${'%' + searchTerm + '%'} 
+          AND l.is_active = true 
+          AND c.is_active = true 
+          AND co.is_active = true
+        
+        ORDER BY 
+          CASE 
+            WHEN LOWER(name) = ${searchTerm} THEN 1
+            WHEN LOWER(name) LIKE ${searchTerm + '%'} THEN 2
+            ELSE 3
+          END,
+          name
+        LIMIT ${searchLimit}
+      `);
+
+      const locations = result.rows.map((row: any) => ({
+        id: row.id,
+        name: row.name,
+        type: row.type,
+        country: {
+          id: row.country_id,
+          name: row.country_name,
+          code: row.country_code.toLowerCase()
+        },
+        displayName: `${row.name}, ${row.country_name}`
+      }));
+
+      res.json(locations);
+    } catch (error) {
+      console.error("Error searching locations:", error);
+      res.status(500).json({ message: "Failed to search locations" });
+    }
+  });
+
   // Reviews
   app.get("/api/reviews", async (req, res) => {
     try {

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { MapPin, Search, Navigation, X } from "lucide-react";
+import { useState, useEffect } from "react";
+import { MapPin, Search, Navigation, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -8,6 +8,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { useLocationDetection } from "@/hooks/useLocationDetection";
+import { useQuery } from "@tanstack/react-query";
 
 export default function LocationSelector() {
   const {
@@ -22,13 +23,31 @@ export default function LocationSelector() {
 
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
 
   const recentLocations = getRecentLocations();
   const trendingAreas = getTrendingAreas();
 
-  const filteredCities = cities.filter(city =>
-    city.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  // Debounce search query
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(searchQuery);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Search locations via API
+  const { data: searchResults = [], isLoading: isSearching } = useQuery({
+    queryKey: ["/api/locations/search", debouncedQuery],
+    enabled: debouncedQuery.length >= 2,
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+  });
+
+  // Fallback to local filtering if no search query
+  const filteredCities = searchQuery.length < 2 
+    ? cities.filter(city => city.name.toLowerCase().includes(searchQuery.toLowerCase()))
+    : [];
 
   const handleCitySelect = (city: any) => {
     selectCity(city);
@@ -118,25 +137,59 @@ export default function LocationSelector() {
 
           {/* Search Results or Trending Areas */}
           <div>
-            <h4 className="text-sm font-medium text-gray-700 mb-2">
-              {searchQuery ? "Search Results" : "Trending Areas"}
-            </h4>
+            <div className="flex items-center justify-between mb-2">
+              <h4 className="text-sm font-medium text-gray-700">
+                {searchQuery ? "Search Results" : "Trending Areas"}
+              </h4>
+              {isSearching && (
+                <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
+              )}
+            </div>
+            
             <div className="space-y-1 max-h-48 overflow-y-auto">
-              {(searchQuery ? filteredCities : trendingAreas).map((city) => (
-                <Button
-                  key={city.id}
-                  variant="ghost"
-                  onClick={() => handleCitySelect(city)}
-                  className="w-full justify-start text-gray-700 hover:bg-gray-50"
-                  data-testid={`city-option-${city.id}`}
-                >
-                  <MapPin className="mr-2 h-4 w-4 text-gray-400" />
-                  {city.name}
-                </Button>
-              ))}
-              
-              {searchQuery && filteredCities.length === 0 && (
-                <p className="text-sm text-gray-500 py-2">No cities found</p>
+              {searchQuery.length >= 2 && searchResults.length > 0 && (
+                searchResults.map((location: any) => (
+                  <Button
+                    key={location.id}
+                    variant="ghost"
+                    onClick={() => handleCitySelect({
+                      id: location.id,
+                      name: location.name,
+                      countryId: location.country.id,
+                      country: location.country
+                    })}
+                    className="w-full justify-start text-gray-700 hover:bg-gray-50"
+                    data-testid={`search-result-${location.id}`}
+                  >
+                    <MapPin className="mr-2 h-4 w-4 text-gray-400" />
+                    <div className="text-left">
+                      <div className="font-medium">{location.name}</div>
+                      <div className="text-xs text-gray-500">{location.country.name}</div>
+                    </div>
+                  </Button>
+                ))
+              )}
+
+              {searchQuery.length >= 2 && searchResults.length === 0 && !isSearching && (
+                <div className="py-4 text-center">
+                  <p className="text-sm text-gray-500">No locations found</p>
+                  <p className="text-xs text-gray-400 mt-1">Try a different search term</p>
+                </div>
+              )}
+
+              {searchQuery.length < 2 && (
+                trendingAreas.map((city) => (
+                  <Button
+                    key={city.id}
+                    variant="ghost"
+                    onClick={() => handleCitySelect(city)}
+                    className="w-full justify-start text-gray-700 hover:bg-gray-50"
+                    data-testid={`trending-city-${city.id}`}
+                  >
+                    <MapPin className="mr-2 h-4 w-4 text-gray-400" />
+                    {city.name}
+                  </Button>
+                ))
               )}
             </div>
           </div>
