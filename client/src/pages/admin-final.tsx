@@ -3579,14 +3579,18 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
         isClaimed: !!business.isClaimed,
         isApprovedByAdmin: !!business.isApprovedByAdmin,
         isFeaturedBusiness: !!business.isFeaturedBusiness,
-        // Contact information
-        email: business.contacts?.[0]?.email || '',
-        contactNumber: business.contacts?.[0]?.contactNumber || '',
-        whatsappNumber: business.contacts?.[0]?.whatsappNumber || '',
-        address: business.contacts?.[0]?.address || '',
-        postcode: business.contacts?.[0]?.postcode || '',
-        cityId: business.contacts?.[0]?.cityId || '',
-        localityId: business.contacts?.[0]?.localityId || '',
+        // Contact information (multiple contacts support)
+        contacts: business.contacts?.map(contact => ({
+          id: contact.id || '',
+          email: contact.email || '',
+          contactNumber: contact.contactNumber || '',
+          whatsappNumber: contact.whatsappNumber || '',
+          address: contact.address || '',
+          postcode: contact.postcode || '',
+          cityId: contact.cityId || '',
+          localityId: contact.localityId || '',
+          isPrimary: contact.isPrimary || false
+        })) || [],
         // Categories
         selectedCategories: business.categories?.map(cat => cat.categoryId) || []
       };
@@ -3606,14 +3610,18 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
       isClaimed: false,
       isApprovedByAdmin: false,
       isFeaturedBusiness: false,
-      // Contact information
-      email: '',
-      contactNumber: '',
-      whatsappNumber: '',
-      address: '',
-      postcode: '',
-      cityId: '',
-      localityId: '',
+      // Contact information (multiple contacts support)
+      contacts: [{
+        id: '',
+        email: '',
+        contactNumber: '',
+        whatsappNumber: '',
+        address: '',
+        postcode: '',
+        cityId: '',
+        localityId: '',
+        isPrimary: true
+      }],
       // Categories
       selectedCategories: []
     };
@@ -3638,18 +3646,29 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
       alert('Business name is required');
       return;
     }
-    if (!formData.email) {
-      alert('Email is required');
+    if (!formData.contacts || formData.contacts.length === 0) {
+      alert('At least one contact is required');
       return;
     }
-    if (!formData.contactNumber) {
-      alert('Contact number is required');
+    
+    const primaryContact = formData.contacts.find(c => c.isPrimary);
+    if (!primaryContact) {
+      alert('Please mark one contact as primary');
       return;
     }
-    if (!formData.cityId) {
-      alert('City is required');
+    if (!primaryContact.email) {
+      alert('Primary contact email is required');
       return;
     }
+    if (!primaryContact.contactNumber) {
+      alert('Primary contact number is required');
+      return;
+    }
+    if (!primaryContact.cityId) {
+      alert('Primary contact city is required');
+      return;
+    }
+    
     if (!formData.selectedCategories || formData.selectedCategories.length === 0) {
       alert('Please select at least one category');
       return;
@@ -3670,17 +3689,10 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
       isApprovedByAdmin: formData.isApprovedByAdmin,
       isFeaturedBusiness: formData.isFeaturedBusiness,
       
-      // Contact info
-      contact: {
-        email: formData.email,
-        contactNumber: formData.contactNumber,
-        whatsappNumber: formData.whatsappNumber,
-        address: formData.address,
-        postcode: formData.postcode,
-        cityId: formData.cityId,
-        localityId: formData.localityId,
-        isPrimary: true
-      },
+      // Contact info (multiple contacts)
+      contacts: formData.contacts.filter(contact => 
+        contact.email || contact.contactNumber || contact.address
+      ),
       
       // Categories
       categories: formData.selectedCategories
@@ -3810,115 +3822,228 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
         </div>
       </div>
 
-      {/* Contact Information */}
+      {/* Contact Information - Multiple Contacts */}
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-gray-900">Contact Information</h3>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <Label htmlFor="email">Email *</Label>
-            <Input
-              id="email"
-              type="email"
-              value={formData.email || ''}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              placeholder="business@example.com"
-              required
-              data-testid="input-contact-email"
-            />
-          </div>
-
-          <div>
-            <Label htmlFor="contactNumber">Contact Number *</Label>
-            <Input
-              id="contactNumber"
-              value={formData.contactNumber || ''}
-              onChange={(e) => setFormData({ ...formData, contactNumber: e.target.value })}
-              placeholder="+91-9999999999"
-              required
-              data-testid="input-contact-number"
-            />
-          </div>
-
-          <div>
-            <Label htmlFor="whatsappNumber">WhatsApp Number</Label>
-            <Input
-              id="whatsappNumber"
-              value={formData.whatsappNumber || ''}
-              onChange={(e) => setFormData({ ...formData, whatsappNumber: e.target.value })}
-              placeholder="+91-9999999999"
-              data-testid="input-whatsapp-number"
-            />
-          </div>
-
-          <div>
-            <Label htmlFor="postcode">Postcode</Label>
-            <Input
-              id="postcode"
-              value={formData.postcode || ''}
-              onChange={(e) => setFormData({ ...formData, postcode: e.target.value })}
-              placeholder="110001"
-              data-testid="input-postcode"
-            />
-          </div>
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-semibold text-gray-900">Contact Information</h3>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              const newContact = {
+                id: '',
+                email: '',
+                contactNumber: '',
+                whatsappNumber: '',
+                address: '',
+                postcode: '',
+                cityId: '',
+                localityId: '',
+                isPrimary: false
+              };
+              setFormData({ 
+                ...formData, 
+                contacts: [...formData.contacts, newContact] 
+              });
+            }}
+            data-testid="button-add-contact"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Add Contact
+          </Button>
         </div>
 
-        <div>
-          <Label htmlFor="address">Address</Label>
-          <Textarea
-            id="address"
-            value={formData.address || ''}
-            onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-            placeholder="Business address..."
-            rows={2}
-            data-testid="textarea-address"
-          />
-        </div>
+        {formData.contacts?.map((contact, index) => (
+          <div key={index} className="border rounded-lg p-4 space-y-4 bg-gray-50">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <h4 className="font-medium">Contact {index + 1}</h4>
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`contact-primary-${index}`}
+                    checked={contact.isPrimary}
+                    onCheckedChange={(checked) => {
+                      const newContacts = formData.contacts.map((c, i) => ({
+                        ...c,
+                        isPrimary: i === index ? !!checked : false
+                      }));
+                      setFormData({ ...formData, contacts: newContacts });
+                    }}
+                    data-testid={`checkbox-primary-contact-${index}`}
+                  />
+                  <Label htmlFor={`contact-primary-${index}`} className="text-sm">
+                    Primary Contact
+                  </Label>
+                </div>
+              </div>
+              
+              {formData.contacts.length > 1 && (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => {
+                    const newContacts = formData.contacts.filter((_, i) => i !== index);
+                    // If we removed the primary contact, make the first one primary
+                    if (contact.isPrimary && newContacts.length > 0) {
+                      newContacts[0].isPrimary = true;
+                    }
+                    setFormData({ ...formData, contacts: newContacts });
+                  }}
+                  data-testid={`button-remove-contact-${index}`}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <Label htmlFor="cityId">City *</Label>
-            <Select 
-              value={formData.cityId || ''} 
-              onValueChange={(value) => {
-                setFormData({ ...formData, cityId: value, localityId: '' });
-              }}
-            >
-              <SelectTrigger data-testid="select-contact-city">
-                <SelectValue placeholder="Select city" />
-              </SelectTrigger>
-              <SelectContent>
-                {cities.map(city => (
-                  <SelectItem key={city.id} value={city.id}>
-                    {city.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor={`email-${index}`}>
+                  Email {contact.isPrimary ? '*' : ''}
+                </Label>
+                <Input
+                  id={`email-${index}`}
+                  type="email"
+                  value={contact.email || ''}
+                  onChange={(e) => {
+                    const newContacts = formData.contacts.map((c, i) => 
+                      i === index ? { ...c, email: e.target.value } : c
+                    );
+                    setFormData({ ...formData, contacts: newContacts });
+                  }}
+                  placeholder="business@example.com"
+                  required={contact.isPrimary}
+                  data-testid={`input-contact-email-${index}`}
+                />
+              </div>
 
-          <div>
-            <Label htmlFor="localityId">Locality</Label>
-            <Select 
-              value={formData.localityId || ''} 
-              onValueChange={(value) => setFormData({ ...formData, localityId: value })}
-              disabled={!formData.cityId}
-            >
-              <SelectTrigger data-testid="select-contact-locality">
-                <SelectValue placeholder="Select locality" />
-              </SelectTrigger>
-              <SelectContent>
-                {localities
-                  .filter(locality => locality.cityId === formData.cityId)
-                  .map(locality => (
-                    <SelectItem key={locality.id} value={locality.id}>
-                      {locality.name}
-                    </SelectItem>
-                  ))}
-              </SelectContent>
-            </Select>
+              <div>
+                <Label htmlFor={`contactNumber-${index}`}>
+                  Contact Number {contact.isPrimary ? '*' : ''}
+                </Label>
+                <Input
+                  id={`contactNumber-${index}`}
+                  value={contact.contactNumber || ''}
+                  onChange={(e) => {
+                    const newContacts = formData.contacts.map((c, i) => 
+                      i === index ? { ...c, contactNumber: e.target.value } : c
+                    );
+                    setFormData({ ...formData, contacts: newContacts });
+                  }}
+                  placeholder="+91-9999999999"
+                  required={contact.isPrimary}
+                  data-testid={`input-contact-number-${index}`}
+                />
+              </div>
+
+              <div>
+                <Label htmlFor={`whatsappNumber-${index}`}>WhatsApp Number</Label>
+                <Input
+                  id={`whatsappNumber-${index}`}
+                  value={contact.whatsappNumber || ''}
+                  onChange={(e) => {
+                    const newContacts = formData.contacts.map((c, i) => 
+                      i === index ? { ...c, whatsappNumber: e.target.value } : c
+                    );
+                    setFormData({ ...formData, contacts: newContacts });
+                  }}
+                  placeholder="+91-9999999999"
+                  data-testid={`input-whatsapp-number-${index}`}
+                />
+              </div>
+
+              <div>
+                <Label htmlFor={`postcode-${index}`}>Postcode</Label>
+                <Input
+                  id={`postcode-${index}`}
+                  value={contact.postcode || ''}
+                  onChange={(e) => {
+                    const newContacts = formData.contacts.map((c, i) => 
+                      i === index ? { ...c, postcode: e.target.value } : c
+                    );
+                    setFormData({ ...formData, contacts: newContacts });
+                  }}
+                  placeholder="110001"
+                  data-testid={`input-postcode-${index}`}
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor={`address-${index}`}>Address</Label>
+              <Textarea
+                id={`address-${index}`}
+                value={contact.address || ''}
+                onChange={(e) => {
+                  const newContacts = formData.contacts.map((c, i) => 
+                    i === index ? { ...c, address: e.target.value } : c
+                  );
+                  setFormData({ ...formData, contacts: newContacts });
+                }}
+                placeholder="Business address..."
+                rows={2}
+                data-testid={`textarea-address-${index}`}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor={`cityId-${index}`}>
+                  City {contact.isPrimary ? '*' : ''}
+                </Label>
+                <Select 
+                  value={contact.cityId || ''} 
+                  onValueChange={(value) => {
+                    const newContacts = formData.contacts.map((c, i) => 
+                      i === index ? { ...c, cityId: value, localityId: '' } : c
+                    );
+                    setFormData({ ...formData, contacts: newContacts });
+                  }}
+                >
+                  <SelectTrigger data-testid={`select-contact-city-${index}`}>
+                    <SelectValue placeholder="Select city" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {cities.map(city => (
+                      <SelectItem key={city.id} value={city.id}>
+                        {city.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label htmlFor={`localityId-${index}`}>Locality</Label>
+                <Select 
+                  value={contact.localityId || ''} 
+                  onValueChange={(value) => {
+                    const newContacts = formData.contacts.map((c, i) => 
+                      i === index ? { ...c, localityId: value } : c
+                    );
+                    setFormData({ ...formData, contacts: newContacts });
+                  }}
+                  disabled={!contact.cityId}
+                >
+                  <SelectTrigger data-testid={`select-contact-locality-${index}`}>
+                    <SelectValue placeholder="Select locality" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {localities
+                      .filter(locality => locality.cityId === contact.cityId)
+                      .map(locality => (
+                        <SelectItem key={locality.id} value={locality.id}>
+                          {locality.name}
+                        </SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
           </div>
-        </div>
+        ))}
       </div>
 
       {/* Categories */}
