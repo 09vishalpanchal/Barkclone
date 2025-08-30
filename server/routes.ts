@@ -1086,35 +1086,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { categories, contacts, ...businessData } = req.body;
       
-      // Create business
-      const business = await storage.createBusiness(businessData);
+      let business;
       
-      // Set categories if provided
-      if (categories && categories.length > 0) {
-        await storage.setBusinessCategories(business.id, categories);
-      }
-      
-      // Create contacts if provided
-      if (contacts && contacts.length > 0) {
-        for (const contact of contacts) {
-          // Clean up empty string values to null for foreign key fields
-          const cleanContact = {
-            ...contact,
-            businessId: business.id,
-            cityId: contact.cityId && contact.cityId.trim() !== '' ? contact.cityId : null,
-            localityId: contact.localityId && contact.localityId.trim() !== '' ? contact.localityId : null,
-            countryId: contact.countryId && contact.countryId.trim() !== '' ? contact.countryId : null
-          };
-          await storage.createBusinessContact(cleanContact);
+      // Update existing business or create new one
+      if (businessData.id) {
+        business = await storage.updateBusiness(businessData.id, businessData);
+        
+        // Update categories
+        if (categories) {
+          await storage.setBusinessCategories(businessData.id, categories);
+        }
+        
+        // Handle contact updates (simplified - delete and recreate)
+        if (contacts && contacts.length > 0) {
+          // Get existing contacts and delete them
+          const existingContacts = await storage.getBusinessContacts(businessData.id);
+          for (const contact of existingContacts) {
+            await storage.deleteBusinessContact(contact.id);
+          }
+          
+          // Create new contacts
+          for (const contact of contacts) {
+            const cleanContact = {
+              ...contact,
+              businessId: businessData.id,
+              cityId: contact.cityId && contact.cityId.trim() !== '' ? contact.cityId : null,
+              localityId: contact.localityId && contact.localityId.trim() !== '' ? contact.localityId : null,
+              countryId: contact.countryId && contact.countryId.trim() !== '' ? contact.countryId : null
+            };
+            await storage.createBusinessContact(cleanContact);
+          }
+        }
+      } else {
+        // Create new business
+        business = await storage.createBusiness(businessData);
+        
+        // Set categories if provided
+        if (categories && categories.length > 0) {
+          await storage.setBusinessCategories(business.id, categories);
+        }
+        
+        // Create contacts if provided
+        if (contacts && contacts.length > 0) {
+          for (const contact of contacts) {
+            const cleanContact = {
+              ...contact,
+              businessId: business.id,
+              cityId: contact.cityId && contact.cityId.trim() !== '' ? contact.cityId : null,
+              localityId: contact.localityId && contact.localityId.trim() !== '' ? contact.localityId : null,
+              countryId: contact.countryId && contact.countryId.trim() !== '' ? contact.countryId : null
+            };
+            await storage.createBusinessContact(cleanContact);
+          }
         }
       }
       
       // Return complete business with relations
       const completeBusiness = await storage.getBusiness(business.id);
-      res.status(201).json(completeBusiness);
+      res.status(businessData.id ? 200 : 201).json(completeBusiness);
     } catch (error) {
-      console.error("Error creating business:", error);
-      res.status(500).json({ error: "Failed to create business" });
+      console.error("Error saving business:", error);
+      res.status(500).json({ error: "Failed to save business" });
     }
   });
 

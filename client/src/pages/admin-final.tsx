@@ -89,6 +89,7 @@ export default function AdminFinal() {
   const [importFile, setImportFile] = useState<File | null>(null);
   const [importProgress, setImportProgress] = useState(0);
   const [isImporting, setIsImporting] = useState(false);
+  const [editingBusiness, setEditingBusiness] = useState<any>(null);
 
   
   // Location search state
@@ -2526,6 +2527,25 @@ Digital Marketing Agency,SEO and social media marketing experts,2021,12,29MNOPQ1
                           <Button 
                             size="sm" 
                             variant="ghost"
+                            onClick={async () => {
+                              try {
+                                const completeBusiness = await apiRequest("GET", `/api/admin/businesses/${business.id}`);
+                                setEditingBusiness(completeBusiness);
+                                setShowAddBusinessDialog(true);
+                              } catch (error) {
+                                toast({ 
+                                  title: "Error", 
+                                  description: "Failed to load business details",
+                                  variant: "destructive" 
+                                });
+                              }
+                            }}
+                          >
+                            <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button 
+                            size="sm" 
+                            variant="ghost"
                             onClick={() => {
                               if (confirm('Are you sure you want to delete this business?')) {
                                 deleteBusinessMutation.mutate(business.id);
@@ -2629,17 +2649,20 @@ Digital Marketing Agency,SEO and social media marketing experts,2021,12,29MNOPQ1
         </DialogContent>
       </Dialog>
 
-      {/* Business Add Dialog */}
+      {/* Business Add/Edit Dialog */}
       <Dialog open={showAddBusinessDialog} onOpenChange={(open) => {
         if (!open) {
           setShowAddBusinessDialog(false);
+          setEditingBusiness(null);
         }
       }}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Add New Business</DialogTitle>
+            <DialogTitle>{editingBusiness ? 'Edit Business' : 'Add New Business'}</DialogTitle>
           </DialogHeader>
           <BusinessForm
+            key={editingBusiness?.id || 'new'}
+            business={editingBusiness}
             categories={categories}
             cities={cities}
             localities={localities}
@@ -2649,6 +2672,7 @@ Digital Marketing Agency,SEO and social media marketing experts,2021,12,29MNOPQ1
             }}
             onCancel={() => {
               setShowAddBusinessDialog(false);
+              setEditingBusiness(null);
             }}
           />
         </DialogContent>
@@ -3489,8 +3513,9 @@ function SimpleReviewForm({
   );
 }
 
-// Business Form Component - Create Only
-function BusinessForm({ categories, cities, localities, countries, onSave, onCancel }: {
+// Business Form Component
+function BusinessForm({ business, categories, cities, localities, countries, onSave, onCancel }: {
+  business?: any;
   categories: any[];
   cities: any[];
   localities: any[];
@@ -3498,33 +3523,74 @@ function BusinessForm({ categories, cities, localities, countries, onSave, onCan
   onSave: (data: any) => void;
   onCancel: () => void;
 }) {
-  const [formData, setFormData] = useState({
-    name: '',
-    profilePicUrl: '',
-    businessSummary: '',
-    yearOfEstablishment: new Date().getFullYear(),
-    numberOfEmployees: 1,
-    gstin: '',
-    modeOfPayment: [],
-    isClaimed: false,
-    isApprovedByAdmin: false,
-    isFeaturedBusiness: false,
-    categories: [],
-    contacts: [{ 
-      email: '', 
-      contactNumber: '', 
-      whatsappNumber: '', 
-      address: '', 
-      postcode: '', 
-      countryId: '',
-      cityId: '', 
-      localityId: '', 
-      isPrimary: true 
-    }]
-  });
+  // Initialize form with business data or empty defaults
+  const initializeFormData = () => {
+    if (business && business.id) {
+      return {
+        id: business.id,
+        name: business.name || '',
+        profilePicUrl: business.profilePicUrl || '',
+        businessSummary: business.businessSummary || '',
+        yearOfEstablishment: business.yearOfEstablishment || new Date().getFullYear(),
+        numberOfEmployees: business.numberOfEmployees || 1,
+        gstin: business.gstin || '',
+        modeOfPayment: Array.isArray(business.modeOfPayment) ? business.modeOfPayment : [],
+        isClaimed: business.isClaimed || false,
+        isApprovedByAdmin: business.isApprovedByAdmin || false,
+        isFeaturedBusiness: business.isFeaturedBusiness || false,
+        categories: business.categories?.map((c: any) => c.categoryId || c.id) || [],
+        contacts: business.contacts && business.contacts.length > 0 ? business.contacts : [{ 
+          email: '', 
+          contactNumber: '', 
+          whatsappNumber: '', 
+          address: '', 
+          postcode: '', 
+          countryId: '',
+          cityId: '', 
+          localityId: '', 
+          isPrimary: true 
+        }]
+      };
+    }
+    return {
+      id: '',
+      name: '',
+      profilePicUrl: '',
+      businessSummary: '',
+      yearOfEstablishment: new Date().getFullYear(),
+      numberOfEmployees: 1,
+      gstin: '',
+      modeOfPayment: [],
+      isClaimed: false,
+      isApprovedByAdmin: false,
+      isFeaturedBusiness: false,
+      categories: [],
+      contacts: [{ 
+        email: '', 
+        contactNumber: '', 
+        whatsappNumber: '', 
+        address: '', 
+        postcode: '', 
+        countryId: '',
+        cityId: '', 
+        localityId: '', 
+        isPrimary: true 
+      }]
+    };
+  };
 
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [formData, setFormData] = useState(initializeFormData);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(
+    business?.categories?.map((c: any) => c.categoryId || c.id) || []
+  );
   const [categorySearchTerm, setCategorySearchTerm] = useState('');
+
+  // Reset form when business changes
+  React.useEffect(() => {
+    const newFormData = initializeFormData();
+    setFormData(newFormData);
+    setSelectedCategories(business?.categories?.map((c: any) => c.categoryId || c.id) || []);
+  }, [business?.id]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -3541,8 +3607,6 @@ function BusinessForm({ categories, cities, localities, countries, onSave, onCan
       delete businessData.id;
     }
     
-    console.log("Submitting business data:", businessData);
-    console.log("Selected categories:", selectedCategories);
     onSave(businessData);
   };
 
@@ -4037,7 +4101,7 @@ function BusinessForm({ categories, cities, localities, countries, onSave, onCan
           Cancel
         </Button>
         <Button type="submit">
-          Create Business
+          {business ? 'Update' : 'Create'} Business
         </Button>
       </div>
     </form>
