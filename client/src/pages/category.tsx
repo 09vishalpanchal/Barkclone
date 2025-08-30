@@ -171,7 +171,7 @@ const categoryInfo = {
 
 export default function Category() {
   const params = useParams();
-  const { selectedCity, selectedLocation, selectLocation, cities, countries } = useLocationDetection();
+  const { selectedCity, selectedLocation, detectLocationFromUrl, selectLocation, cities, countries } = useLocationDetection();
   
   // Parse the new URL structure: category-slug-in-city-name or category-slug-in-city-locality
   const parseUrlParams = (urlParam: string) => {

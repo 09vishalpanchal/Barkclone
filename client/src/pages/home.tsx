@@ -125,7 +125,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={displayCity ? `/${displayCity.name.toLowerCase()}/home-decor` : '/contact'}>
+            <Link href={displayCity ? `/home-decor-in-${displayCity.name.toLowerCase().replace(/\s+/g, '-')}/` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-yellow-200 transition-colors">
                   <span className="text-2xl">🏠</span>
@@ -134,7 +134,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={displayCity ? `/${displayCity.name.toLowerCase()}/wedding-planning` : '/contact'}>
+            <Link href={displayCity ? `/wedding-planning-in-${displayCity.name.toLowerCase().replace(/\s+/g, '-')}/` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-purple-200 transition-colors">
                   <span className="text-2xl">💒</span>
@@ -143,7 +143,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={displayCity ? `/${displayCity.name.toLowerCase()}/education` : '/contact'}>
+            <Link href={displayCity ? `/education-in-${displayCity.name.toLowerCase().replace(/\s+/g, '-')}/` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-green-200 transition-colors">
                   <span className="text-2xl">🎓</span>

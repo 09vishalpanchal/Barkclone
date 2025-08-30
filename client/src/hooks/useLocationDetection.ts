@@ -91,6 +91,70 @@ export function useLocationDetection() {
     setIsDetecting(false);
   };
 
+  // Function to detect location from URL slug and save to localStorage
+  const detectLocationFromUrl = async (locationSlug: string, saveToStorage = true) => {
+    try {
+      setIsDetecting(true);
+      
+      // Check if it's a compound slug (locality-city format)
+      const parts = locationSlug.split('-');
+      
+      if (parts.length >= 2) {
+        // Try to match as locality-city pattern (e.g., "jaipur-mansarover" = "mansarover, jaipur")
+        const potentialCity = parts[0];
+        const potentialLocality = parts.slice(1).join('-');
+        
+        // First try to find as locality, city combination
+        const response = await fetch(`/api/locations/find-by-slug?slug=${encodeURIComponent(locationSlug)}`);
+        if (response.ok) {
+          const result = await response.json();
+          if (result.success && result.location) {
+            const location: LocationData = {
+              type: result.location.type as 'city' | 'locality',
+              city: result.location.city,
+              locality: result.location.locality
+            };
+            
+            if (saveToStorage) {
+              addToRecentLocations(location.city);
+              selectLocationInternal(location);
+            }
+            setIsDetecting(false);
+            return location;
+          }
+        }
+      }
+      
+      // Fallback: try to match as single city name
+      const cityName = locationSlug.replace(/-/g, ' ');
+      const matchedCity = cities.find(city => 
+        city.name.toLowerCase() === cityName.toLowerCase()
+      );
+      
+      if (matchedCity) {
+        const country = countries.find(c => c.id === matchedCity.countryId);
+        const location: LocationData = {
+          type: 'city',
+          city: { ...matchedCity, country }
+        };
+        
+        if (saveToStorage) {
+          addToRecentLocations(matchedCity);
+          selectLocationInternal(location);
+        }
+        setIsDetecting(false);
+        return location;
+      }
+      
+      setIsDetecting(false);
+      return null;
+    } catch (error) {
+      console.error('Error detecting location from URL:', error);
+      setIsDetecting(false);
+      return null;
+    }
+  };
+
   const selectLocationInternal = (location: LocationData) => {
     const previousLocationId = selectedLocation?.city.id;
     const wasFirstSelection = !selectedLocation;
@@ -168,6 +232,7 @@ export function useLocationDetection() {
     cities,
     countries,
     detectLocation,
+    detectLocationFromUrl,
     selectCity: (city: CityData) => {
       const location: LocationData = { type: 'city', city };
       addToRecentLocations(city);
