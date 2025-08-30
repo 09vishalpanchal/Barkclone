@@ -39,27 +39,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Professionals (simplified - removed functionality as per project cleanup)
-  app.get("/api/professionals", async (req, res) => {
-    try {
-      const professionals = await storage.getProfessionals();
-      res.json(professionals);
-    } catch (error) {
-      res.status(500).json({ message: "Failed to fetch professionals" });
-    }
-  });
 
-  app.get("/api/professionals/:id", async (req, res) => {
-    try {
-      const professional = await storage.getProfessional(req.params.id);
-      if (!professional) {
-        return res.status(404).json({ message: "Professional not found" });
-      }
-      res.json(professional);
-    } catch (error) {
-      res.status(500).json({ message: "Failed to fetch professional" });
-    }
-  });
 
   // Reviews
   app.get("/api/reviews", async (req, res) => {
@@ -133,7 +113,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { q, category, location } = req.query;
       
-      // Return empty array since we removed professionals functionality
+      // Search functionality simplified - only return categories
       res.json([]);
     } catch (error) {
       res.status(500).json({ message: "Search failed" });
@@ -467,34 +447,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/admin/professionals", async (req, res) => {
-    // Return empty array since we removed professionals functionality
-    res.json([]);
-  });
 
-  // Delete professional
-  app.delete("/api/admin/professionals/:id", async (req, res) => {
-    try {
-      const success = await storage.deleteProfessional(req.params.id);
-      if (!success) {
-        return res.status(404).json({ error: "Professional not found" });
-      }
-      res.json({ message: "Professional deleted successfully" });
-    } catch (error) {
-      console.error("Error deleting professional:", error);
-      res.status(500).json({ error: error.message });
-    }
-  });
-
-  app.patch("/api/admin/professionals/:id", async (req, res) => {
-    try {
-      const professional = await storage.updateProfessional(req.params.id, req.body);
-      res.json(professional);
-    } catch (error) {
-      console.error("Error updating professional:", error);
-      res.status(500).json({ message: "Failed to update professional" });
-    }
-  });
 
   // Search suggestions endpoint for autocomplete
   app.get("/api/search/suggestions/:query", async (req, res) => {
@@ -645,95 +598,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin - Professionals management  
-  app.get('/api/admin/professionals', async (req, res) => {
-    console.log("DEBUG: Professionals API called");
-    try {
-      console.log("DEBUG: About to execute SQL query");
-      const result = await db.execute(sql`SELECT COUNT(*) as count FROM professionals`);
-      console.log("DEBUG: Count query result:", result);
-      
-      const fullResult = await db.execute(sql`SELECT * FROM professionals ORDER BY created_at DESC`);
-      console.log("DEBUG: Full result:", fullResult);
-      
-      res.json(fullResult.rows || []);
-    } catch (error) {
-      console.error("Error fetching professionals:", error);
-      res.status(500).json({ message: "Failed to fetch professionals", error: error.message });
-    }
-  });
 
-  app.post('/api/admin/professionals', async (req, res) => {
-    try {
-      const professional = await storage.createProfessional(req.body);
-      res.json(professional);
-    } catch (error) {
-      console.error("Error creating professional:", error);
-      res.status(500).json({ message: "Failed to create professional" });
-    }
-  });
-
-  app.put('/api/admin/professionals/:id', async (req, res) => {
-    try {
-      const professional = await storage.updateProfessional(req.params.id, req.body);
-      if (!professional) {
-        return res.status(404).json({ message: "Professional not found" });
-      }
-      res.json(professional);
-    } catch (error) {
-      console.error("Error updating professional:", error);
-      res.status(500).json({ message: "Failed to update professional" });
-    }
-  });
-
-  app.delete('/api/admin/professionals/:id', async (req, res) => {
-    try {
-      const success = await storage.deleteProfessional(req.params.id);
-      if (!success) {
-        return res.status(404).json({ message: "Professional not found" });
-      }
-      res.json({ message: "Professional deleted successfully" });
-    } catch (error) {
-      console.error("Error deleting professional:", error);
-      res.status(500).json({ message: "Failed to delete professional" });
-    }
-  });
-
-  // Professional registration endpoint
-  app.post('/api/register-professional', async (req, res) => {
-    try {
-      const professionalData = {
-        name: req.body.name,
-        companyName: req.body.companyName || "",
-        email: req.body.email,
-        phoneNumber: req.body.phoneNumber || "",
-        hasWebsite: req.body.hasWebsite || false,
-        companySize: req.body.companySize || "self-employed",
-        serviceArea: req.body.serviceArea || "nationwide",
-        postcode: req.body.postcode || "",
-        serviceRadius: req.body.serviceRadius || 0,
-        services: req.body.services || "",
-        additionalServices: req.body.additionalServices || "",
-        password: req.body.password || "",
-        status: 'pending'
-      };
-
-      const professional = await storage.createProfessional(professionalData);
-      
-      // TODO: Send email with login credentials when SENDGRID_API_KEY is available
-      // For now, we'll just log the password (remove this in production)
-      console.log(`Professional registered: ${professional.email}, Password: ${req.body.password}`);
-      
-      res.json({ 
-        success: true, 
-        message: "Registration successful! Login credentials will be sent to your email.",
-        professionalId: professional.id 
-      });
-    } catch (error) {
-      console.error("Error registering professional:", error);
-      res.status(500).json({ message: "Failed to register professional" });
-    }
-  });
 
   // Admin - Get leads for popup forms
   app.get('/api/admin/leads', async (req, res) => {

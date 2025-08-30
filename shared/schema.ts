@@ -62,27 +62,6 @@ export const serviceCategories = pgTable("service_categories", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Professionals table for professional registration
-export const professionals = pgTable("professionals", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  name: text("name").notNull(),
-  companyName: text("company_name"),
-  email: text("email").notNull().unique(),
-  phoneNumber: text("phone_number"),
-  hasWebsite: boolean("has_website").default(false),
-  companySize: varchar("company_size"), // "self-employed", "2-10", "11-50", "51-200", "200+"
-  serviceArea: varchar("service_area"), // "nationwide" or "local"
-  postcode: text("postcode"),
-  serviceRadius: integer("service_radius"), // miles for local service
-  services: text("services"), // Primary services selected
-  additionalServices: text("additional_services"), // Additional services from step 4
-  password: text("password"), // Auto-generated password
-  status: varchar("status").default("pending"), // pending, approved, rejected
-  notes: text("notes"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
 // Removed lead form fields table - using static contact form only
 
 // Leads table to store form submissions
@@ -138,9 +117,7 @@ export const leadsRelations = relations(leads, ({ one }) => ({
   }),
 }));
 
-export const professionalsRelations = relations(professionals, ({ many }) => ({
-  // Can add relations to services offered later if needed
-}));
+
 
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
@@ -168,11 +145,7 @@ export const insertServiceCategorySchema = createInsertSchema(serviceCategories)
   createdAt: true,
 });
 
-export const insertProfessionalSchema = createInsertSchema(professionals).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
+
 
 // Removed insertLeadFormFieldSchema - using static contact form only
 
@@ -248,21 +221,11 @@ export type InsertLocality = z.infer<typeof insertLocalitySchema>;
 export type ServiceCategory = typeof serviceCategories.$inferSelect;
 export type InsertServiceCategory = z.infer<typeof insertServiceCategorySchema>;
 
-export type Professional = typeof professionals.$inferSelect;
-export type InsertProfessional = z.infer<typeof insertProfessionalSchema>;
+
 
 // Removed LeadFormField types - using static contact form only
 
 export type Lead = typeof leads.$inferSelect;
 export type InsertLead = z.infer<typeof insertLeadSchema>;
-
-// Extended types for API responses
-export type ProfessionalWithDetails = Professional & {
-  user: User;
-  avgRating: number;
-  reviewCount: number;
-  serviceCategories: ServiceCategory[];
-  location?: string; // Computed location string
-};
 
 // Removed quote-related types as quotes table was removed

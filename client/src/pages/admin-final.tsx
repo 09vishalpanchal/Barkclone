@@ -27,8 +27,7 @@ import type {
   ServiceCategory, 
   Country, 
   City, 
-  Locality,
-  Professional
+  Locality
 } from "@shared/schema";
 
 type ViewState = 
@@ -39,7 +38,7 @@ type ViewState =
   | { type: 'parent-categories' }
   | { type: 'child-categories'; parentId: string; parentName: string }
   | { type: 'contact-leads' }
-  | { type: 'professionals' }
+
   | { type: 'reviews' }
   | { type: 'site-settings' }
   | { type: 'notification-settings' }
@@ -50,7 +49,7 @@ const sidebarItems = [
   { id: 'locations', label: 'Locations', icon: MapPin },
   { id: 'categories', label: 'Categories', icon: Settings },
   { id: 'contact-leads', label: 'Contact Leads', icon: MessageSquare },
-  { id: 'professionals', label: 'Professionals', icon: Users },
+
   { id: 'reviews', label: 'Reviews', icon: Star },
   { 
     id: 'settings', 
@@ -72,11 +71,6 @@ export default function AdminFinal() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   
   // Shared state for all lead management sections
-  const [professionalSearchTerm, setProfessionalSearchTerm] = useState("");
-  const [professionalVerificationFilter, setProfessionalVerificationFilter] = useState("all");
-  const [selectedProfessional, setSelectedProfessional] = useState<Professional | null>(null);
-  const [showAddProfessionalDialog, setShowAddProfessionalDialog] = useState(false);
-  const [editingProfessional, setEditingProfessional] = useState<Professional | null>(null);
   const [contactLeadSearchTerm, setContactLeadSearchTerm] = useState("");
   const [contactLeadStatusFilter, setContactLeadStatusFilter] = useState("all");
   const [selectedContactLead, setSelectedContactLead] = useState<any>(null);
@@ -158,9 +152,7 @@ export default function AdminFinal() {
     queryKey: ["/api/categories"],
   });
 
-  const { data: professionals = [] } = useQuery<Professional[]>({
-    queryKey: ["/api/admin/professionals"],
-  });
+
 
   const { data: reviews = [] } = useQuery({
     queryKey: ["/api/admin/reviews"],
@@ -172,51 +164,7 @@ export default function AdminFinal() {
     queryKey: ["/api/admin/contact-leads"],
   });
 
-  const { mutate: deleteProfessionalMutation } = useMutation({
-    mutationFn: async (id: string) => {
-      return apiRequest(`/api/admin/professionals/${id}`, "DELETE");
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/professionals"] });
-      toast({
-        title: "Success",
-        description: "Professional deleted successfully",
-      });
-    },
-    onError: (error) => {
-      toast({
-        title: "Error",
-        description: "Failed to delete professional",
-        variant: "destructive",
-      });
-    },
-  });
 
-  const { mutate: saveProfessionalMutation } = useMutation({
-    mutationFn: async (professional: any) => {
-      if (professional.id) {
-        return apiRequest(`/api/admin/professionals/${professional.id}`, "PUT", professional);
-      } else {
-        return apiRequest("/api/admin/professionals", "POST", professional);
-      }
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/professionals"] });
-      setShowAddProfessionalDialog(false);
-      setEditingProfessional(null);
-      toast({
-        title: "Success",
-        description: "Professional saved successfully",
-      });
-    },
-    onError: (error) => {
-      toast({
-        title: "Error",
-        description: "Failed to save professional",
-        variant: "destructive",
-      });
-    },
-  });
 
   // Reviews mutations
   const { mutate: saveReviewMutation } = useMutation({
@@ -431,15 +379,7 @@ export default function AdminFinal() {
     }
   };
 
-  const handleDeleteProfessional = (id: string) => {
-    if (confirm("Are you sure you want to delete this professional? This action cannot be undone.")) {
-      deleteProfessionalMutation(id);
-    }
-  };
 
-  const handleSaveProfessional = (professionalData: any) => {
-    saveProfessionalMutation(professionalData);
-  };
 
   const handleMenuClick = (menuId: string) => {
     switch (menuId) {
@@ -455,9 +395,7 @@ export default function AdminFinal() {
       case 'contact-leads':
         setViewState({ type: 'contact-leads' });
         break;
-      case 'professionals':
-        setViewState({ type: 'professionals' });
-        break;
+
       case 'reviews':
         setViewState({ type: 'reviews' });
         break;
@@ -550,7 +488,7 @@ export default function AdminFinal() {
               (item.id === 'locations' && ['countries', 'cities', 'localities'].includes(viewState.type)) ||
               (item.id === 'categories' && ['parent-categories', 'child-categories'].includes(viewState.type)) ||
               (item.id === 'contact-leads' && viewState.type === 'contact-leads') ||
-              (item.id === 'professionals' && viewState.type === 'professionals') ||
+
               (item.id === 'reviews' && viewState.type === 'reviews') ||
               (item.id === 'settings' && ['site-settings', 'notification-settings', 'payment-settings'].includes(viewState.type));
             
@@ -1322,289 +1260,9 @@ export default function AdminFinal() {
 
 
 
-  const renderProfessionals = () => {
-    const filteredProfessionals = professionals.filter((prof: Professional) => {
-      const businessName = prof.businessName || '';
-      const services = Array.isArray(prof.services) ? prof.services.join(' ') : (prof.services || '');
-      const matchesSearch = businessName.toLowerCase().includes(professionalSearchTerm.toLowerCase()) ||
-                           services.toLowerCase().includes(professionalSearchTerm.toLowerCase());
-      const matchesVerification = professionalVerificationFilter === "all" || 
-                                 (professionalVerificationFilter === "verified" && prof.isVerified) ||
-                                 (professionalVerificationFilter === "unverified" && !prof.isVerified);
-      return matchesSearch && matchesVerification;
-    });
 
-    const verifiedCount = professionals.filter((p: Professional) => p.isVerified).length;
-    const avgRating = 4.5; // Placeholder until we have real ratings
 
-    return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">Professionals Management</h1>
-            <p className="text-gray-600">Manage service professionals and their profiles</p>
-          </div>
-          <Button onClick={() => setShowAddProfessionalDialog(true)}>
-            <Plus className="w-4 h-4 mr-2" />
-            Add Professional
-          </Button>
-        </div>
 
-        {/* Quick Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <Users className="w-6 h-6 text-blue-600" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">Total Professionals</p>
-                  <p className="text-2xl font-bold text-gray-900">{professionals.length}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 bg-green-100 rounded-lg">
-                  <UserCheck className="w-6 h-6 text-green-600" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">Verified</p>
-                  <p className="text-2xl font-bold text-gray-900">{verifiedCount}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 bg-yellow-100 rounded-lg">
-                  <BarChart3 className="w-6 h-6 text-yellow-600" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">Avg Rating</p>
-                  <p className="text-2xl font-bold text-gray-900">{avgRating}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 bg-purple-100 rounded-lg">
-                  <MapPin className="w-6 h-6 text-purple-600" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">Locations</p>
-                  <p className="text-2xl font-bold text-gray-900">{new Set(professionals.map((p: Professional) => p.location)).size}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Filters and Table */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle>Professionals ({filteredProfessionals.length})</CardTitle>
-              <div className="flex items-center space-x-3">
-                <div className="flex items-center space-x-2">
-                  <Search className="w-4 h-4 text-gray-500" />
-                  <Input
-                    placeholder="Search professionals..."
-                    value={professionalSearchTerm}
-                    onChange={(e) => setProfessionalSearchTerm(e.target.value)}
-                    className="w-64"
-                  />
-                </div>
-                <Select value={professionalVerificationFilter} onValueChange={setProfessionalVerificationFilter}>
-                  <SelectTrigger className="w-48">
-                    <SelectValue placeholder="Filter by status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Status</SelectItem>
-                    <SelectItem value="verified">Verified</SelectItem>
-                    <SelectItem value="unverified">Unverified</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Professional</TableHead>
-                  <TableHead>Business</TableHead>
-                  <TableHead>Services</TableHead>
-                  <TableHead>Contact</TableHead>
-                  <TableHead>Rate</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredProfessionals.map((professional: Professional) => (
-                  <TableRow key={professional.id}>
-                    <TableCell>
-                      <div className="flex items-center space-x-3">
-                        <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center">
-                          <User className="w-5 h-5 text-gray-600" />
-                        </div>
-                        <div>
-                          <p className="font-medium text-gray-900">{professional.businessName || 'N/A'}</p>
-                          <p className="text-sm text-gray-500">ID: {professional.id.slice(0, 8)}...</p>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">{professional.businessName || 'N/A'}</p>
-                        <p className="text-sm text-gray-500">${professional.hourlyRate || 0}/hr</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline">{professional.services || 'General'}</Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <p className="text-sm">{professional.contactPhone || 'N/A'}</p>
-                        <p className="text-sm text-gray-500">{professional.contactEmail || 'N/A'}</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">${professional.hourlyRate || 0}/hr</p>
-                        <p className="text-sm text-gray-500">{professional.experience || 0} years</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      {professional.isVerified ? (
-                        <Badge className="bg-green-100 text-green-800">Verified</Badge>
-                      ) : (
-                        <Badge variant="outline" className="border-orange-200 text-orange-800">Unverified</Badge>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center space-x-2">
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => setSelectedProfessional(professional)}
-                        >
-                          <Eye className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => setEditingProfessional(professional)}
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="text-red-600 hover:text-red-800"
-                          onClick={() => handleDeleteProfessional(professional.id)}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-
-        {/* Professional Details Dialog */}
-        <Dialog open={!!selectedProfessional} onOpenChange={() => setSelectedProfessional(null)}>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>{selectedProfessional?.businessName || 'Professional Details'}</DialogTitle>
-            </DialogHeader>
-            {selectedProfessional && (
-              <div className="space-y-6">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label>Business Name</Label>
-                    <p className="font-medium">{selectedProfessional.businessName || 'N/A'}</p>
-                  </div>
-                  <div>
-                    <Label>Services</Label>
-                    <p className="font-medium">{selectedProfessional.services || 'N/A'}</p>
-                  </div>
-                  <div>
-                    <Label>Phone</Label>
-                    <p className="font-medium">{selectedProfessional.contactPhone || 'N/A'}</p>
-                  </div>
-                  <div>
-                    <Label>Email</Label>
-                    <p className="font-medium">{selectedProfessional.contactEmail || 'N/A'}</p>
-                  </div>
-                  <div>
-                    <Label>Hourly Rate</Label>
-                    <p className="font-medium">${selectedProfessional.hourlyRate || 0}/hr</p>
-                  </div>
-                  <div>
-                    <Label>Experience</Label>
-                    <p className="font-medium">{selectedProfessional.experience || 0} years</p>
-                  </div>
-                  <div>
-                    <Label>Status</Label>
-                    <p className="font-medium">
-                      {selectedProfessional.isVerified ? "Verified" : "Unverified"}
-                    </p>
-                  </div>
-                  <div>
-                    <Label>Active</Label>
-                    <p className="font-medium">
-                      {selectedProfessional.isActive ? "Active" : "Inactive"}
-                    </p>
-                  </div>
-                </div>
-                
-                <div>
-                  <Label>Bio</Label>
-                  <p className="text-gray-700 mt-1">{selectedProfessional.bio || 'No bio provided'}</p>
-                </div>
-              </div>
-            )}
-          </DialogContent>
-        </Dialog>
-
-        {/* Add/Edit Professional Dialog */}
-        <Dialog open={showAddProfessionalDialog || !!editingProfessional} onOpenChange={() => {
-          setShowAddProfessionalDialog(false);
-          setEditingProfessional(null);
-        }}>
-          <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>
-                {editingProfessional ? 'Edit Professional' : 'Add New Professional'}
-              </DialogTitle>
-            </DialogHeader>
-            <ProfessionalForm
-              professional={editingProfessional}
-              onSave={handleSaveProfessional}
-              onCancel={() => {
-                setShowAddProfessionalDialog(false);
-                setEditingProfessional(null);
-              }}
-            />
-          </DialogContent>
-        </Dialog>
-      </div>
-    );
-  };
 
   const renderContactLeads = () => {
     const filteredContactLeads = contactLeads.filter((lead: any) => {
@@ -2513,8 +2171,7 @@ export default function AdminFinal() {
         return renderChildCategories();
       case 'contact-leads':
         return renderContactLeads();
-      case 'professionals':
-        return renderProfessionals();
+
       case 'reviews':
         return renderReviews();
       case 'site-settings':
@@ -3117,150 +2774,7 @@ function ItemForm({
   );
 }
 
-// Professional Form Component
-function ProfessionalForm({ 
-  professional, 
-  onSave, 
-  onCancel 
-}: { 
-  professional: Professional | null; 
-  onSave: (data: any) => void; 
-  onCancel: () => void; 
-}) {
-  const { register, handleSubmit, formState: { errors } } = useForm({
-    defaultValues: {
-      businessName: professional?.businessName || '',
-      bio: professional?.bio || '',
-      services: professional?.services || '',
-      contactPhone: professional?.contactPhone || '',
-      contactEmail: professional?.contactEmail || '',
-      hourlyRate: professional?.hourlyRate || 0,
-      experience: professional?.experience || 0,
-      isVerified: professional?.isVerified || false,
-      isActive: professional?.isActive ?? true,
-    }
-  });
 
-  const onSubmit = (data: any) => {
-    const professionalData = {
-      ...data,
-      ...(professional ? { id: professional.id } : {}),
-      hourlyRate: Number(data.hourlyRate),
-      experience: Number(data.experience),
-    };
-    onSave(professionalData);
-  };
-
-  return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="businessName">Business Name *</Label>
-          <Input
-            id="businessName"
-            {...register("businessName", { required: "Business name is required" })}
-            placeholder="Enter business name"
-          />
-          {errors.businessName && (
-            <p className="text-sm text-red-600 mt-1">{errors.businessName.message}</p>
-          )}
-        </div>
-        
-        <div>
-          <Label htmlFor="services">Services</Label>
-          <Input
-            id="services"
-            {...register("services")}
-            placeholder="e.g., Plumbing, Electrical, Cleaning"
-          />
-        </div>
-        
-        <div>
-          <Label htmlFor="contactPhone">Phone</Label>
-          <Input
-            id="contactPhone"
-            {...register("contactPhone")}
-            placeholder="Contact phone number"
-          />
-        </div>
-        
-        <div>
-          <Label htmlFor="contactEmail">Email</Label>
-          <Input
-            id="contactEmail"
-            type="email"
-            {...register("contactEmail")}
-            placeholder="Contact email"
-          />
-        </div>
-        
-        <div>
-          <Label htmlFor="hourlyRate">Hourly Rate ($)</Label>
-          <Input
-            id="hourlyRate"
-            type="number"
-            min="0"
-            step="0.01"
-            {...register("hourlyRate")}
-            placeholder="0.00"
-          />
-        </div>
-        
-        <div>
-          <Label htmlFor="experience">Experience (Years)</Label>
-          <Input
-            id="experience"
-            type="number"
-            min="0"
-            {...register("experience")}
-            placeholder="0"
-          />
-        </div>
-      </div>
-      
-      <div>
-        <Label htmlFor="bio">Bio</Label>
-        <RichTextEditor
-          value={watch("bio") || ''}
-          onChange={(value) => setValue("bio", value)}
-          placeholder="Professional bio and description"
-          className="mt-1"
-        />
-      </div>
-      
-      <div className="flex items-center space-x-4">
-        <div className="flex items-center space-x-2">
-          <input
-            type="checkbox"
-            id="isVerified"
-            {...register("isVerified")}
-            className="rounded"
-          />
-          <Label htmlFor="isVerified">Verified</Label>
-        </div>
-        
-        <div className="flex items-center space-x-2">
-          <input
-            type="checkbox"
-            id="isActive"
-            {...register("isActive")}
-            className="rounded"
-          />
-          <Label htmlFor="isActive">Active</Label>
-        </div>
-      </div>
-      
-      <div className="flex justify-end space-x-3 pt-4 border-t">
-        <Button type="button" variant="outline" onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button type="submit">
-          {professional ? 'Update Professional' : 'Create Professional'}
-        </Button>
-      </div>
-    </form>
-  );
-}
 
 // Category Single-Select Component (Subcategories Only)
 function CategorySelect({ 

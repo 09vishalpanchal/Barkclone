@@ -3,8 +3,7 @@ import {
   type InsertUser,
   type ServiceCategory,
   type InsertServiceCategory,
-  type Professional,
-  type InsertProfessional,
+
   type Review,
   type InsertReview,
   type Country,
@@ -15,7 +14,7 @@ import {
   type InsertLocality,
   users,
   serviceCategories,
-  professionals,
+
   reviews,
   countries,
   cities,
@@ -55,12 +54,7 @@ export interface IStorage {
   getServiceCategoryBySlug(slug: string): Promise<ServiceCategory | undefined>;
   createServiceCategory(category: InsertServiceCategory): Promise<ServiceCategory>;
   
-  // Professionals
-  getProfessionals(): Promise<Professional[]>;
-  getProfessional(id: string): Promise<Professional | undefined>;
-  createProfessional(professional: InsertProfessional): Promise<Professional>;
-  updateProfessional(id: string, updates: Partial<Professional>): Promise<Professional | undefined>;
-  deleteProfessional(id: string): Promise<boolean>;
+
   
   // Leads
   getLeads(): Promise<any[]>;
@@ -180,37 +174,7 @@ export class DatabaseStorage implements IStorage {
     return updated;
   }
 
-  // Professional operations
-  async getProfessionals(): Promise<Professional[]> {
-    try {
-      const result = await db.select().from(professionals).orderBy(desc(professionals.createdAt));
-      console.log("getProfessionals result:", result);
-      return result;
-    } catch (error) {
-      console.error("getProfessionals error:", error);
-      return [];
-    }
-  }
 
-  async getProfessional(id: string): Promise<Professional | undefined> {
-    const [professional] = await db.select().from(professionals).where(eq(professionals.id, id));
-    return professional;
-  }
-
-  async createProfessional(professionalData: InsertProfessional): Promise<Professional> {
-    const [professional] = await db.insert(professionals).values(professionalData).returning();
-    return professional;
-  }
-
-  async updateProfessional(id: string, updates: Partial<Professional>): Promise<Professional | undefined> {
-    const [updated] = await db.update(professionals).set({ ...updates, updatedAt: new Date() }).where(eq(professionals.id, id)).returning();
-    return updated;
-  }
-
-  async deleteProfessional(id: string): Promise<boolean> {
-    const result = await db.delete(professionals).where(eq(professionals.id, id));
-    return (result.rowCount ?? 0) > 0;
-  }
 
   // Leads operations  
   async getLeads(): Promise<any[]> {
