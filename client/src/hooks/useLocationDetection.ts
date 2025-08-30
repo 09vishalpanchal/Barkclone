@@ -176,13 +176,24 @@ export function useLocationDetection() {
 
   const selectCityInternal = (city: CityData) => {
     const previousCityId = selectedCity?.id;
+    const wasFirstSelection = !selectedCity;
+    
+    // Update state and localStorage immediately
     setSelectedCity(city);
     localStorage.setItem('selectedCityId', city.id);
     localStorage.setItem('selectedCityData', JSON.stringify(city));
     
-    // Trigger page refresh if city actually changed
-    if (previousCityId && previousCityId !== city.id) {
-      // Small delay to ensure state updates, then refresh
+    // Store complete location info for homepage updates
+    const locationInfo = {
+      city: city,
+      country: city.country,
+      lastUpdated: new Date().toISOString()
+    };
+    localStorage.setItem('currentLocationInfo', JSON.stringify(locationInfo));
+    
+    // Trigger page refresh only if city changed (not on first selection)
+    if (!wasFirstSelection && previousCityId && previousCityId !== city.id) {
+      // Small delay to ensure state updates, then refresh to update all content
       setTimeout(() => {
         window.location.reload();
       }, 100);
