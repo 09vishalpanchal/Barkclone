@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
@@ -21,7 +22,7 @@ import {
   Plus, Edit, Trash2, MapPin, Settings, ArrowLeft, ChevronRight, 
   BarChart3, User, LogOut, Lock, Home, Menu, X, FileText, ChevronDown, ChevronUp,
   Users, Bell, CreditCard, Filter, TrendingUp, Clock, MessageSquare, Mail, Smartphone,
-  ArrowUpDown, ArrowUp, ArrowDown, Search, Eye, UserCheck, Star
+  ArrowUpDown, ArrowUp, ArrowDown, Search, Eye, UserCheck, Star, Building
 } from "lucide-react";
 import type { 
   ServiceCategory, 
@@ -38,7 +39,7 @@ type ViewState =
   | { type: 'parent-categories' }
   | { type: 'child-categories'; parentId: string; parentName: string }
   | { type: 'contact-leads' }
-
+  | { type: 'businesses' }
   | { type: 'reviews' }
   | { type: 'site-settings' }
   | { type: 'notification-settings' }
@@ -48,8 +49,8 @@ const sidebarItems = [
   { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
   { id: 'locations', label: 'Locations', icon: MapPin },
   { id: 'categories', label: 'Categories', icon: Settings },
+  { id: 'businesses', label: 'Businesses', icon: Building },
   { id: 'contact-leads', label: 'Contact Leads', icon: MessageSquare },
-
   { id: 'reviews', label: 'Reviews', icon: Star },
   { 
     id: 'settings', 
@@ -81,6 +82,10 @@ export default function AdminFinal() {
   const [selectedReview, setSelectedReview] = useState<any>(null);
   const [showAddReviewDialog, setShowAddReviewDialog] = useState(false);
   const [editingReview, setEditingReview] = useState<any>(null);
+  
+  // Business management state
+  const [showAddBusinessDialog, setShowAddBusinessDialog] = useState(false);
+  const [editingBusiness, setEditingBusiness] = useState<any>(null);
   
   // Location search state
   const [locationSearchTerm, setLocationSearchTerm] = useState('');
@@ -164,7 +169,62 @@ export default function AdminFinal() {
     queryKey: ["/api/admin/contact-leads"],
   });
 
+  const { data: businesses = [] } = useQuery({
+    queryKey: ["/api/admin/businesses"],
+  });
 
+
+
+  // Business mutations
+  const saveBusinessMutation = useMutation({
+    mutationFn: async (businessData: any) => {
+      const method = businessData.id ? 'PUT' : 'POST';
+      const url = businessData.id ? `/api/admin/businesses/${businessData.id}` : '/api/admin/businesses';
+      return apiRequest(url, {
+        method,
+        body: JSON.stringify(businessData),
+        headers: { 'Content-Type': 'application/json' }
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/businesses"] });
+      setShowAddBusinessDialog(false);
+      setEditingBusiness(null);
+      toast({
+        title: "Success",
+        description: "Business saved successfully",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: `Failed to save business: ${error.message}`,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteBusinessMutation = useMutation({
+    mutationFn: async (businessId: string) => {
+      return apiRequest(`/api/admin/businesses/${businessId}`, {
+        method: 'DELETE'
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/businesses"] });
+      toast({
+        title: "Success",
+        description: "Business deleted successfully",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: `Failed to delete business: ${error.message}`,
+        variant: "destructive",
+      });
+    },
+  });
 
   // Reviews mutations
   const { mutate: saveReviewMutation } = useMutation({
@@ -395,7 +455,9 @@ export default function AdminFinal() {
       case 'contact-leads':
         setViewState({ type: 'contact-leads' });
         break;
-
+      case 'businesses':
+        setViewState({ type: 'businesses' });
+        break;
       case 'reviews':
         setViewState({ type: 'reviews' });
         break;
@@ -488,7 +550,7 @@ export default function AdminFinal() {
               (item.id === 'locations' && ['countries', 'cities', 'localities'].includes(viewState.type)) ||
               (item.id === 'categories' && ['parent-categories', 'child-categories'].includes(viewState.type)) ||
               (item.id === 'contact-leads' && viewState.type === 'contact-leads') ||
-
+              (item.id === 'businesses' && viewState.type === 'businesses') ||
               (item.id === 'reviews' && viewState.type === 'reviews') ||
               (item.id === 'settings' && ['site-settings', 'notification-settings', 'payment-settings'].includes(viewState.type));
             
@@ -2155,6 +2217,158 @@ export default function AdminFinal() {
     );
   };
 
+  // Business management render function
+  const renderBusinesses = () => {
+    const filteredBusinesses = businesses.filter(business => 
+      business.name.toLowerCase().includes(reviewSearchTerm.toLowerCase())
+    );
+
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Business Management</h1>
+            <p className="text-gray-600">Manage service provider businesses and their details</p>
+          </div>
+          <Button onClick={() => setShowAddBusinessDialog(true)}>
+            <Plus className="w-4 h-4 mr-2" />
+            Add Business
+          </Button>
+        </div>
+
+        {/* Search and Filter Bar */}
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center space-x-4">
+              <div className="flex-1">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                  <Input
+                    placeholder="Search businesses..."
+                    value={reviewSearchTerm}
+                    onChange={(e) => setReviewSearchTerm(e.target.value)}
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+              <Select value={reviewStatusFilter} onValueChange={setReviewStatusFilter}>
+                <SelectTrigger className="w-48">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Businesses</SelectItem>
+                  <SelectItem value="approved">Approved</SelectItem>
+                  <SelectItem value="pending">Pending Approval</SelectItem>
+                  <SelectItem value="claimed">Claimed</SelectItem>
+                  <SelectItem value="featured">Featured</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Business List */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Businesses ({filteredBusinesses.length})</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Business Name</TableHead>
+                  <TableHead>Categories</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Claimed</TableHead>
+                  <TableHead>Featured</TableHead>
+                  <TableHead>Created</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredBusinesses.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center py-8 text-gray-500">
+                      No businesses found. Add your first business to get started.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  filteredBusinesses.map((business) => (
+                    <TableRow key={business.id}>
+                      <TableCell>
+                        <div className="flex items-center space-x-3">
+                          {business.profilePicUrl && (
+                            <img 
+                              src={business.profilePicUrl} 
+                              alt={business.name}
+                              className="w-8 h-8 rounded-full object-cover"
+                            />
+                          )}
+                          <div>
+                            <div className="font-medium">{business.name}</div>
+                            <div className="text-sm text-gray-500">{business.gstin}</div>
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-sm text-gray-600">
+                          {business.categories?.length || 0} categories
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={business.isApprovedByAdmin ? "default" : "secondary"}>
+                          {business.isApprovedByAdmin ? "Approved" : "Pending"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={business.isClaimed ? "default" : "outline"}>
+                          {business.isClaimed ? "Yes" : "No"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={business.isFeaturedBusiness ? "default" : "outline"}>
+                          {business.isFeaturedBusiness ? "Yes" : "No"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-sm text-gray-600">
+                        {new Date(business.createdAt).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex space-x-2">
+                          <Button 
+                            size="sm" 
+                            variant="ghost"
+                            onClick={() => {
+                              setEditingBusiness(business);
+                              setShowAddBusinessDialog(true);
+                            }}
+                          >
+                            <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button 
+                            size="sm" 
+                            variant="ghost"
+                            onClick={() => {
+                              if (confirm('Are you sure you want to delete this business?')) {
+                                deleteBusinessMutation.mutate(business.id);
+                              }
+                            }}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  };
+
   const renderContent = () => {
     switch (viewState.type) {
       case 'dashboard':
@@ -2171,7 +2385,8 @@ export default function AdminFinal() {
         return renderChildCategories();
       case 'contact-leads':
         return renderContactLeads();
-
+      case 'businesses':
+        return renderBusinesses();
       case 'reviews':
         return renderReviews();
       case 'site-settings':
@@ -2232,6 +2447,33 @@ export default function AdminFinal() {
             countries={countries}
             cities={cities}
             categories={categories}
+          />
+        </DialogContent>
+      </Dialog>
+
+      {/* Business Add/Edit Dialog */}
+      <Dialog open={showAddBusinessDialog} onOpenChange={() => {
+        setShowAddBusinessDialog(false);
+        setEditingBusiness(null);
+      }}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              {editingBusiness ? 'Edit Business' : 'Add New Business'}
+            </DialogTitle>
+          </DialogHeader>
+          <BusinessForm
+            business={editingBusiness}
+            categories={categories}
+            cities={cities}
+            localities={localities}
+            onSave={(businessData) => {
+              saveBusinessMutation.mutate(businessData);
+            }}
+            onCancel={() => {
+              setShowAddBusinessDialog(false);
+              setEditingBusiness(null);
+            }}
           />
         </DialogContent>
       </Dialog>
@@ -2982,6 +3224,380 @@ function SimpleReviewForm({
           data-testid="button-save"
         >
           {review ? 'Update' : 'Create'} Review
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+// Business Form Component
+function BusinessForm({ business, categories, cities, localities, onSave, onCancel }: {
+  business?: any;
+  categories: any[];
+  cities: any[];
+  localities: any[];
+  onSave: (data: any) => void;
+  onCancel: () => void;
+}) {
+  const [formData, setFormData] = useState({
+    id: business?.id || '',
+    name: business?.name || '',
+    profilePicUrl: business?.profilePicUrl || '',
+    businessSummary: business?.businessSummary || '',
+    yearOfEstablishment: business?.yearOfEstablishment || new Date().getFullYear(),
+    numberOfEmployees: business?.numberOfEmployees || 1,
+    gstin: business?.gstin || '',
+    modeOfPayment: business?.modeOfPayment || [],
+    isClaimed: business?.isClaimed || false,
+    isApprovedByAdmin: business?.isApprovedByAdmin || false,
+    isFeaturedBusiness: business?.isFeaturedBusiness || false,
+    categories: business?.categories?.map((c: any) => c.categoryId) || [],
+    contacts: business?.contacts || [{ 
+      email: '', 
+      contactNumber: '', 
+      whatsappNumber: '', 
+      address: '', 
+      postcode: '', 
+      cityId: '', 
+      localityId: '', 
+      isPrimary: true 
+    }]
+  });
+
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(formData.categories);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSave({
+      ...formData,
+      categories: selectedCategories,
+      modeOfPayment: Array.isArray(formData.modeOfPayment) ? formData.modeOfPayment : 
+        formData.modeOfPayment ? formData.modeOfPayment.split(',').map((s: string) => s.trim()) : []
+    });
+  };
+
+  const addContact = () => {
+    setFormData(prev => ({
+      ...prev,
+      contacts: [...prev.contacts, {
+        email: '',
+        contactNumber: '',
+        whatsappNumber: '',
+        address: '',
+        postcode: '',
+        cityId: '',
+        localityId: '',
+        isPrimary: false
+      }]
+    }));
+  };
+
+  const removeContact = (index: number) => {
+    setFormData(prev => ({
+      ...prev,
+      contacts: prev.contacts.filter((_: any, i: number) => i !== index)
+    }));
+  };
+
+  const updateContact = (index: number, field: string, value: any) => {
+    setFormData(prev => ({
+      ...prev,
+      contacts: prev.contacts.map((contact: any, i: number) => 
+        i === index ? { ...contact, [field]: value } : contact
+      )
+    }));
+  };
+
+  const parentCategories = categories.filter(c => c.level === 1);
+  const childCategories = categories.filter(c => c.level === 2);
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      {/* Basic Business Information */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-4">
+          <h3 className="text-lg font-semibold text-gray-900">Basic Information</h3>
+          
+          <div>
+            <Label htmlFor="name">Business Name *</Label>
+            <Input
+              id="name"
+              value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              placeholder="ABC Company Ltd"
+              required
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="profilePicUrl">Profile Picture URL</Label>
+            <Input
+              id="profilePicUrl"
+              value={formData.profilePicUrl}
+              onChange={(e) => setFormData({ ...formData, profilePicUrl: e.target.value })}
+              placeholder="https://example.com/logo.jpg"
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="businessSummary">Business Summary</Label>
+            <Textarea
+              id="businessSummary"
+              value={formData.businessSummary}
+              onChange={(e) => setFormData({ ...formData, businessSummary: e.target.value })}
+              placeholder="Brief description of the business..."
+              rows={3}
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="gstin">GSTIN</Label>
+            <Input
+              id="gstin"
+              value={formData.gstin}
+              onChange={(e) => setFormData({ ...formData, gstin: e.target.value })}
+              placeholder="22AAAAA0000A1Z5"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <h3 className="text-lg font-semibold text-gray-900">Business Details</h3>
+          
+          <div>
+            <Label htmlFor="yearOfEstablishment">Year of Establishment</Label>
+            <Input
+              id="yearOfEstablishment"
+              type="number"
+              value={formData.yearOfEstablishment}
+              onChange={(e) => setFormData({ ...formData, yearOfEstablishment: parseInt(e.target.value) })}
+              min="1900"
+              max={new Date().getFullYear()}
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="numberOfEmployees">Number of Employees</Label>
+            <Input
+              id="numberOfEmployees"
+              type="number"
+              value={formData.numberOfEmployees}
+              onChange={(e) => setFormData({ ...formData, numberOfEmployees: parseInt(e.target.value) })}
+              min="1"
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="modeOfPayment">Payment Methods (comma-separated)</Label>
+            <Input
+              id="modeOfPayment"
+              value={Array.isArray(formData.modeOfPayment) ? formData.modeOfPayment.join(', ') : formData.modeOfPayment}
+              onChange={(e) => setFormData({ ...formData, modeOfPayment: e.target.value })}
+              placeholder="Cash, Credit Card, UPI, Net Banking"
+            />
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-center space-x-2">
+              <Switch
+                id="isClaimed"
+                checked={formData.isClaimed}
+                onCheckedChange={(checked) => setFormData({ ...formData, isClaimed: checked })}
+              />
+              <Label htmlFor="isClaimed">Business is Claimed</Label>
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Switch
+                id="isApprovedByAdmin"
+                checked={formData.isApprovedByAdmin}
+                onCheckedChange={(checked) => setFormData({ ...formData, isApprovedByAdmin: checked })}
+              />
+              <Label htmlFor="isApprovedByAdmin">Approved by Admin</Label>
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Switch
+                id="isFeaturedBusiness"
+                checked={formData.isFeaturedBusiness}
+                onCheckedChange={(checked) => setFormData({ ...formData, isFeaturedBusiness: checked })}
+              />
+              <Label htmlFor="isFeaturedBusiness">Featured Business</Label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Categories Selection */}
+      <div className="space-y-4">
+        <h3 className="text-lg font-semibold text-gray-900">Service Categories</h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-h-48 overflow-y-auto border rounded-lg p-4">
+          {childCategories.map((category) => {
+            const parent = parentCategories.find(p => p.id === category.parentId);
+            return (
+              <div key={category.id} className="flex items-center space-x-2">
+                <Checkbox
+                  id={`category-${category.id}`}
+                  checked={selectedCategories.includes(category.id)}
+                  onCheckedChange={(checked) => {
+                    if (checked) {
+                      setSelectedCategories([...selectedCategories, category.id]);
+                    } else {
+                      setSelectedCategories(selectedCategories.filter(id => id !== category.id));
+                    }
+                  }}
+                />
+                <Label htmlFor={`category-${category.id}`} className="text-sm">
+                  <div>{category.name}</div>
+                  <div className="text-xs text-gray-500">{parent?.name}</div>
+                </Label>
+              </div>
+            );
+          })}
+        </div>
+        <p className="text-sm text-gray-600">Selected: {selectedCategories.length} categories</p>
+      </div>
+
+      {/* Contact Information */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-semibold text-gray-900">Contact Information</h3>
+          <Button type="button" onClick={addContact} size="sm">
+            <Plus className="w-4 h-4 mr-2" />
+            Add Contact
+          </Button>
+        </div>
+
+        {formData.contacts.map((contact: any, index: number) => (
+          <div key={index} className="border rounded-lg p-4 space-y-4">
+            <div className="flex items-center justify-between">
+              <h4 className="font-medium">Contact {index + 1}</h4>
+              {formData.contacts.length > 1 && (
+                <Button type="button" onClick={() => removeContact(index)} variant="ghost" size="sm">
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label>Email</Label>
+                <Input
+                  value={contact.email}
+                  onChange={(e) => updateContact(index, 'email', e.target.value)}
+                  placeholder="contact@company.com"
+                />
+              </div>
+
+              <div>
+                <Label>Contact Number</Label>
+                <Input
+                  value={contact.contactNumber}
+                  onChange={(e) => updateContact(index, 'contactNumber', e.target.value)}
+                  placeholder="+91 9876543210"
+                />
+              </div>
+
+              <div>
+                <Label>WhatsApp Number</Label>
+                <Input
+                  value={contact.whatsappNumber}
+                  onChange={(e) => updateContact(index, 'whatsappNumber', e.target.value)}
+                  placeholder="+91 9876543210"
+                />
+              </div>
+
+              <div>
+                <Label>Postcode</Label>
+                <Input
+                  value={contact.postcode}
+                  onChange={(e) => updateContact(index, 'postcode', e.target.value)}
+                  placeholder="123456"
+                />
+              </div>
+
+              <div>
+                <Label>City</Label>
+                <Select
+                  value={contact.cityId}
+                  onValueChange={(value) => updateContact(index, 'cityId', value)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select City" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {cities.map((city) => (
+                      <SelectItem key={city.id} value={city.id}>
+                        {city.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label>Locality</Label>
+                <Select
+                  value={contact.localityId}
+                  onValueChange={(value) => updateContact(index, 'localityId', value)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select Locality" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {localities
+                      .filter(locality => locality.cityId === contact.cityId)
+                      .map((locality) => (
+                        <SelectItem key={locality.id} value={locality.id}>
+                          {locality.name}
+                        </SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div>
+              <Label>Address</Label>
+              <Textarea
+                value={contact.address}
+                onChange={(e) => updateContact(index, 'address', e.target.value)}
+                placeholder="Complete business address"
+                rows={2}
+              />
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id={`primary-${index}`}
+                checked={contact.isPrimary}
+                onCheckedChange={(checked) => {
+                  // If setting as primary, unset all others
+                  if (checked) {
+                    setFormData(prev => ({
+                      ...prev,
+                      contacts: prev.contacts.map((c: any, i: number) => ({
+                        ...c,
+                        isPrimary: i === index
+                      }))
+                    }));
+                  } else {
+                    updateContact(index, 'isPrimary', false);
+                  }
+                }}
+              />
+              <Label htmlFor={`primary-${index}`}>Primary Contact</Label>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex justify-end space-x-2 pt-6">
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit">
+          {business ? 'Update' : 'Create'} Business
         </Button>
       </div>
     </form>

@@ -227,3 +227,100 @@ export type Lead = typeof leads.$inferSelect;
 export type InsertLead = z.infer<typeof insertLeadSchema>;
 
 // Removed quote-related types as quotes table was removed
+
+// Business Management Tables
+export const businesses = pgTable("businesses", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  profilePicUrl: varchar("profile_pic_url"),
+  businessSummary: text("business_summary"),
+  yearOfEstablishment: integer("year_of_establishment"),
+  numberOfEmployees: integer("number_of_employees"),
+  gstin: varchar("gstin"),
+  modeOfPayment: text("mode_of_payment").array().default(sql`'{}'::text[]`),
+  isClaimed: boolean("is_claimed").default(false),
+  isApprovedByAdmin: boolean("is_approved_by_admin").default(false),
+  isFeaturedBusiness: boolean("is_featured_business").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const businessCategories = pgTable("business_categories", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  businessId: varchar("business_id").references(() => businesses.id).notNull(),
+  categoryId: varchar("category_id").references(() => serviceCategories.id).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const businessContacts = pgTable("business_contacts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  businessId: varchar("business_id").references(() => businesses.id).notNull(),
+  email: varchar("email"),
+  contactNumber: varchar("contact_number"),
+  whatsappNumber: varchar("whatsapp_number"),
+  address: text("address"),
+  postcode: varchar("postcode"),
+  cityId: varchar("city_id").references(() => cities.id),
+  localityId: varchar("locality_id").references(() => localities.id),
+  isPrimary: boolean("is_primary").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Business Relations
+export const businessesRelations = relations(businesses, ({ many }) => ({
+  categories: many(businessCategories),
+  contacts: many(businessContacts),
+}));
+
+export const businessCategoriesRelations = relations(businessCategories, ({ one }) => ({
+  business: one(businesses, {
+    fields: [businessCategories.businessId],
+    references: [businesses.id],
+  }),
+  category: one(serviceCategories, {
+    fields: [businessCategories.categoryId],
+    references: [serviceCategories.id],
+  }),
+}));
+
+export const businessContactsRelations = relations(businessContacts, ({ one }) => ({
+  business: one(businesses, {
+    fields: [businessContacts.businessId],
+    references: [businesses.id],
+  }),
+  city: one(cities, {
+    fields: [businessContacts.cityId],
+    references: [cities.id],
+  }),
+  locality: one(localities, {
+    fields: [businessContacts.localityId],
+    references: [localities.id],
+  }),
+}));
+
+// Business Insert Schemas
+export const insertBusinessSchema = createInsertSchema(businesses).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertBusinessCategorySchema = createInsertSchema(businessCategories).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertBusinessContactSchema = createInsertSchema(businessContacts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// Business Types
+export type Business = typeof businesses.$inferSelect;
+export type InsertBusiness = z.infer<typeof insertBusinessSchema>;
+export type BusinessCategory = typeof businessCategories.$inferSelect;
+export type InsertBusinessCategory = z.infer<typeof insertBusinessCategorySchema>;
+export type BusinessContact = typeof businessContacts.$inferSelect;
+export type InsertBusinessContact = z.infer<typeof insertBusinessContactSchema>;

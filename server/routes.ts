@@ -1058,6 +1058,148 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Business Management Routes
+  app.get("/api/admin/businesses", async (req, res) => {
+    try {
+      const businesses = await storage.getBusinesses();
+      res.json(businesses);
+    } catch (error) {
+      console.error("Error fetching businesses:", error);
+      res.status(500).json({ error: "Failed to fetch businesses" });
+    }
+  });
+
+  app.get("/api/admin/businesses/:id", async (req, res) => {
+    try {
+      const business = await storage.getBusiness(req.params.id);
+      if (!business) {
+        return res.status(404).json({ error: "Business not found" });
+      }
+      res.json(business);
+    } catch (error) {
+      console.error("Error fetching business:", error);
+      res.status(500).json({ error: "Failed to fetch business" });
+    }
+  });
+
+  app.post("/api/admin/businesses", async (req, res) => {
+    try {
+      const { categories, contacts, ...businessData } = req.body;
+      
+      // Create business
+      const business = await storage.createBusiness(businessData);
+      
+      // Set categories if provided
+      if (categories && categories.length > 0) {
+        await storage.setBusinessCategories(business.id, categories);
+      }
+      
+      // Create contacts if provided
+      if (contacts && contacts.length > 0) {
+        for (const contact of contacts) {
+          await storage.createBusinessContact({
+            ...contact,
+            businessId: business.id
+          });
+        }
+      }
+      
+      // Return complete business with relations
+      const completeBusiness = await storage.getBusiness(business.id);
+      res.status(201).json(completeBusiness);
+    } catch (error) {
+      console.error("Error creating business:", error);
+      res.status(500).json({ error: "Failed to create business" });
+    }
+  });
+
+  app.put("/api/admin/businesses/:id", async (req, res) => {
+    try {
+      const { categories, contacts, ...businessData } = req.body;
+      
+      // Update business
+      const business = await storage.updateBusiness(req.params.id, businessData);
+      if (!business) {
+        return res.status(404).json({ error: "Business not found" });
+      }
+      
+      // Update categories if provided
+      if (categories !== undefined) {
+        await storage.setBusinessCategories(req.params.id, categories);
+      }
+      
+      // Return complete business with relations
+      const completeBusiness = await storage.getBusiness(req.params.id);
+      res.json(completeBusiness);
+    } catch (error) {
+      console.error("Error updating business:", error);
+      res.status(500).json({ error: "Failed to update business" });
+    }
+  });
+
+  app.delete("/api/admin/businesses/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteBusiness(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Business not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting business:", error);
+      res.status(500).json({ error: "Failed to delete business" });
+    }
+  });
+
+  // Business Contact Routes
+  app.get("/api/admin/businesses/:businessId/contacts", async (req, res) => {
+    try {
+      const contacts = await storage.getBusinessContacts(req.params.businessId);
+      res.json(contacts);
+    } catch (error) {
+      console.error("Error fetching business contacts:", error);
+      res.status(500).json({ error: "Failed to fetch business contacts" });
+    }
+  });
+
+  app.post("/api/admin/businesses/:businessId/contacts", async (req, res) => {
+    try {
+      const contact = await storage.createBusinessContact({
+        ...req.body,
+        businessId: req.params.businessId
+      });
+      res.status(201).json(contact);
+    } catch (error) {
+      console.error("Error creating business contact:", error);
+      res.status(500).json({ error: "Failed to create business contact" });
+    }
+  });
+
+  app.put("/api/admin/business-contacts/:id", async (req, res) => {
+    try {
+      const contact = await storage.updateBusinessContact(req.params.id, req.body);
+      if (!contact) {
+        return res.status(404).json({ error: "Business contact not found" });
+      }
+      res.json(contact);
+    } catch (error) {
+      console.error("Error updating business contact:", error);
+      res.status(500).json({ error: "Failed to update business contact" });
+    }
+  });
+
+  app.delete("/api/admin/business-contacts/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteBusinessContact(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Business contact not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting business contact:", error);
+      res.status(500).json({ error: "Failed to delete business contact" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

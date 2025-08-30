@@ -19,7 +19,10 @@ import {
   countries,
   cities,
   localities,
-  leads
+  leads,
+  businesses,
+  businessCategories,
+  businessContacts
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
@@ -74,6 +77,19 @@ export interface IStorage {
   createReview(review: InsertReview): Promise<Review>;
   updateReview(id: string, updates: Partial<InsertReview>): Promise<Review | undefined>;
   deleteReview(id: string): Promise<boolean>;
+  
+  // Business Management
+  getBusinesses(): Promise<any[]>;
+  getBusiness(id: string): Promise<any>;
+  createBusiness(business: any): Promise<any>;
+  updateBusiness(id: string, updates: any): Promise<any>;
+  deleteBusiness(id: string): Promise<boolean>;
+  getBusinessCategories(businessId: string): Promise<any[]>;
+  setBusinessCategories(businessId: string, categoryIds: string[]): Promise<void>;
+  getBusinessContacts(businessId: string): Promise<any[]>;
+  createBusinessContact(contact: any): Promise<any>;
+  updateBusinessContact(id: string, updates: any): Promise<any>;
+  deleteBusinessContact(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -547,6 +563,109 @@ export class DatabaseStorage implements IStorage {
         await db.insert(serviceCategories).values(businessSubcategories);
       }
     }
+  }
+
+  // Business Management Implementation
+  async getBusinesses(): Promise<any[]> {
+    return await db.select().from(businesses).orderBy(desc(businesses.createdAt));
+  }
+
+  async getBusiness(id: string): Promise<any> {
+    const [business] = await db.select().from(businesses).where(eq(businesses.id, id));
+    if (!business) return undefined;
+
+    // Get categories and contacts
+    const categories = await this.getBusinessCategories(id);
+    const contacts = await this.getBusinessContacts(id);
+
+    return {
+      ...business,
+      categories,
+      contacts
+    };
+  }
+
+  async createBusiness(business: any): Promise<any> {
+    const [newBusiness] = await db.insert(businesses).values(business).returning();
+    return newBusiness;
+  }
+
+  async updateBusiness(id: string, updates: any): Promise<any> {
+    const [updated] = await db.update(businesses).set(updates).where(eq(businesses.id, id)).returning();
+    return updated;
+  }
+
+  async deleteBusiness(id: string): Promise<boolean> {
+    // Delete related records first
+    await db.delete(businessCategories).where(eq(businessCategories.businessId, id));
+    await db.delete(businessContacts).where(eq(businessContacts.businessId, id));
+    
+    const deleted = await db.delete(businesses).where(eq(businesses.id, id));
+    return deleted.rowCount > 0;
+  }
+
+  async getBusinessCategories(businessId: string): Promise<any[]> {
+    const result = await db
+      .select({
+        id: businessCategories.id,
+        businessId: businessCategories.businessId,
+        categoryId: businessCategories.categoryId,
+        category: serviceCategories,
+      })
+      .from(businessCategories)
+      .innerJoin(serviceCategories, eq(businessCategories.categoryId, serviceCategories.id))
+      .where(eq(businessCategories.businessId, businessId));
+    
+    return result;
+  }
+
+  async setBusinessCategories(businessId: string, categoryIds: string[]): Promise<void> {
+    // Delete existing categories
+    await db.delete(businessCategories).where(eq(businessCategories.businessId, businessId));
+    
+    // Insert new categories
+    if (categoryIds.length > 0) {
+      const values = categoryIds.map(categoryId => ({
+        businessId,
+        categoryId,
+      }));
+      await db.insert(businessCategories).values(values);
+    }
+  }
+
+  async getBusinessContacts(businessId: string): Promise<any[]> {
+    const result = await db
+      .select({
+        contact: businessContacts,
+        city: cities,
+        locality: localities,
+      })
+      .from(businessContacts)
+      .leftJoin(cities, eq(businessContacts.cityId, cities.id))
+      .leftJoin(localities, eq(businessContacts.localityId, localities.id))
+      .where(eq(businessContacts.businessId, businessId))
+      .orderBy(desc(businessContacts.isPrimary), businessContacts.createdAt);
+    
+    return result.map(row => ({
+      ...row.contact,
+      city: row.city,
+      locality: row.locality,
+    }));
+  }
+
+  async createBusinessContact(contact: any): Promise<any> {
+    const [newContact] = await db.insert(businessContacts).values(contact).returning();
+    return newContact;
+  }
+
+  async updateBusinessContact(id: string, updates: any): Promise<any> {
+    const [updated] = await db.update(businessContacts).set(updates).where(eq(businessContacts.id, id)).returning();
+    return updated;
+  }
+
+  async deleteBusinessContact(id: string): Promise<boolean> {
+    const deleted = await db.delete(businessContacts).where(eq(businessContacts.id, id));
+    return deleted.rowCount > 0;
   }
 }
 
