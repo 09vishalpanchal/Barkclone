@@ -198,7 +198,7 @@ export default function Category() {
   const finalCategorySlug = categorySlug || params.categorySlug || "restaurants";
   const cityName = params.cityName || selectedCity?.name || "Your City";
   
-  const category = categoryData[finalCategorySlug as keyof typeof categoryData] || categoryData.restaurants;
+  const category = categoryInfo[finalCategorySlug as keyof typeof categoryInfo] || categoryInfo.restaurants;
   const listings = staticListings[finalCategorySlug as keyof typeof staticListings] || staticListings.restaurants;
 
   // Get localities for city if this is a city page

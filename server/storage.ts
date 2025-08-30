@@ -173,8 +173,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getLocalityByCityAndName(cityName: string, localityName: string): Promise<Locality | undefined> {
-    const [locality] = await db
-      .select()
+    const result = await db
+      .select({
+        locality: localities
+      })
       .from(localities)
       .innerJoin(cities, eq(localities.cityId, cities.id))
       .where(
@@ -182,8 +184,10 @@ export class DatabaseStorage implements IStorage {
           sql`LOWER(${localities.name}) = LOWER(${localityName})`,
           sql`LOWER(${cities.name}) = LOWER(${cityName})`
         )
-      );
-    return locality?.localities;
+      )
+      .limit(1);
+    
+    return result[0]?.locality;
   }
 
   async createLocality(locality: InsertLocality): Promise<Locality> {
