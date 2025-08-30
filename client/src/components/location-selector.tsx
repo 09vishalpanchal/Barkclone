@@ -40,9 +40,14 @@ export default function LocationSelector() {
   // Search locations via API
   const { data: searchResults = [], isLoading: isSearching } = useQuery({
     queryKey: ["/api/locations/search", debouncedQuery],
+    queryFn: async () => {
+      const response = await fetch(`/api/locations/search?q=${encodeURIComponent(debouncedQuery)}`);
+      if (!response.ok) throw new Error('Search failed');
+      return response.json();
+    },
     enabled: debouncedQuery.length >= 2,
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
-  }) as { data: any[], isLoading: boolean };
+  });
 
   // Fallback to local filtering if no search query
   const filteredCities = searchQuery.length < 2 
@@ -148,7 +153,7 @@ export default function LocationSelector() {
           <div>
             <div className="flex items-center justify-between mb-2">
               <h4 className="text-sm font-medium text-gray-700">
-                {searchQuery ? "Search Results" : "Trending Areas"}
+                {debouncedQuery ? "Search Results" : "Trending Areas"}
               </h4>
               {isSearching && (
                 <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
@@ -156,7 +161,7 @@ export default function LocationSelector() {
             </div>
             
             <div className="space-y-1 max-h-48 overflow-y-auto">
-              {searchQuery.length >= 2 && Array.isArray(searchResults) && searchResults.length > 0 && (
+              {debouncedQuery.length >= 2 && Array.isArray(searchResults) && searchResults.length > 0 && (
                 searchResults.map((location: any) => (
                   <Button
                     key={location.id}
@@ -182,14 +187,14 @@ export default function LocationSelector() {
                 ))
               )}
 
-              {searchQuery.length >= 2 && Array.isArray(searchResults) && searchResults.length === 0 && !isSearching && (
+              {debouncedQuery.length >= 2 && Array.isArray(searchResults) && searchResults.length === 0 && !isSearching && (
                 <div className="py-4 text-center">
                   <p className="text-sm text-gray-500">No locations found</p>
                   <p className="text-xs text-gray-400 mt-1">Try a different search term</p>
                 </div>
               )}
 
-              {searchQuery.length < 2 && (
+              {debouncedQuery.length < 2 && (
                 trendingAreas.map((city) => (
                   <Button
                     key={city.id}
