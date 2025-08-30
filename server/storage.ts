@@ -570,6 +570,23 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(businesses).orderBy(desc(businesses.createdAt));
   }
 
+  async getBusinessesWithCategories(): Promise<any[]> {
+    const allBusinesses = await db.select().from(businesses).orderBy(desc(businesses.createdAt));
+    
+    // For each business, get its categories
+    const businessesWithCategories = await Promise.all(
+      allBusinesses.map(async (business) => {
+        const categories = await this.getBusinessCategories(business.id);
+        return {
+          ...business,
+          categories
+        };
+      })
+    );
+    
+    return businessesWithCategories;
+  }
+
   async getBusiness(id: string): Promise<any> {
     const [business] = await db.select().from(businesses).where(eq(businesses.id, id));
     if (!business) return undefined;

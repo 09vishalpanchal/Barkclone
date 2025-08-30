@@ -1061,7 +1061,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Business Management Routes
   app.get("/api/admin/businesses", async (req, res) => {
     try {
-      const businesses = await storage.getBusinesses();
+      const businesses = await storage.getBusinessesWithCategories();
       res.json(businesses);
     } catch (error) {
       console.error("Error fetching businesses:", error);

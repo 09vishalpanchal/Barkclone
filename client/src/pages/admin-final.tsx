@@ -2312,6 +2312,18 @@ export default function AdminFinal() {
                       <TableCell>
                         <div className="text-sm text-gray-600">
                           {business.categories?.length || 0} categories
+                          {business.categories?.length > 0 && (
+                            <div className="mt-1">
+                              {business.categories.slice(0, 2).map((cat: any) => (
+                                <Badge key={cat.id} variant="outline" className="mr-1 text-xs">
+                                  {cat.category?.name || 'Unknown'}
+                                </Badge>
+                              ))}
+                              {business.categories.length > 2 && (
+                                <span className="text-xs text-gray-500">+{business.categories.length - 2} more</span>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </TableCell>
                       <TableCell>
