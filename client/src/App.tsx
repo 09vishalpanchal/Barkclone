@@ -15,7 +15,7 @@ import PrivacyPolicy from "@/pages/privacy-policy";
 import TermsOfService from "@/pages/terms-of-service";
 
 import Contact from "@/pages/contact";
-import JoinProfessional from "@/pages/join-professional";
+
 import LocationPage from "@/pages/location";
 import ServiceDetailPage from "@/pages/service-detail";
 import CategoryCityPage from "@/pages/category-city";
@@ -34,9 +34,6 @@ function Router() {
         <Route path="/admin/reviews" component={AdminReviews} />
         
         {/* Static Routes - Must come before dynamic country routes */}
-        <Route path="/join-professional" component={() => (
-          <div><JoinProfessional /><Footer /></div>
-        )} />
         <Route path="/contact" component={() => (
           <div><Header /><Contact /><Footer /></div>
         )} />

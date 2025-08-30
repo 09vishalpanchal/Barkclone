@@ -30,15 +30,15 @@ export default function Header() {
               <AutocompleteSearch placeholder="Search for services..." />
             </div>
 
-            {/* Right side - Join as Professional */}
+            {/* Right side - Contact */}
             <div className="flex items-center space-x-4">
-              <Link href="/join-professional">
+              <Link href="/contact">
                 <Button 
                   className="bg-primary hover:bg-primary/90 text-white px-6" 
                   size="sm" 
-                  data-testid="nav-join-professional"
+                  data-testid="nav-contact"
                 >
-                  Join as a Professional!
+                  Get a Quote
                 </Button>
               </Link>
             </div>
@@ -66,9 +66,9 @@ export default function Header() {
               <Button variant="ghost" size="sm" data-testid="mobile-search-button">
                 <Search className="h-5 w-5" />
               </Button>
-              <Link href="/join-professional">
-                <Button variant="ghost" size="sm" data-testid="mobile-join">
-                  Join
+              <Link href="/contact">
+                <Button variant="ghost" size="sm" data-testid="mobile-contact">
+                  Quote
                 </Button>
               </Link>
             </div>

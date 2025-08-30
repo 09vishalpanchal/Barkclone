@@ -61,21 +61,18 @@ export default function SimpleContactForm({ categoryId, categoryName, onClose, o
         }
       };
       
-      return await apiRequest('/api/leads', {
-        method: 'POST',
-        body: JSON.stringify(leadData),
-      });
+      return await apiRequest('/api/leads', 'POST', leadData);
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       toast({
         title: "Request Submitted!",
-        description: "We'll connect you with qualified professionals shortly.",
+        description: "We'll help you get quality service quotes shortly.",
       });
       
       // Invalidate leads cache to refresh admin panel
       queryClient.invalidateQueries({ queryKey: ['/api/admin/contact-leads'] });
       
-      onComplete?.(data.id);
+      onComplete?.(data?.id || 'success');
       reset();
     },
     onError: (error) => {

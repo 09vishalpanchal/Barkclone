@@ -7,7 +7,7 @@ export default function HeroSection() {
         <div className="text-center">
           <h1 className="text-4xl md:text-6xl font-bold mb-6 leading-tight">
             Find the best <br className="hidden md:block"/>
-            <span className="text-accent">professionals</span> in the US
+            <span className="text-accent">services</span> in the US
           </h1>
           <p className="text-xl md:text-2xl mb-8 text-primary-foreground/90">
             Get free quotes within minutes

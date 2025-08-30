@@ -119,7 +119,7 @@ export function generateOrganizationSchema() {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "BarkClone",
-    "description": "Professional services marketplace connecting customers with local service providers",
+    "description": "Quality services marketplace connecting customers with trusted local service providers",
     "url": window.location.origin,
     "logo": `${window.location.origin}/logo.png`,
     "sameAs": [

@@ -17,11 +17,11 @@ export default function SearchBar({ onSearch }: SearchBarProps) {
     if (onSearch) {
       onSearch(service, location);
     } else {
-      // Navigate to professionals page with search params
+      // Navigate to contact page with search params for quote requests
       const params = new URLSearchParams();
-      if (service) params.set("q", service);
+      if (service) params.set("service", service);
       if (location) params.set("location", location);
-      navigate(`/professionals?${params.toString()}`);
+      navigate(`/contact?${params.toString()}`);
     }
   };
 

@@ -9,7 +9,7 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
   const navItems = [
-    { href: "/professionals", label: "For Professionals" },
+    { href: "/contact", label: "Get Quote" },
     { href: "#how-it-works", label: "How It Works" },
     { href: "#help", label: "Help" },
   ];

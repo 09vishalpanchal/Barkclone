@@ -27,7 +27,7 @@ export default function CountrySelectionPopup({ isOpen, onClose }: CountrySelect
             Select Your Country
           </DialogTitle>
           <p className="text-center text-gray-600 mb-6">
-            Choose your country to see relevant services and professionals
+            Choose your country to see relevant services and get quotes
           </p>
         </DialogHeader>
         

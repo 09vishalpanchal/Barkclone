@@ -116,7 +116,7 @@ export default function ExploreMenu({ className = "" }: ExploreMenuProps) {
   // Helper function to get category icons
   const getCategoryIcon = (categoryName: string): string => {
     const name = categoryName.toLowerCase();
-    if (name.includes('business') || name.includes('professional')) return "💼";
+    if (name.includes('business') || name.includes('commercial')) return "💼";
     if (name.includes('home') || name.includes('house') || name.includes('repair')) return "🏠";
     if (name.includes('health') || name.includes('wellness') || name.includes('fitness')) return "🏥";
     if (name.includes('lesson') || name.includes('education') || name.includes('training')) return "📚";
@@ -265,7 +265,7 @@ export default function ExploreMenu({ className = "" }: ExploreMenuProps) {
         <div className="px-4 py-2">
           <div className="text-sm font-semibold text-gray-900 mb-1">Browse by Category</div>
           <div className="text-xs text-gray-500">
-            Find professionals in {currentCountry?.name || 'your area'}
+            Find services in {currentCountry?.name || 'your area'}
           </div>
         </div>
         {mainCategories.map((category) => (

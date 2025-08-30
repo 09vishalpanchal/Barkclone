@@ -171,7 +171,7 @@ export default function AutocompleteSearch({ onSearch, className = "", placehold
               Get Free Quotes for {selectedSuggestion?.name}
             </DialogTitle>
             <DialogDescription className="text-gray-600">
-              Tell us about your project and we'll connect you with up to 5 qualified professionals
+              Tell us about your project and we'll help you get quality service quotes
             </DialogDescription>
           </DialogHeader>
           {selectedSuggestion && (

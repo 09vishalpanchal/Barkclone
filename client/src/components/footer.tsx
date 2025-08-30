@@ -16,7 +16,7 @@ export default function Footer() {
               <span className="text-xl font-bold">BarkClone</span>
             </div>
             <p className="text-background/80 mb-4">
-              Connecting customers with the best local professionals across all service categories.
+              Your one-stop marketplace for discovering quality services across all categories.
             </p>
             <div className="flex space-x-4">
               <a 
@@ -72,17 +72,17 @@ export default function Footer() {
           </div>
           
           <div>
-            <h3 className="font-semibold mb-4">For Professionals</h3>
+            <h3 className="font-semibold mb-4">Service Categories</h3>
             <ul className="space-y-2">
               <li>
-                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-join-as-pro">
-                  Join as a Pro
-                </a>
+                <Link href="/ca/home-improvement" className="text-background/80 hover:text-background transition-colors" data-testid="link-home-improvement">
+                  Home Improvement
+                </Link>
               </li>
               <li>
-                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-pricing">
-                  Pricing
-                </a>
+                <Link href="/ca/business-services" className="text-background/80 hover:text-background transition-colors" data-testid="link-business-services">
+                  Business Services
+                </Link>
               </li>
             </ul>
           </div>
