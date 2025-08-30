@@ -2529,10 +2529,14 @@ Digital Marketing Agency,SEO and social media marketing experts,2021,12,29MNOPQ1
                             variant="ghost"
                             onClick={async () => {
                               try {
+                                console.log('✏️ [Edit Button] Fetching business details for ID:', business.id);
                                 const completeBusiness = await apiRequest("GET", `/api/admin/businesses/${business.id}`);
+                                console.log('✏️ [Edit Button] Received business data:', completeBusiness);
                                 setEditingBusiness(completeBusiness);
                                 setShowAddBusinessDialog(true);
+                                console.log('✏️ [Edit Button] Dialog opened');
                               } catch (error) {
+                                console.error('❌ [Edit Button] Error fetching business:', error);
                                 toast({ 
                                   title: "Error", 
                                   description: "Failed to load business details",
@@ -2668,9 +2672,11 @@ Digital Marketing Agency,SEO and social media marketing experts,2021,12,29MNOPQ1
             localities={localities}
             countries={countries}
             onSave={(businessData) => {
+              console.log('💾 [Dialog] Saving business data:', businessData);
               saveBusinessMutation.mutate(businessData);
             }}
             onCancel={() => {
+              console.log('❌ [Dialog] Cancelling edit');
               setShowAddBusinessDialog(false);
               setEditingBusiness(null);
             }}
@@ -3525,10 +3531,12 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
 }) {
   // Initialize form with business data or empty defaults
   const initializeFormData = () => {
-    console.log('Initializing form data with business:', business);
+    console.log('🔍 [BusinessForm] Initializing form data with business:', business);
+    console.log('🔍 [BusinessForm] Business ID exists:', !!business?.id);
+    console.log('🔍 [BusinessForm] Business name:', business?.name);
     
     if (business && business.id) {
-      return {
+      const formData = {
         id: business.id,
         name: business.name || '',
         profilePicUrl: business.profilePicUrl || '',
@@ -3541,8 +3549,11 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
         isApprovedByAdmin: !!business.isApprovedByAdmin,
         isFeaturedBusiness: !!business.isFeaturedBusiness
       };
+      console.log('🔍 [BusinessForm] Created form data for existing business:', formData);
+      return formData;
     }
-    return {
+    
+    const emptyData = {
       id: '',
       name: '',
       profilePicUrl: '',
@@ -3555,6 +3566,8 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
       isApprovedByAdmin: false,
       isFeaturedBusiness: false
     };
+    console.log('🔍 [BusinessForm] Created empty form data:', emptyData);
+    return emptyData;
   };
 
   const [formData, setFormData] = useState(() => initializeFormData());
@@ -3562,11 +3575,11 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
 
   // Reset form when business changes
   React.useEffect(() => {
-    console.log('Business changed, updating form:', business);
+    console.log('🔄 [BusinessForm] Business changed, updating form. Business:', business);
+    console.log('🔄 [BusinessForm] Business ID:', business?.id);
     const newFormData = initializeFormData();
-    console.log('New form data:', newFormData);
+    console.log('🔄 [BusinessForm] Setting new form data:', newFormData);
     setFormData(newFormData);
-
   }, [business?.id]);
 
   const handleSubmit = (e: React.FormEvent) => {
