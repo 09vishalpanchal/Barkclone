@@ -3269,7 +3269,8 @@ function BusinessForm({ categories, cities, localities, countries, onSave, onCan
       delete businessData.id;
     }
     
-
+    console.log("Submitting business data:", businessData);
+    console.log("Selected categories:", selectedCategories);
     onSave(businessData);
   };
 
