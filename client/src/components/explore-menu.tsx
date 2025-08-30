@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { useCountryDetection } from "@/hooks/use-country-detection";
+
 import type { ServiceCategory } from "@shared/schema";
 
 interface ExploreMenuProps {
@@ -20,7 +20,7 @@ export default function ExploreMenu({ className = "" }: ExploreMenuProps) {
   const [currentView, setCurrentView] = useState<'main' | 'category' | 'subcategory'>('main');
   const [selectedCategory, setSelectedCategory] = useState<any>(null);
   const [selectedSubcategory, setSelectedSubcategory] = useState<any>(null);
-  const { currentCountry } = useCountryDetection();
+
 
   // Fetch categories and locations from database
   const { data: dbCategories = [] } = useQuery<ServiceCategory[]>({

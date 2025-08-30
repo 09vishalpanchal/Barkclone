@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { useSEO, generateOrganizationSchema } from "@/hooks/useSEO";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -10,8 +9,6 @@ export default function Home() {
     title: "BarkClone - Find Local Professional Services",
     description: "Connect with trusted local professionals for any service. Get free quotes, read reviews, and hire verified experts in your area.",
     keywords: "local services, professionals, quotes, reviews, home improvement, business services",
-    type: "website",
-    url: window.location.origin,
     structuredData: [generateOrganizationSchema()]
   });
 

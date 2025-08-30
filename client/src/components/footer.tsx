@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { Zap, Globe } from "lucide-react";
 import { SiFacebook, SiX, SiInstagram, SiLinkedin } from "react-icons/si";
-import CountrySelector from "@/components/country-selector";
+
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -111,12 +111,11 @@ export default function Footer() {
         
         <div className="border-t border-background/20 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
           <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6">
-            <p className="text-background/60 text-sm">
-              © {currentYear} BarkClone. All rights reserved.
-            </p>
             <div className="flex items-center space-x-2">
               <Globe className="w-4 h-4 text-background/60" />
-              <CountrySelector />
+              <p className="text-sm text-background/60">
+                © {currentYear} BarkClone. All rights reserved.
+              </p>
             </div>
           </div>
           <div className="flex space-x-6 mt-4 md:mt-0">
