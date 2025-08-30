@@ -144,7 +144,9 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateCity(id: string, city: Partial<InsertCity>): Promise<City | undefined> {
-    const [updated] = await db.update(cities).set(city).where(eq(cities.id, id)).returning();
+    // Remove createdAt to avoid timestamp conversion issues
+    const { createdAt, ...cityData } = city as any;
+    const [updated] = await db.update(cities).set(cityData).where(eq(cities.id, id)).returning();
     return updated;
   }
 

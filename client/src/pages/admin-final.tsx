@@ -2477,19 +2477,7 @@ function ItemForm({
                 </Label>
                 <span className="text-xs text-gray-500">(Featured in city lists)</span>
               </div>
-              <div className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
-                  id="isActive"
-                  checked={formData.isActive !== false}
-                  onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                  className="w-4 h-4 text-primary focus:ring-primary border-gray-300 rounded"
-                />
-                <Label htmlFor="isActive" className="text-sm font-medium">
-                  Active
-                </Label>
-                <span className="text-xs text-gray-500">(Visible to users)</span>
-              </div>
+
               <div className="flex items-center space-x-2">
                 <Switch
                   id="isActive"
