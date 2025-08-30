@@ -175,9 +175,18 @@ export function useLocationDetection() {
   };
 
   const selectCityInternal = (city: CityData) => {
+    const previousCityId = selectedCity?.id;
     setSelectedCity(city);
     localStorage.setItem('selectedCityId', city.id);
     localStorage.setItem('selectedCityData', JSON.stringify(city));
+    
+    // Trigger page refresh if city actually changed
+    if (previousCityId && previousCityId !== city.id) {
+      // Small delay to ensure state updates, then refresh
+      setTimeout(() => {
+        window.location.reload();
+      }, 100);
+    }
   };
 
   const clearLocation = () => {
@@ -204,7 +213,12 @@ export function useLocationDetection() {
 
   const addToRecentLocations = (city: CityData) => {
     const recent = getRecentLocations();
-    const newRecent = [city.id, ...recent.filter(r => r.id !== city.id).map(r => r.id)].slice(0, 5);
+    const cityWithFullData = {
+      ...city,
+      // Ensure we have country information
+      country: city.country || countries.find(c => c.id === city.countryId)
+    };
+    const newRecent = [cityWithFullData.id, ...recent.filter(r => r.id !== city.id).map(r => r.id)].slice(0, 5);
     localStorage.setItem('recentLocations', JSON.stringify(newRecent));
   };
 

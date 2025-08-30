@@ -50,7 +50,16 @@ export default function LocationSelector() {
     : [];
 
   const handleCitySelect = (city: any) => {
-    selectCity(city);
+    // Ensure we have proper country data when selecting from search results
+    const cityWithCountry = {
+      ...city,
+      country: city.country || selectedCity?.country,
+      isActive: city.isActive ?? true,
+      createdAt: city.createdAt || new Date(),
+      updatedAt: city.updatedAt || new Date()
+    };
+    
+    selectCity(cityWithCountry);
     setIsOpen(false);
     setSearchQuery("");
   };
@@ -156,7 +165,10 @@ export default function LocationSelector() {
                       id: location.id,
                       name: location.name,
                       countryId: location.country.id,
-                      country: location.country
+                      country: location.country,
+                      isActive: true,
+                      createdAt: new Date(),
+                      updatedAt: new Date()
                     })}
                     className="w-full justify-start text-gray-700 hover:bg-gray-50"
                     data-testid={`search-result-${location.id}`}
