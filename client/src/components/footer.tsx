@@ -54,19 +54,19 @@ export default function Footer() {
             <h3 className="font-semibold mb-4">For Customers</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/ca/services" className="text-background/80 hover:text-background transition-colors" data-testid="link-browse-services">
-                  Browse services
-                </Link>
-              </li>
-              <li>
-                <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-get-quotes">
+                <Link href="/contact" className="text-background/80 hover:text-background transition-colors" data-testid="link-get-quotes">
                   Get quotes
-                </a>
+                </Link>
               </li>
               <li>
                 <a href="#" className="text-background/80 hover:text-background transition-colors" data-testid="link-help-center">
                   Help Center
                 </a>
+              </li>
+              <li>
+                <Link href="/ca" className="text-background/80 hover:text-background transition-colors" data-testid="link-browse-categories">
+                  Browse Categories
+                </Link>
               </li>
             </ul>
           </div>

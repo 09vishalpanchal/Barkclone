@@ -7,8 +7,7 @@ import Header from "@/components/header";
 import Footer from "@/components/footer";
 import Home from "@/pages/home";
 import CountryHome from "@/pages/country-home";
-import Services from "@/pages/services";
-import AllServices from "@/pages/all-services";
+
 import CategoryPage from "@/pages/category-page";
 import CityPage from "@/pages/city-page";
 import PrivacyPolicy from "@/pages/privacy-policy";
@@ -52,10 +51,6 @@ function Router() {
           <div><Header /><CountryHome /><Footer /></div>
         )} />
         
-        <Route path="/:country/services" component={() => (
-          <div><Header /><AllServices /><Footer /></div>
-        )} />
-        
         <Route path="/:country/:category" component={() => (
           <div><Header /><CategoryPage /><Footer /></div>
         )} />
@@ -71,9 +66,6 @@ function Router() {
         {/* Legacy routes - All with Header */}
         <Route path="/services/:category/:service?" component={() => (
           <div><Header /><ServiceDetailPage /><Footer /></div>
-        )} />
-        <Route path="/services/:slug?" component={() => (
-          <div><Header /><Services /><Footer /></div>
         )} />
         {/* Removed professional routes - focusing on lead generation only */}
         <Route path="/location/:country/:city/:category" component={() => (
