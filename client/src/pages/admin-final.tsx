@@ -3573,17 +3573,29 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
     return emptyData;
   };
 
-  const [formData, setFormData] = useState(() => initializeFormData());
+  const [formData, setFormData] = useState(() => {
+    const initial = initializeFormData();
+    console.log('🎯 [BusinessForm] useState initialization:', initial);
+    return initial;
+  });
 
 
   // Reset form when business changes
   React.useEffect(() => {
-    console.log('🔄 [BusinessForm] Business changed, updating form. Business:', business);
+    console.log('🔄 [BusinessForm] useEffect triggered');
+    console.log('🔄 [BusinessForm] Current business:', business);
     console.log('🔄 [BusinessForm] Business ID:', business?.id);
+    console.log('🔄 [BusinessForm] Current formData before update:', formData);
+    
     const newFormData = initializeFormData();
-    console.log('🔄 [BusinessForm] Setting new form data:', newFormData);
+    console.log('🔄 [BusinessForm] New form data to set:', newFormData);
     setFormData(newFormData);
-  }, [business?.id]);
+    
+    // Force a re-render to ensure the form updates
+    setTimeout(() => {
+      console.log('🔄 [BusinessForm] FormData after setState:', formData);
+    }, 100);
+  }, [business]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -3609,11 +3621,11 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Debug Info */}
-      {business?.id && (
-        <div className="bg-gray-100 p-3 rounded text-xs">
-          <strong>Debug Info:</strong> Business ID: {business.id}, Name: {business.name || 'NO NAME'}, FormData Name: {formData.name || 'NO FORM NAME'}
-        </div>
-      )}
+      <div className="bg-gray-100 p-3 rounded text-xs space-y-1">
+        <div><strong>Debug Info:</strong></div>
+        <div>Business prop: {business ? JSON.stringify(business, null, 2) : 'NULL'}</div>
+        <div>FormData: {JSON.stringify(formData, null, 2)}</div>
+      </div>
       
       {/* Basic Business Information */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
