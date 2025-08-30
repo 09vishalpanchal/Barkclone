@@ -34,6 +34,7 @@ interface CountryData {
 export function useLocationDetection() {
   const [selectedLocation, setSelectedLocation] = useState<LocationData | null>(null);
   const [isDetecting, setIsDetecting] = useState(false);
+  const [hasCheckedLocalStorage, setHasCheckedLocalStorage] = useState(false);
   
   // Backward compatibility
   const selectedCity = selectedLocation?.city || null;
@@ -51,8 +52,11 @@ export function useLocationDetection() {
 
   // Load saved location from localStorage on mount
   useEffect(() => {
+    if (cities.length === 0 || countries.length === 0) return;
+    
     const savedLocationData = localStorage.getItem('selectedLocationData');
-    if (savedLocationData && cities.length > 0) {
+    
+    if (savedLocationData) {
       try {
         const locationData = JSON.parse(savedLocationData);
         if (locationData) {
@@ -84,6 +88,9 @@ export function useLocationDetection() {
         }
       }
     }
+    
+    // Mark that we've checked localStorage
+    setHasCheckedLocalStorage(true);
   }, [cities, countries]);
 
   // Manual location detection only
@@ -229,6 +236,7 @@ export function useLocationDetection() {
     selectedCity, // Backward compatibility
     selectedLocation,
     isDetecting,
+    hasCheckedLocalStorage,
     cities,
     countries,
     detectLocation,

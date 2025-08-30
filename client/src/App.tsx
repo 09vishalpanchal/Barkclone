@@ -24,7 +24,7 @@ import NotFound from "@/pages/not-found";
 
 
 function Router() {
-  const { selectedCity } = useLocationDetection();
+  const { selectedCity, hasCheckedLocalStorage } = useLocationDetection();
   const [showLocationModal, setShowLocationModal] = useState(false);
   const [currentPath, setCurrentPath] = useState('');
 
@@ -33,15 +33,20 @@ function Router() {
     setCurrentPath(window.location.pathname);
   }, []);
 
-  // Show location modal if no city is selected and not on admin panel
+  // Show location modal only after localStorage check is complete and no city is selected
   useEffect(() => {
     const isAdminPage = currentPath.startsWith('/admin');
-    if (!selectedCity && !isAdminPage) {
+    
+    // Only show modal if:
+    // 1. We have checked localStorage
+    // 2. No city is selected
+    // 3. Not on admin page
+    if (hasCheckedLocalStorage && !selectedCity && !isAdminPage) {
       setShowLocationModal(true);
     } else {
       setShowLocationModal(false);
     }
-  }, [selectedCity, currentPath]);
+  }, [selectedCity, hasCheckedLocalStorage, currentPath]);
 
   return (
     <div className="min-h-screen bg-gray-50">
