@@ -22,7 +22,7 @@ import {
   Plus, Edit, Trash2, MapPin, Settings, ArrowLeft, ChevronRight, 
   BarChart3, User, LogOut, Lock, Home, Menu, X, FileText, ChevronDown, ChevronUp,
   Users, Bell, CreditCard, Filter, TrendingUp, Clock, MessageSquare, Mail, Smartphone,
-  ArrowUpDown, ArrowUp, ArrowDown, Search, Eye, UserCheck, Star, Building
+  ArrowUpDown, ArrowUp, ArrowDown, Search, Eye, UserCheck, Star, Building, Upload, Download
 } from "lucide-react";
 import type { 
   ServiceCategory, 
@@ -85,6 +85,10 @@ export default function AdminFinal() {
   
   // Business management state
   const [showAddBusinessDialog, setShowAddBusinessDialog] = useState(false);
+  const [showImportDialog, setShowImportDialog] = useState(false);
+  const [importFile, setImportFile] = useState<File | null>(null);
+  const [importProgress, setImportProgress] = useState(0);
+  const [isImporting, setIsImporting] = useState(false);
 
   
   // Location search state
@@ -221,6 +225,169 @@ export default function AdminFinal() {
       });
     },
   });
+
+  // CSV Import functionality
+  const downloadSampleCSV = () => {
+    const sampleData = `name,businessSummary,yearOfEstablishment,numberOfEmployees,gstin,modeOfPayment,isClaimed,isApprovedByAdmin,isFeaturedBusiness,email,contactNumber,whatsappNumber,address,postcode,cityName,localityName,categories
+Tech Solutions Ltd,Professional web development and IT services,2020,15,29ABCDE1234F1Z5,"Cash,Credit Card,Online",true,true,false,contact@techsolutions.com,+91-9876543210,+91-9876543210,"123 Tech Park Street","560001","Bangalore","Koramangala","Web Development,Software Development"
+Home Cleaning Services,Professional residential cleaning services,2018,8,29FGHIJ5678K9L0,"Cash,UPI",true,true,true,info@homeclean.com,+91-8765432109,+91-8765432109,"456 Service Lane","400001","Mumbai","Andheri","House Cleaning,Deep Cleaning"
+Digital Marketing Agency,SEO and social media marketing experts,2021,12,29MNOPQ1234R5S6,"Credit Card,Bank Transfer",false,false,false,hello@digitalagency.com,+91-7654321098,+91-7654321098,"789 Marketing Hub","110001","Delhi","Connaught Place","Digital Marketing,SEO Services"`;
+
+    const blob = new Blob([sampleData], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'business_import_sample.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+  };
+
+  const handleCSVImport = async () => {
+    if (!importFile) {
+      toast({
+        title: "Error",
+        description: "Please select a CSV file to import",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsImporting(true);
+    setImportProgress(0);
+
+    try {
+      const text = await importFile.text();
+      const lines = text.split('\n').filter(line => line.trim());
+      const headers = lines[0].split(',').map(h => h.trim());
+      
+      const businesses = [];
+      for (let i = 1; i < lines.length; i++) {
+        const values = lines[i].split(',').map(v => v.trim().replace(/^"|"$/g, ''));
+        const business: any = {};
+        
+        headers.forEach((header, index) => {
+          const value = values[index] || '';
+          
+          switch (header) {
+            case 'yearOfEstablishment':
+            case 'numberOfEmployees':
+              business[header] = value ? parseInt(value) : null;
+              break;
+            case 'isClaimed':
+            case 'isApprovedByAdmin':
+            case 'isFeaturedBusiness':
+              business[header] = value.toLowerCase() === 'true';
+              break;
+            case 'categories':
+              business.categoryNames = value ? value.split(',').map(s => s.trim()) : [];
+              break;
+            case 'email':
+            case 'contactNumber':
+            case 'whatsappNumber':
+            case 'address':
+            case 'postcode':
+            case 'cityName':
+            case 'localityName':
+              if (!business.contactData) business.contactData = {};
+              business.contactData[header] = value;
+              break;
+            default:
+              business[header] = value;
+          }
+        });
+
+        businesses.push(business);
+      }
+
+      let successCount = 0;
+      let errorCount = 0;
+
+      for (let i = 0; i < businesses.length; i++) {
+        try {
+          const business = businesses[i];
+          
+          let categoryIds = [];
+          if (business.categoryNames?.length > 0) {
+            categoryIds = business.categoryNames
+              .map((name: string) => {
+                const category = categories.find(c => c.name.toLowerCase() === name.toLowerCase());
+                return category?.id;
+              })
+              .filter(Boolean);
+          }
+
+          let cityId = null;
+          let localityId = null;
+          
+          if (business.contactData?.cityName) {
+            const city = cities.find(c => c.name.toLowerCase() === business.contactData.cityName.toLowerCase());
+            cityId = city?.id || null;
+          }
+          
+          if (business.contactData?.localityName && cityId) {
+            const locality = localities.find(l => 
+              l.name.toLowerCase() === business.contactData.localityName.toLowerCase() && 
+              l.cityId === cityId
+            );
+            localityId = locality?.id || null;
+          }
+
+          const businessData = {
+            name: business.name,
+            businessSummary: business.businessSummary || '',
+            yearOfEstablishment: business.yearOfEstablishment,
+            numberOfEmployees: business.numberOfEmployees,
+            gstin: business.gstin || '',
+            modeOfPayment: business.modeOfPayment ? business.modeOfPayment.split(',').map((s: string) => s.trim()) : [],
+            isClaimed: business.isClaimed || false,
+            isApprovedByAdmin: business.isApprovedByAdmin || false,
+            isFeaturedBusiness: business.isFeaturedBusiness || false,
+            categories: categoryIds,
+            contacts: business.contactData ? [{
+              email: business.contactData.email || '',
+              contactNumber: business.contactData.contactNumber || '',
+              whatsappNumber: business.contactData.whatsappNumber || '',
+              address: business.contactData.address || '',
+              postcode: business.contactData.postcode || '',
+              cityId,
+              localityId,
+              isPrimary: true
+            }] : []
+          };
+
+          await apiRequest("POST", "/api/admin/businesses", businessData);
+          successCount++;
+        } catch (error) {
+          errorCount++;
+        }
+
+        setImportProgress(Math.round(((i + 1) / businesses.length) * 100));
+      }
+
+      await queryClient.invalidateQueries({ queryKey: ["/api/admin/businesses"] });
+
+      toast({
+        title: "Import Complete",
+        description: `Successfully imported ${successCount} businesses. ${errorCount} errors.`,
+        variant: successCount > 0 ? "default" : "destructive"
+      });
+
+      setShowImportDialog(false);
+      setImportFile(null);
+
+    } catch (error) {
+      toast({
+        title: "Import Failed",
+        description: error instanceof Error ? error.message : "Unknown error occurred",
+        variant: "destructive"
+      });
+    } finally {
+      setIsImporting(false);
+      setImportProgress(0);
+    }
+  };
 
   // Reviews mutations
   const { mutate: saveReviewMutation } = useMutation({
@@ -2229,10 +2396,20 @@ export default function AdminFinal() {
             <h1 className="text-2xl font-bold text-gray-900">Business Management</h1>
             <p className="text-gray-600">Manage service provider businesses and their details</p>
           </div>
-          <Button onClick={() => setShowAddBusinessDialog(true)}>
-            <Plus className="w-4 h-4 mr-2" />
-            Add Business
-          </Button>
+          <div className="flex space-x-2">
+            <Button onClick={() => setShowAddBusinessDialog(true)}>
+              <Plus className="w-4 h-4 mr-2" />
+              Add Business
+            </Button>
+            <Button variant="outline" onClick={() => setShowImportDialog(true)}>
+              <Upload className="w-4 h-4 mr-2" />
+              Import CSV
+            </Button>
+            <Button variant="outline" onClick={() => downloadSampleCSV()}>
+              <Download className="w-4 h-4 mr-2" />
+              Sample CSV
+            </Button>
+          </div>
         </div>
 
         {/* Search and Filter Bar */}
@@ -2474,6 +2651,89 @@ export default function AdminFinal() {
               setShowAddBusinessDialog(false);
             }}
           />
+        </DialogContent>
+      </Dialog>
+
+      {/* CSV Import Dialog */}
+      <Dialog open={showImportDialog} onOpenChange={(open) => {
+        if (!open) {
+          setShowImportDialog(false);
+          setImportFile(null);
+          setImportProgress(0);
+        }
+      }}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Import Businesses from CSV</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <Label>CSV File</Label>
+              <Input
+                type="file"
+                accept=".csv"
+                onChange={(e) => setImportFile(e.target.files?.[0] || null)}
+                disabled={isImporting}
+              />
+              <p className="text-sm text-gray-600">
+                Select a CSV file with business data. Download the sample CSV to see the required format.
+              </p>
+            </div>
+
+            <div className="bg-gray-50 p-4 rounded-lg">
+              <h4 className="font-medium mb-2">Required CSV Columns:</h4>
+              <div className="grid grid-cols-2 gap-2 text-sm">
+                <div>• name (required)</div>
+                <div>• businessSummary</div>
+                <div>• yearOfEstablishment</div>
+                <div>• numberOfEmployees</div>
+                <div>• gstin</div>
+                <div>• modeOfPayment</div>
+                <div>• email</div>
+                <div>• contactNumber</div>
+                <div>• whatsappNumber</div>
+                <div>• address</div>
+                <div>• postcode</div>
+                <div>• cityName</div>
+                <div>• localityName</div>
+                <div>• categories</div>
+                <div>• isClaimed (true/false)</div>
+                <div>• isApprovedByAdmin (true/false)</div>
+                <div>• isFeaturedBusiness (true/false)</div>
+              </div>
+            </div>
+
+            {isImporting && (
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span>Importing businesses...</span>
+                  <span>{importProgress}%</span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div 
+                    className="bg-blue-600 h-2 rounded-full transition-all duration-300" 
+                    style={{ width: `${importProgress}%` }}
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="flex justify-end space-x-2">
+              <Button 
+                variant="outline" 
+                onClick={() => setShowImportDialog(false)}
+                disabled={isImporting}
+              >
+                Cancel
+              </Button>
+              <Button 
+                onClick={handleCSVImport}
+                disabled={!importFile || isImporting}
+              >
+                {isImporting ? 'Importing...' : 'Import CSV'}
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
 
