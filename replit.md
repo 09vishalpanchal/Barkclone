@@ -75,4 +75,4 @@ Preferred communication style: Simple, everyday language.
 - **Simplified Navigation**: Ultra-minimal header with just logo, privacy/terms links, and contact button
 - **Platform Focus**: Now purely focused on homepage and static pages with direct contact for lead generation
 - **Homepage Redesign**: Replaced complex sections with simple popular categories grid matching user design requirements
-- **Category Navigation**: Added city-based category links following pattern: /{countryCode}/{cityName}/{categorySlug}
+- **Category Navigation**: Added city-based category links following pattern: /{cityName}/{categorySlug}

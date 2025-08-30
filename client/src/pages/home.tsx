@@ -82,7 +82,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-10 gap-4">
             {/* Row 1 */}
-            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/restaurants` : '/contact'}>
+            <Link href={selectedCity ? `/${selectedCity.name.toLowerCase()}/restaurants` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-orange-200 transition-colors">
                   <span className="text-2xl">🍽️</span>
@@ -91,7 +91,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/hotels` : '/contact'}>
+            <Link href={selectedCity ? `/${selectedCity.name.toLowerCase()}/hotels` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-blue-200 transition-colors">
                   <span className="text-2xl">🏨</span>
@@ -100,7 +100,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/beauty-spa` : '/contact'}>
+            <Link href={selectedCity ? `/${selectedCity.name.toLowerCase()}/beauty-spa` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-pink-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-pink-200 transition-colors">
                   <span className="text-2xl">💄</span>
@@ -109,7 +109,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/home-decor` : '/contact'}>
+            <Link href={selectedCity ? `/${selectedCity.name.toLowerCase()}/home-decor` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-yellow-200 transition-colors">
                   <span className="text-2xl">🏠</span>
@@ -118,7 +118,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/wedding-planning` : '/contact'}>
+            <Link href={selectedCity ? `/${selectedCity.name.toLowerCase()}/wedding-planning` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-purple-200 transition-colors">
                   <span className="text-2xl">💒</span>
@@ -127,7 +127,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/education` : '/contact'}>
+            <Link href={selectedCity ? `/${selectedCity.name.toLowerCase()}/education` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-green-200 transition-colors">
                   <span className="text-2xl">🎓</span>
@@ -136,7 +136,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/rent-hire` : '/contact'}>
+            <Link href={selectedCity ? `/${selectedCity.name.toLowerCase()}/rent-hire` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-teal-200 transition-colors">
                   <span className="text-2xl">🚗</span>
@@ -145,7 +145,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/hospitals` : '/contact'}>
+            <Link href={selectedCity ? `/${selectedCity.name.toLowerCase()}/hospitals` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-red-200 transition-colors">
                   <span className="text-2xl">🏥</span>
@@ -154,7 +154,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/contractors` : '/contact'}>
+            <Link href={selectedCity ? `/${selectedCity.name.toLowerCase()}/contractors` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-amber-200 transition-colors">
                   <span className="text-2xl">👷</span>
@@ -163,7 +163,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/pet-shops` : '/contact'}>
+            <Link href={selectedCity ? `/${selectedCity.name.toLowerCase()}/pet-shops` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-indigo-200 transition-colors">
                   <span className="text-2xl">🐕</span>
@@ -173,7 +173,7 @@ export default function Home() {
             </Link>
 
             {/* Row 2 */}
-            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/hostels` : '/contact'}>
+            <Link href={selectedCity ? `/${selectedCity.name.toLowerCase()}/hostels` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-cyan-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-cyan-200 transition-colors">
                   <span className="text-2xl">🏠</span>
@@ -182,7 +182,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/estate-agent` : '/contact'}>
+            <Link href={selectedCity ? `/${selectedCity.name.toLowerCase()}/estate-agent` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-emerald-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-emerald-200 transition-colors">
                   <span className="text-2xl">🏢</span>
@@ -191,7 +191,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/dentists` : '/contact'}>
+            <Link href={selectedCity ? `/${selectedCity.name.toLowerCase()}/dentists` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-blue-200 transition-colors">
                   <span className="text-2xl">🦷</span>
@@ -200,7 +200,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/gym` : '/contact'}>
+            <Link href={selectedCity ? `/${selectedCity.name.toLowerCase()}/gym` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-orange-200 transition-colors">
                   <span className="text-2xl">🏋️</span>
@@ -209,7 +209,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/loans` : '/contact'}>
+            <Link href={selectedCity ? `/${selectedCity.name.toLowerCase()}/loans` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-green-200 transition-colors">
                   <span className="text-2xl">💰</span>
@@ -218,7 +218,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/event-organisers` : '/contact'}>
+            <Link href={selectedCity ? `/${selectedCity.name.toLowerCase()}/event-organisers` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-purple-200 transition-colors">
                   <span className="text-2xl">🎉</span>
@@ -227,7 +227,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/driving-schools` : '/contact'}>
+            <Link href={selectedCity ? `/${selectedCity.name.toLowerCase()}/driving-schools` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-yellow-200 transition-colors">
                   <span className="text-2xl">🚗</span>
@@ -236,7 +236,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/packers-movers` : '/contact'}>
+            <Link href={selectedCity ? `/${selectedCity.name.toLowerCase()}/packers-movers` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-teal-200 transition-colors">
                   <span className="text-2xl">📦</span>
@@ -245,7 +245,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/courier-service` : '/contact'}>
+            <Link href={selectedCity ? `/${selectedCity.name.toLowerCase()}/courier-service` : '/contact'}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-pink-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-pink-200 transition-colors">
                   <span className="text-2xl">📮</span>
