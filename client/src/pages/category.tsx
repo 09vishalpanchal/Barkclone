@@ -192,65 +192,7 @@ export default function Category() {
   
   const { categorySlug, locationSlug, locationType } = parseUrlParams(params.categoryAndLocation || '');
   
-  // Auto-detect and save location from URL
-  useEffect(() => {
-    if (locationSlug) {
-      // Only set location if not already selected or if URL location is different
-      const currentLocationSlug = selectedLocation ? 
-        (selectedLocation.type === 'locality' && selectedLocation.locality ? 
-          `${selectedLocation.city.name.toLowerCase().replace(/\s+/g, '-')}-${selectedLocation.locality.name.toLowerCase().replace(/\s+/g, '-')}` :
-          selectedLocation.city.name.toLowerCase().replace(/\s+/g, '-')
-        ) : '';
-      
-      if (currentLocationSlug !== locationSlug) {
-        if (locationType === 'city') {
-          // Use API to find city by slug
-          fetch(`/api/cities/by-slug/${locationSlug}`)
-            .then(response => {
-              if (response.ok) {
-                return response.json();
-              }
-              throw new Error('City not found');
-            })
-            .then(cityData => {
-              selectLocation({
-                type: 'city',
-                city: cityData
-              });
-            })
-            .catch(error => {
-              console.warn('Failed to load city from URL:', error);
-            });
-        } else if (locationType === 'locality') {
-          // Parse locality: city-locality format
-          const parts = locationSlug.split('-');
-          if (parts.length >= 2) {
-            const citySlug = parts.slice(0, -1).join('-');
-            const localitySlug = parts[parts.length - 1];
-            
-            // Use API to find locality by slug
-            fetch(`/api/localities/by-slug/${citySlug}/${localitySlug}`)
-              .then(response => {
-                if (response.ok) {
-                  return response.json();
-                }
-                throw new Error('Locality not found');
-              })
-              .then(localityData => {
-                selectLocation({
-                  type: 'locality',
-                  city: localityData.city,
-                  locality: localityData
-                });
-              })
-              .catch(error => {
-                console.warn('Failed to load locality from URL:', error);
-              });
-          }
-        }
-      }
-    }
-  }, [locationSlug, locationType, selectedLocation, selectLocation]);
+  // Location detection is now handled in App.tsx
   
   // For backward compatibility, also handle old format
   const finalCategorySlug = categorySlug || params.categorySlug || "restaurants";

@@ -24,29 +24,48 @@ import NotFound from "@/pages/not-found";
 
 
 function Router() {
-  const { selectedCity, hasCheckedLocalStorage } = useLocationDetection();
+  const { selectedCity, hasCheckedLocalStorage, detectLocationFromUrl } = useLocationDetection();
   const [showLocationModal, setShowLocationModal] = useState(false);
   const [currentPath, setCurrentPath] = useState('');
+  const [hasDetectedFromUrl, setHasDetectedFromUrl] = useState(false);
 
   // Track current path to avoid showing modal on admin pages
   useEffect(() => {
     setCurrentPath(window.location.pathname);
   }, []);
 
-  // Show location modal only after localStorage check is complete and no city is selected
+  // First: Try to detect location from URL if present
+  useEffect(() => {
+    const path = window.location.pathname;
+    const categoryPageMatch = path.match(/^\/(.+)-in-(.+)\/$/);
+    
+    if (categoryPageMatch && !hasDetectedFromUrl) {
+      const locationSlug = categoryPageMatch[2];
+      detectLocationFromUrl(locationSlug, true).then(() => {
+        setHasDetectedFromUrl(true);
+      }).catch(() => {
+        setHasDetectedFromUrl(true);
+      });
+    } else {
+      setHasDetectedFromUrl(true);
+    }
+  }, [currentPath, detectLocationFromUrl, hasDetectedFromUrl]);
+
+  // Second: Show location modal only after all checks are complete
   useEffect(() => {
     const isAdminPage = currentPath.startsWith('/admin');
     
     // Only show modal if:
     // 1. We have checked localStorage
-    // 2. No city is selected
-    // 3. Not on admin page
-    if (hasCheckedLocalStorage && !selectedCity && !isAdminPage) {
+    // 2. We have tried URL detection
+    // 3. No city is selected
+    // 4. Not on admin page
+    if (hasCheckedLocalStorage && hasDetectedFromUrl && !selectedCity && !isAdminPage) {
       setShowLocationModal(true);
     } else {
       setShowLocationModal(false);
     }
-  }, [selectedCity, hasCheckedLocalStorage, currentPath]);
+  }, [selectedCity, hasCheckedLocalStorage, hasDetectedFromUrl, currentPath]);
 
   return (
     <div className="min-h-screen bg-gray-50">
