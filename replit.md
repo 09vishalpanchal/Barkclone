@@ -27,6 +27,8 @@ Preferred communication style: Simple, everyday language.
     - Optimized Service Selection Interface with single category selection and intelligent autocomplete.
     - Automatic Country Detection and Redirect with a fallback country selection popup.
     - Dynamic Explore Menu and clean URL structures.
+- Feature Image Upload System with object storage integration for all entities (countries, cities, localities, categories).
+- SVG Icon Support for subcategories with inline SVG editor in admin panel.
 
 ## Backend Architecture
 - **Runtime**: Node.js with Express.js framework.

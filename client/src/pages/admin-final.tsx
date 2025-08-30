@@ -2740,6 +2740,20 @@ function ItemForm({
                 </ObjectUploader>
                 <p className="text-xs text-gray-500 mt-1">Optional hero image for the category page</p>
               </div>
+              {viewState.type === 'child-categories' && (
+                <div>
+                  <Label htmlFor="svgIcon">SVG Icon</Label>
+                  <Textarea
+                    id="svgIcon"
+                    value={formData.svgIcon || ''}
+                    onChange={(e) => setFormData({ ...formData, svgIcon: e.target.value })}
+                    placeholder='<svg viewBox="0 0 24 24"><path d="..."/></svg>'
+                    rows={4}
+                    className="font-mono text-sm"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">Optional SVG icon for subcategory display</p>
+                </div>
+              )}
               <div>
                 <Label htmlFor="sortOrder">Sort Order</Label>
                 <Input
