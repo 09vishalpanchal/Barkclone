@@ -19,6 +19,7 @@ export const countries = pgTable("countries", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   code: text("code").notNull().unique(), // ISO country code
+  featureImageUrl: text("feature_image_url"), // Optional feature image
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -28,6 +29,7 @@ export const cities = pgTable("cities", {
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
   countryId: varchar("country_id").notNull().references(() => countries.id),
+  featureImageUrl: text("feature_image_url"), // Optional feature image
   isActive: boolean("is_active").default(true),
   isPopular: boolean("is_popular").default(false),
   createdAt: timestamp("created_at").defaultNow(),
@@ -38,6 +40,7 @@ export const localities = pgTable("localities", {
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
   cityId: varchar("city_id").notNull().references(() => cities.id),
+  featureImageUrl: text("feature_image_url"), // Optional feature image
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -52,6 +55,7 @@ export const serviceCategories = pgTable("service_categories", {
   parentId: varchar("parent_id").references(() => serviceCategories.id),
   level: integer("level").notNull().default(1), // 1=main, 2=sub, 3=sub-sub, etc.
   sortOrder: integer("sort_order").default(0),
+  featureImageUrl: text("feature_image_url"), // Optional feature image
   isActive: boolean("is_active").default(true),
   isPopular: boolean("is_popular").default(false),
   createdAt: timestamp("created_at").defaultNow(),

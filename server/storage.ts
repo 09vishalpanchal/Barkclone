@@ -118,7 +118,9 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateCountry(id: string, country: Partial<InsertCountry>): Promise<Country | undefined> {
-    const [updated] = await db.update(countries).set(country).where(eq(countries.id, id)).returning();
+    // Remove createdAt to avoid timestamp conversion issues
+    const { createdAt, ...countryData } = country as any;
+    const [updated] = await db.update(countries).set(countryData).where(eq(countries.id, id)).returning();
     return updated;
   }
 
@@ -172,7 +174,9 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateLocality(id: string, locality: Partial<InsertLocality>): Promise<Locality | undefined> {
-    const [updated] = await db.update(localities).set(locality).where(eq(localities.id, id)).returning();
+    // Remove createdAt to avoid timestamp conversion issues
+    const { createdAt, ...localityData } = locality as any;
+    const [updated] = await db.update(localities).set(localityData).where(eq(localities.id, id)).returning();
     return updated;
   }
 

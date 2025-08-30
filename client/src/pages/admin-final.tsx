@@ -16,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { useForm } from "react-hook-form";
 import { RichTextEditor } from "@/components/rich-text-editor";
+import { ObjectUploader } from "@/components/ObjectUploader";
 import { 
   Plus, Edit, Trash2, MapPin, Settings, ArrowLeft, ChevronRight, 
   BarChart3, User, LogOut, Lock, Home, Menu, X, FileText, ChevronDown, ChevronUp,
@@ -2365,6 +2366,26 @@ function ItemForm({
                   className="mt-1"
                 />
               </div>
+              <div>
+                <Label htmlFor="featureImage">Feature Image</Label>
+                <ObjectUploader
+                  maxNumberOfFiles={1}
+                  maxFileSize={10485760}
+                  onGetUploadParameters={async () => {
+                    const response = await fetch('/api/objects/upload', { method: 'POST' });
+                    const { uploadURL } = await response.json();
+                    return { method: 'PUT' as const, url: uploadURL };
+                  }}
+                  onComplete={(result) => {
+                    setFormData({ ...formData, featureImageUrl: result.uploadURL });
+                  }}
+                  currentImageUrl={formData.featureImageUrl}
+                  onRemove={() => setFormData({ ...formData, featureImageUrl: null })}
+                >
+                  Upload Feature Image
+                </ObjectUploader>
+                <p className="text-xs text-gray-500 mt-1">Optional hero image for the country page</p>
+              </div>
               <div className="flex items-center space-x-2">
                 <Switch
                   id="isActive"
@@ -2463,6 +2484,26 @@ function ItemForm({
                   placeholder="Brief description about services available in this city"
                   className="mt-1"
                 />
+              </div>
+              <div>
+                <Label htmlFor="featureImage">Feature Image</Label>
+                <ObjectUploader
+                  maxNumberOfFiles={1}
+                  maxFileSize={10485760}
+                  onGetUploadParameters={async () => {
+                    const response = await fetch('/api/objects/upload', { method: 'POST' });
+                    const { uploadURL } = await response.json();
+                    return { method: 'PUT' as const, url: uploadURL };
+                  }}
+                  onComplete={(result) => {
+                    setFormData({ ...formData, featureImageUrl: result.uploadURL });
+                  }}
+                  currentImageUrl={formData.featureImageUrl}
+                  onRemove={() => setFormData({ ...formData, featureImageUrl: null })}
+                >
+                  Upload Feature Image
+                </ObjectUploader>
+                <p className="text-xs text-gray-500 mt-1">Optional hero image for the city page</p>
               </div>
               <div className="flex items-center space-x-2">
                 <input
@@ -2577,6 +2618,26 @@ function ItemForm({
                   className="mt-1"
                 />
               </div>
+              <div>
+                <Label htmlFor="featureImage">Feature Image</Label>
+                <ObjectUploader
+                  maxNumberOfFiles={1}
+                  maxFileSize={10485760}
+                  onGetUploadParameters={async () => {
+                    const response = await fetch('/api/objects/upload', { method: 'POST' });
+                    const { uploadURL } = await response.json();
+                    return { method: 'PUT' as const, url: uploadURL };
+                  }}
+                  onComplete={(result) => {
+                    setFormData({ ...formData, featureImageUrl: result.uploadURL });
+                  }}
+                  currentImageUrl={formData.featureImageUrl}
+                  onRemove={() => setFormData({ ...formData, featureImageUrl: null })}
+                >
+                  Upload Feature Image
+                </ObjectUploader>
+                <p className="text-xs text-gray-500 mt-1">Optional hero image for the locality page</p>
+              </div>
               <div className="flex items-center space-x-2">
                 <Switch
                   id="isActive"
@@ -2658,6 +2719,26 @@ function ItemForm({
                   placeholder="Professional accounting services and tax preparation"
                   className="mt-1"
                 />
+              </div>
+              <div>
+                <Label htmlFor="featureImage">Feature Image</Label>
+                <ObjectUploader
+                  maxNumberOfFiles={1}
+                  maxFileSize={10485760}
+                  onGetUploadParameters={async () => {
+                    const response = await fetch('/api/objects/upload', { method: 'POST' });
+                    const { uploadURL } = await response.json();
+                    return { method: 'PUT' as const, url: uploadURL };
+                  }}
+                  onComplete={(result) => {
+                    setFormData({ ...formData, featureImageUrl: result.uploadURL });
+                  }}
+                  currentImageUrl={formData.featureImageUrl}
+                  onRemove={() => setFormData({ ...formData, featureImageUrl: null })}
+                >
+                  Upload Feature Image
+                </ObjectUploader>
+                <p className="text-xs text-gray-500 mt-1">Optional hero image for the category page</p>
               </div>
               <div>
                 <Label htmlFor="sortOrder">Sort Order</Label>
