@@ -401,6 +401,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Global category search endpoint
+  app.get("/api/admin/categories/search", async (req, res) => {
+    try {
+      const { q } = req.query;
+      if (!q || typeof q !== 'string') {
+        return res.json([]);
+      }
+      
+      const searchTerm = q.toLowerCase();
+      const results: any[] = [];
+      
+      // Get all categories
+      const categories = await storage.getServiceCategories();
+      
+      // Search in all categories
+      const matchingCategories = categories.filter(category => 
+        category.name.toLowerCase().includes(searchTerm) ||
+        (category.description && category.description.toLowerCase().includes(searchTerm))
+      );
+      
+      // Format results with parent information
+      for (const category of matchingCategories) {
+        if (category.level === 1) {
+          // Parent category
+          const childCount = categories.filter(c => c.parentId === category.id).length;
+          results.push({
+            type: 'parent',
+            id: category.id,
+            name: category.name,
+            description: category.description,
+            location: `${category.name} (Parent Category)`,
+            parentName: null,
+            childCount,
+            level: category.level
+          });
+        } else if (category.level === 2 && category.parentId) {
+          // Child category
+          const parent = categories.find(c => c.id === category.parentId);
+          results.push({
+            type: 'child',
+            id: category.id,
+            name: category.name,
+            description: category.description,
+            location: `${category.name} → ${parent?.name || 'Unknown Parent'}`,
+            parentName: parent?.name || 'Unknown',
+            parentId: category.parentId,
+            level: category.level
+          });
+        }
+      }
+      
+      // Sort results by relevance and type
+      results.sort((a, b) => {
+        if (a.type !== b.type) {
+          return a.type === 'parent' ? -1 : 1; // Parents first
+        }
+        return a.name.localeCompare(b.name);
+      });
+      
+      res.json(results.slice(0, 20)); // Limit to 20 results
+    } catch (error) {
+      console.error("Error searching categories:", error);
+      res.status(500).json({ message: "Failed to search categories" });
+    }
+  });
+
   app.get("/api/admin/professionals", async (req, res) => {
     // Return empty array since we removed professionals functionality
     res.json([]);

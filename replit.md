@@ -29,6 +29,7 @@ Preferred communication style: Simple, everyday language.
     - Dynamic Explore Menu and clean URL structures.
 - Feature Image Upload System with object storage integration for all entities (countries, cities, localities, categories).
 - SVG Icon Support for subcategories with inline SVG editor in admin panel.
+- Global Search Functionality in admin panel for both locations (cities/localities) and categories (parent/subcategories) with hierarchical display.
 
 ## Backend Architecture
 - **Runtime**: Node.js with Express.js framework.

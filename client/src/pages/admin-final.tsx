@@ -92,6 +92,10 @@ export default function AdminFinal() {
   const [locationSearchTerm, setLocationSearchTerm] = useState('');
   const [locationSearchResults, setLocationSearchResults] = useState<any[]>([]);
 
+  // Category search state
+  const [categorySearchTerm, setCategorySearchTerm] = useState('');
+  const [categorySearchResults, setCategorySearchResults] = useState<any[]>([]);
+
   // Search locations function
   const searchLocations = async (term: string) => {
     try {
@@ -101,6 +105,18 @@ export default function AdminFinal() {
     } catch (error) {
       console.error('Error searching locations:', error);
       setLocationSearchResults([]);
+    }
+  };
+
+  // Search categories function
+  const searchCategories = async (term: string) => {
+    try {
+      const response = await fetch(`/api/admin/categories/search?q=${encodeURIComponent(term)}`);
+      const results = await response.json();
+      setCategorySearchResults(results);
+    } catch (error) {
+      console.error('Error searching categories:', error);
+      setCategorySearchResults([]);
     }
   };
 
@@ -997,6 +1013,78 @@ export default function AdminFinal() {
             Add Parent Category
           </Button>
         </div>
+
+        {/* Global Category Search */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Search className="w-5 h-5 mr-2" />
+              Global Category Search
+            </CardTitle>
+            <p className="text-sm text-gray-600">Search for any category or subcategory across all categories</p>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex items-center space-x-3">
+                <Search className="w-4 h-4 text-gray-500" />
+                <Input
+                  placeholder="Search categories and subcategories..."
+                  value={categorySearchTerm}
+                  onChange={(e) => {
+                    setCategorySearchTerm(e.target.value);
+                    if (e.target.value.length >= 2) {
+                      searchCategories(e.target.value);
+                    } else {
+                      setCategorySearchResults([]);
+                    }
+                  }}
+                  className="flex-1"
+                />
+              </div>
+              {categorySearchResults.length > 0 && (
+                <div className="border rounded-lg divide-y max-h-80 overflow-y-auto">
+                  {categorySearchResults.map((result) => (
+                    <div
+                      key={`${result.type}-${result.id}`}
+                      className="p-3 hover:bg-gray-50 cursor-pointer"
+                      onClick={() => {
+                        if (result.type === 'parent') {
+                          setViewState({ type: 'parent-categories' });
+                        } else {
+                          // Navigate to subcategory's parent view
+                          setViewState({ type: 'child-categories', parentId: result.parentId, parentName: result.parentName });
+                        }
+                      }}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="font-medium text-gray-900">{result.name}</p>
+                          <p className="text-sm text-gray-500">{result.location}</p>
+                          {result.description && (
+                            <p className="text-xs text-gray-400 mt-1 truncate max-w-md">{result.description}</p>
+                          )}
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Badge variant={result.type === 'parent' ? 'default' : 'secondary'}>
+                            {result.type === 'parent' ? 'Parent' : 'Subcategory'}
+                          </Badge>
+                          {result.type === 'parent' && result.childCount > 0 && (
+                            <Badge variant="outline" className="text-xs">
+                              {result.childCount} sub{result.childCount === 1 ? '' : 's'}
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {categorySearchTerm.length >= 2 && categorySearchResults.length === 0 && (
+                <p className="text-sm text-gray-500 py-4 text-center">No categories found matching "{categorySearchTerm}"</p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
 
         <Card>
           <CardContent className="p-0">
