@@ -77,114 +77,191 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Location-based Content */}
-      {selectedCity && (
-        <section className="py-16 bg-gray-50">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                Popular Services in {selectedCity.name}
-              </h2>
-              <p className="text-xl text-gray-600">
-                Most requested professional services in your area
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {popularCategories.slice(0, 8).map((category: any) => (
-                <Card key={category.id} className="hover:shadow-lg transition-shadow cursor-pointer">
-                  <CardContent className="p-4 text-center">
-                    <div className="text-2xl mb-2">{category.icon || '🔧'}</div>
-                    <h3 className="font-semibold text-sm">{category.name}</h3>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Reviews Section */}
-      {selectedCity && cityReviews.length > 0 && (
-        <section className="py-16 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                Recent Reviews in {selectedCity.name}
-              </h2>
-              <p className="text-xl text-gray-600">
-                See what customers are saying about local professionals
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {cityReviews.slice(0, 3).map((review: any) => (
-                <Card key={review.id} className="hover:shadow-lg transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-center mb-4">
-                      <div className="flex text-yellow-400">
-                        {[...Array(5)].map((_, i) => (
-                          <Star key={i} className={`w-4 h-4 ${i < review.rating ? 'fill-current' : ''}`} />
-                        ))}
-                      </div>
-                      <span className="ml-2 text-sm text-gray-600">
-                        {review.rating}/5
-                      </span>
-                    </div>
-                    <p className="text-gray-700 mb-4">"{review.comment}"</p>
-                    <p className="text-sm text-gray-500">- {review.customerName}</p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Features Section */}
-      <section className="py-20 bg-white">
+      {/* Popular Categories Section */}
+      <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Why Choose BarkClone?
-            </h2>
-            <p className="text-xl text-gray-600">
-              The trusted way to find and hire local professionals
-            </p>
-          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-10 gap-4">
+            {/* Row 1 */}
+            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/restaurants` : '/contact'}>
+              <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+                <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-orange-200 transition-colors">
+                  <span className="text-2xl">🍽️</span>
+                </div>
+                <span className="text-sm font-medium text-gray-700 text-center">Restaurants</span>
+              </div>
+            </Link>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <Card className="text-center hover:shadow-lg transition-shadow">
-              <CardContent className="p-6">
-                <Shield className="w-12 h-12 text-primary mx-auto mb-4" />
-                <h3 className="text-xl font-semibold mb-2">Verified Professionals</h3>
-                <p className="text-gray-600">All professionals are background checked and verified for your safety</p>
-              </CardContent>
-            </Card>
+            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/hotels` : '/contact'}>
+              <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-blue-200 transition-colors">
+                  <span className="text-2xl">🏨</span>
+                </div>
+                <span className="text-sm font-medium text-gray-700 text-center">Hotels</span>
+              </div>
+            </Link>
 
-            <Card className="text-center hover:shadow-lg transition-shadow">
-              <CardContent className="p-6">
-                <Star className="w-12 h-12 text-primary mx-auto mb-4" />
-                <h3 className="text-xl font-semibold mb-2">Reviewed & Rated</h3>
-                <p className="text-gray-600">Read authentic reviews from real customers to make informed decisions</p>
-              </CardContent>
-            </Card>
+            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/beauty-spa` : '/contact'}>
+              <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+                <div className="w-12 h-12 bg-pink-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-pink-200 transition-colors">
+                  <span className="text-2xl">💄</span>
+                </div>
+                <span className="text-sm font-medium text-gray-700 text-center">Beauty Spa</span>
+              </div>
+            </Link>
 
-            <Card className="text-center hover:shadow-lg transition-shadow">
-              <CardContent className="p-6">
-                <Users className="w-12 h-12 text-primary mx-auto mb-4" />
-                <h3 className="text-xl font-semibold mb-2">Multiple Quotes</h3>
-                <p className="text-gray-600">Compare quotes from multiple professionals to get the best deal</p>
-              </CardContent>
-            </Card>
+            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/home-decor` : '/contact'}>
+              <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+                <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-yellow-200 transition-colors">
+                  <span className="text-2xl">🏠</span>
+                </div>
+                <span className="text-sm font-medium text-gray-700 text-center">Home Decor</span>
+              </div>
+            </Link>
 
-            <Card className="text-center hover:shadow-lg transition-shadow">
-              <CardContent className="p-6">
-                <MapPin className="w-12 h-12 text-primary mx-auto mb-4" />
-                <h3 className="text-xl font-semibold mb-2">Local Experts</h3>
-                <p className="text-gray-600">Find professionals in your local area for faster service</p>
-              </CardContent>
-            </Card>
+            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/wedding-planning` : '/contact'}>
+              <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+                <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-purple-200 transition-colors">
+                  <span className="text-2xl">💒</span>
+                </div>
+                <span className="text-sm font-medium text-gray-700 text-center">Wedding Planning</span>
+              </div>
+            </Link>
+
+            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/education` : '/contact'}>
+              <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-green-200 transition-colors">
+                  <span className="text-2xl">🎓</span>
+                </div>
+                <span className="text-sm font-medium text-gray-700 text-center">Education</span>
+              </div>
+            </Link>
+
+            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/rent-hire` : '/contact'}>
+              <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+                <div className="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-teal-200 transition-colors">
+                  <span className="text-2xl">🚗</span>
+                </div>
+                <span className="text-sm font-medium text-gray-700 text-center">Rent & Hire</span>
+              </div>
+            </Link>
+
+            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/hospitals` : '/contact'}>
+              <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+                <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-red-200 transition-colors">
+                  <span className="text-2xl">🏥</span>
+                </div>
+                <span className="text-sm font-medium text-gray-700 text-center">Hospitals</span>
+              </div>
+            </Link>
+
+            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/contractors` : '/contact'}>
+              <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+                <div className="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-amber-200 transition-colors">
+                  <span className="text-2xl">👷</span>
+                </div>
+                <span className="text-sm font-medium text-gray-700 text-center">Contractors</span>
+              </div>
+            </Link>
+
+            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/pet-shops` : '/contact'}>
+              <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+                <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-indigo-200 transition-colors">
+                  <span className="text-2xl">🐕</span>
+                </div>
+                <span className="text-sm font-medium text-gray-700 text-center">Pet Shops</span>
+              </div>
+            </Link>
+
+            {/* Row 2 */}
+            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/hostels` : '/contact'}>
+              <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+                <div className="w-12 h-12 bg-cyan-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-cyan-200 transition-colors">
+                  <span className="text-2xl">🏠</span>
+                </div>
+                <span className="text-sm font-medium text-gray-700 text-center">PG/Hostels</span>
+              </div>
+            </Link>
+
+            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/estate-agent` : '/contact'}>
+              <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+                <div className="w-12 h-12 bg-emerald-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-emerald-200 transition-colors">
+                  <span className="text-2xl">🏢</span>
+                </div>
+                <span className="text-sm font-medium text-gray-700 text-center">Estate Agent</span>
+              </div>
+            </Link>
+
+            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/dentists` : '/contact'}>
+              <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-blue-200 transition-colors">
+                  <span className="text-2xl">🦷</span>
+                </div>
+                <span className="text-sm font-medium text-gray-700 text-center">Dentists</span>
+              </div>
+            </Link>
+
+            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/gym` : '/contact'}>
+              <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+                <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-orange-200 transition-colors">
+                  <span className="text-2xl">🏋️</span>
+                </div>
+                <span className="text-sm font-medium text-gray-700 text-center">Gym</span>
+              </div>
+            </Link>
+
+            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/loans` : '/contact'}>
+              <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-green-200 transition-colors">
+                  <span className="text-2xl">💰</span>
+                </div>
+                <span className="text-sm font-medium text-gray-700 text-center">Loans</span>
+              </div>
+            </Link>
+
+            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/event-organisers` : '/contact'}>
+              <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+                <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-purple-200 transition-colors">
+                  <span className="text-2xl">🎉</span>
+                </div>
+                <span className="text-sm font-medium text-gray-700 text-center">Event Organisers</span>
+              </div>
+            </Link>
+
+            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/driving-schools` : '/contact'}>
+              <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+                <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-yellow-200 transition-colors">
+                  <span className="text-2xl">🚗</span>
+                </div>
+                <span className="text-sm font-medium text-gray-700 text-center">Driving Schools</span>
+              </div>
+            </Link>
+
+            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/packers-movers` : '/contact'}>
+              <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+                <div className="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-teal-200 transition-colors">
+                  <span className="text-2xl">📦</span>
+                </div>
+                <span className="text-sm font-medium text-gray-700 text-center">Packers & Movers</span>
+              </div>
+            </Link>
+
+            <Link href={selectedCity ? `/${selectedCity.country?.code || 'us'}/${selectedCity.name.toLowerCase()}/courier-service` : '/contact'}>
+              <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+                <div className="w-12 h-12 bg-pink-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-pink-200 transition-colors">
+                  <span className="text-2xl">📮</span>
+                </div>
+                <span className="text-sm font-medium text-gray-700 text-center">Courier Service</span>
+              </div>
+            </Link>
+
+            <Link href="/contact">
+              <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+                <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-gray-200 transition-colors">
+                  <span className="text-2xl">☰</span>
+                </div>
+                <span className="text-sm font-medium text-gray-700 text-center">Popular Categories</span>
+              </div>
+            </Link>
           </div>
         </div>
       </section>
