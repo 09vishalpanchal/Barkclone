@@ -6,21 +6,18 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 import Home from "@/pages/home";
-import CountryHome from "@/pages/country-home";
-
-import CityPage from "@/pages/city-page";
 import PrivacyPolicy from "@/pages/privacy-policy";
 import TermsOfService from "@/pages/terms-of-service";
 
 import Contact from "@/pages/contact";
 
 
-import ServiceDetailPage from "@/pages/service-detail";
+
 
 import AdminFinal from "@/pages/admin-final";
 import AdminReviews from "@/pages/admin-reviews";
 import NotFound from "@/pages/not-found";
-import Landing from "@/pages/landing";
+
 
 function Router() {
   return (
@@ -42,20 +39,8 @@ function Router() {
         )} />
         
         {/* Home Route */}
-        <Route path="/" component={Landing} />
-        
-        {/* Direct Country URL Structure - All with Header */}
-        <Route path="/:country" component={() => (
-          <div><Header /><CountryHome /><Footer /></div>
-        )} />
-        
-        <Route path="/:country/:city" component={() => (
-          <div><Header /><CityPage /><Footer /></div>
-        )} />
-        
-        {/* Legacy routes - All with Header */}
-        <Route path="/services/:category/:service?" component={() => (
-          <div><Header /><ServiceDetailPage /><Footer /></div>
+        <Route path="/" component={() => (
+          <div><Header /><Home /><Footer /></div>
         )} />
         {/* Removed professional routes - focusing on lead generation only */}
 
