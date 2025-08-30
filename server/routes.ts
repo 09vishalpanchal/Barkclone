@@ -129,6 +129,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get city by slug endpoint for URL-based location detection
+  app.get("/api/cities/by-slug/:slug", async (req, res) => {
+    try {
+      const slug = req.params.slug.toLowerCase();
+      const allCities = await storage.getCities();
+      const allCountries = await storage.getCountries();
+      
+      // Find city by name or slug match
+      const foundCity = allCities.find(city => 
+        city.name.toLowerCase().replace(/\s+/g, '-') === slug ||
+        city.name.toLowerCase() === slug.replace(/-/g, ' ')
+      );
+      
+      if (!foundCity) {
+        return res.status(404).json({ error: "City not found" });
+      }
+
+      const country = allCountries.find(c => c.id === foundCity.countryId);
+      const cityWithCountry = { ...foundCity, country };
+      
+      res.json(cityWithCountry);
+    } catch (error) {
+      console.error("Error finding city by slug:", error);
+      res.status(500).json({ error: "Failed to find city" });
+    }
+  });
+
+  // Get locality by slug endpoint for URL-based location detection  
+  app.get("/api/localities/by-slug/:citySlug/:localitySlug", async (req, res) => {
+    try {
+      const { citySlug, localitySlug } = req.params;
+      const citySlugLower = citySlug.toLowerCase();
+      const localitySlugLower = localitySlug.toLowerCase();
+      
+      const allCities = await storage.getCities();
+      const allLocalities = await storage.getLocalities();
+      const allCountries = await storage.getCountries();
+      
+      // Find city first
+      const foundCity = allCities.find(city => 
+        city.name.toLowerCase().replace(/\s+/g, '-') === citySlugLower ||
+        city.name.toLowerCase() === citySlugLower.replace(/-/g, ' ')
+      );
+      
+      if (!foundCity) {
+        return res.status(404).json({ error: "City not found" });
+      }
+
+      // Find locality in that city
+      const foundLocality = allLocalities.find(locality => 
+        locality.cityId === foundCity.id &&
+        (locality.name.toLowerCase().replace(/\s+/g, '-') === localitySlugLower ||
+         locality.name.toLowerCase() === localitySlugLower.replace(/-/g, ' '))
+      );
+      
+      if (!foundLocality) {
+        return res.status(404).json({ error: "Locality not found" });
+      }
+
+      const country = allCountries.find(c => c.id === foundCity.countryId);
+      const localityWithDetails = {
+        ...foundLocality,
+        city: { ...foundCity, country }
+      };
+      
+      res.json(localityWithDetails);
+    } catch (error) {
+      console.error("Error finding locality by slug:", error);
+      res.status(500).json({ error: "Failed to find locality" });
+    }
+  });
+
   // Reviews
   app.get("/api/reviews", async (req, res) => {
     try {
