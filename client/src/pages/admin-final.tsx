@@ -90,6 +90,12 @@ export default function AdminFinal() {
   const [importProgress, setImportProgress] = useState(0);
   const [isImporting, setIsImporting] = useState(false);
   const [editingBusiness, setEditingBusiness] = useState<any>(null);
+  
+  // Debug editingBusiness state changes
+  React.useEffect(() => {
+    console.log('🔧 [AdminFinal] editingBusiness state changed:', editingBusiness);
+    console.log('🔧 [AdminFinal] showAddBusinessDialog state:', showAddBusinessDialog);
+  }, [editingBusiness, showAddBusinessDialog]);
 
   
   // Location search state
@@ -2532,9 +2538,16 @@ Digital Marketing Agency,SEO and social media marketing experts,2021,12,29MNOPQ1
                                 console.log('✏️ [Edit Button] Fetching business details for ID:', business.id);
                                 const completeBusiness = await apiRequest("GET", `/api/admin/businesses/${business.id}`);
                                 console.log('✏️ [Edit Button] Received business data:', completeBusiness);
+                                console.log('✏️ [Edit Button] Setting editingBusiness to:', completeBusiness);
+                                
+                                // Ensure we wait for state update
                                 setEditingBusiness(completeBusiness);
-                                setShowAddBusinessDialog(true);
-                                console.log('✏️ [Edit Button] Dialog opened');
+                                
+                                // Small delay to ensure state is set before opening dialog
+                                setTimeout(() => {
+                                  console.log('✏️ [Edit Button] Opening dialog after state set');
+                                  setShowAddBusinessDialog(true);
+                                }, 50);
                               } catch (error) {
                                 console.error('❌ [Edit Button] Error fetching business:', error);
                                 toast({ 
@@ -2684,6 +2697,11 @@ Digital Marketing Agency,SEO and social media marketing experts,2021,12,29MNOPQ1
               setEditingBusiness(null);
             }}
           />
+          
+          {/* Debug editingBusiness in dialog */}
+          <div className="mt-4 p-2 bg-red-100 text-xs">
+            <strong>Dialog Debug:</strong> editingBusiness = {editingBusiness ? JSON.stringify(editingBusiness, null, 2) : 'NULL'}
+          </div>
         </DialogContent>
       </Dialog>
 
