@@ -293,6 +293,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Global location search endpoint
+  app.get("/api/admin/locations/search", async (req, res) => {
+    try {
+      const { q } = req.query;
+      if (!q || typeof q !== 'string') {
+        return res.json([]);
+      }
+      
+      const searchTerm = q.toLowerCase();
+      const results: any[] = [];
+      
+      // Search in cities
+      const cities = await storage.getCities();
+      const matchingCities = cities.filter(city => 
+        city.name.toLowerCase().includes(searchTerm)
+      );
+      
+      // Search in localities  
+      const localities = await storage.getLocalities();
+      const matchingLocalities = localities.filter(locality => 
+        locality.name.toLowerCase().includes(searchTerm)
+      );
+      
+      // Format city results with country information
+      for (const city of matchingCities) {
+        const country = await storage.getCountry(city.countryId);
+        results.push({
+          type: 'city',
+          id: city.id,
+          name: city.name,
+          location: `${city.name}, ${country?.name || 'Unknown Country'}`,
+          country: country?.name || 'Unknown',
+          cityName: city.name,
+          localityName: null
+        });
+      }
+      
+      // Format locality results with city and country information
+      for (const locality of matchingLocalities) {
+        const city = await storage.getCity(locality.cityId);
+        const country = city ? await storage.getCountry(city.countryId) : null;
+        results.push({
+          type: 'locality',
+          id: locality.id,
+          name: locality.name,
+          location: `${locality.name}, ${city?.name || 'Unknown City'}, ${country?.name || 'Unknown Country'}`,
+          country: country?.name || 'Unknown',
+          cityName: city?.name || 'Unknown',
+          localityName: locality.name
+        });
+      }
+      
+      // Sort results by relevance
+      results.sort((a, b) => a.name.localeCompare(b.name));
+      
+      res.json(results.slice(0, 20)); // Limit to 20 results
+    } catch (error) {
+      console.error("Error searching locations:", error);
+      res.status(500).json({ message: "Failed to search locations" });
+    }
+  });
+
   app.get("/api/admin/categories", async (req, res) => {
     try {
       const categories = await storage.getServiceCategories();

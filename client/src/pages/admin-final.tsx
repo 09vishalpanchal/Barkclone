@@ -87,6 +87,22 @@ export default function AdminFinal() {
   const [selectedReview, setSelectedReview] = useState<any>(null);
   const [showAddReviewDialog, setShowAddReviewDialog] = useState(false);
   const [editingReview, setEditingReview] = useState<any>(null);
+  
+  // Location search state
+  const [locationSearchTerm, setLocationSearchTerm] = useState('');
+  const [locationSearchResults, setLocationSearchResults] = useState<any[]>([]);
+
+  // Search locations function
+  const searchLocations = async (term: string) => {
+    try {
+      const response = await fetch(`/api/admin/locations/search?q=${encodeURIComponent(term)}`);
+      const results = await response.json();
+      setLocationSearchResults(results);
+    } catch (error) {
+      console.error('Error searching locations:', error);
+      setLocationSearchResults([]);
+    }
+  };
 
 
   const [expandedDropdown, setExpandedDropdown] = useState<string | null>(null);
@@ -722,6 +738,75 @@ export default function AdminFinal() {
           Add Country
         </Button>
       </div>
+
+      {/* Global Location Search */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center">
+            <Search className="w-5 h-5 mr-2" />
+            Global Location Search
+          </CardTitle>
+          <p className="text-sm text-gray-600">Search for any city or locality across all countries</p>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div className="flex items-center space-x-3">
+              <Search className="w-4 h-4 text-gray-500" />
+              <Input
+                placeholder="Search cities and localities..."
+                value={locationSearchTerm}
+                onChange={(e) => {
+                  setLocationSearchTerm(e.target.value);
+                  if (e.target.value.length >= 2) {
+                    searchLocations(e.target.value);
+                  } else {
+                    setLocationSearchResults([]);
+                  }
+                }}
+                className="flex-1"
+              />
+            </div>
+            {locationSearchResults.length > 0 && (
+              <div className="border rounded-lg divide-y max-h-80 overflow-y-auto">
+                {locationSearchResults.map((result) => (
+                  <div
+                    key={`${result.type}-${result.id}`}
+                    className="p-3 hover:bg-gray-50 cursor-pointer"
+                    onClick={() => {
+                      if (result.type === 'city') {
+                        // Find the country ID for the city
+                        const city = cities.find(c => c.id === result.id);
+                        if (city) {
+                          setViewState({ type: 'cities', countryId: city.countryId, countryName: result.country });
+                        }
+                      } else {
+                        // Navigate to locality's city view
+                        const city = cities.find(c => c.name === result.cityName);
+                        if (city) {
+                          setViewState({ type: 'localities', cityId: city.id, cityName: city.name });
+                        }
+                      }
+                    }}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-medium text-gray-900">{result.name}</p>
+                        <p className="text-sm text-gray-500">{result.location}</p>
+                      </div>
+                      <Badge variant={result.type === 'city' ? 'default' : 'secondary'}>
+                        {result.type === 'city' ? 'City' : 'Locality'}
+                      </Badge>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {locationSearchTerm.length >= 2 && locationSearchResults.length === 0 && (
+              <p className="text-sm text-gray-500 py-4 text-center">No locations found matching "{locationSearchTerm}"</p>
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardContent className="p-0">
