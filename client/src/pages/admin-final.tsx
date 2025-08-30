@@ -3319,7 +3319,9 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
 
   // Reset form when business changes
   React.useEffect(() => {
+    console.log("Effect triggered. Business:", business);
     const newFormData = initializeFormData();
+    console.log("New form data:", newFormData);
     setFormData(newFormData);
     setSelectedCategories(business?.categories?.map((c: any) => c.categoryId || c.id) || []);
   }, [business?.id]);
@@ -3413,10 +3415,11 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
             <Label htmlFor="name">Business Name *</Label>
             <Input
               id="name"
-              value={formData.name}
+              value={formData.name || ''}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               placeholder="ABC Company Ltd"
               required
+              data-testid="input-business-name"
             />
           </div>
 
@@ -3481,10 +3484,11 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
             <Label htmlFor="businessSummary">Business Summary</Label>
             <Textarea
               id="businessSummary"
-              value={formData.businessSummary}
+              value={formData.businessSummary || ''}
               onChange={(e) => setFormData({ ...formData, businessSummary: e.target.value })}
               placeholder="Brief description of the business..."
               rows={3}
+              data-testid="textarea-business-summary"
             />
           </div>
 
@@ -3492,9 +3496,10 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
             <Label htmlFor="gstin">GSTIN</Label>
             <Input
               id="gstin"
-              value={formData.gstin}
+              value={formData.gstin || ''}
               onChange={(e) => setFormData({ ...formData, gstin: e.target.value })}
               placeholder="22AAAAA0000A1Z5"
+              data-testid="input-gstin"
             />
           </div>
         </div>
