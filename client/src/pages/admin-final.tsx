@@ -2334,9 +2334,20 @@ export default function AdminFinal() {
                           <Button 
                             size="sm" 
                             variant="ghost"
-                            onClick={() => {
-                              setEditingBusiness(business);
-                              setShowAddBusinessDialog(true);
+                            onClick={async () => {
+                              try {
+                                // Fetch complete business data including categories and contacts
+                                const completeBusiness = await apiRequest("GET", `/api/admin/businesses/${business.id}`);
+                                setEditingBusiness(completeBusiness);
+                                setShowAddBusinessDialog(true);
+                              } catch (error) {
+                                console.error("Error fetching business details:", error);
+                                toast({ 
+                                  title: "Error", 
+                                  description: "Failed to load business details",
+                                  variant: "destructive" 
+                                });
+                              }
                             }}
                           >
                             <Edit className="w-4 h-4" />
@@ -3249,7 +3260,7 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
     isClaimed: business?.isClaimed || false,
     isApprovedByAdmin: business?.isApprovedByAdmin || false,
     isFeaturedBusiness: business?.isFeaturedBusiness || false,
-    categories: business?.categories?.map((c: any) => c.categoryId) || [],
+    categories: business?.categories?.map((c: any) => c.categoryId || c.id) || [],
     contacts: business?.contacts || [{ 
       email: '', 
       contactNumber: '', 
@@ -3263,8 +3274,17 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
     }]
   });
 
-  const [selectedCategories, setSelectedCategories] = useState<string[]>(formData.categories);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(
+    business?.categories?.map((c: any) => c.categoryId || c.id) || []
+  );
   const [categorySearchTerm, setCategorySearchTerm] = useState('');
+
+  // Update selectedCategories when business prop changes (for edit forms)
+  React.useEffect(() => {
+    if (business?.categories) {
+      setSelectedCategories(business.categories.map((c: any) => c.categoryId || c.id));
+    }
+  }, [business]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

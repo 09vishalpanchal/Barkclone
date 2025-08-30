@@ -1097,10 +1097,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create contacts if provided
       if (contacts && contacts.length > 0) {
         for (const contact of contacts) {
-          await storage.createBusinessContact({
+          // Clean up empty string values to null for foreign key fields
+          const cleanContact = {
             ...contact,
-            businessId: business.id
-          });
+            businessId: business.id,
+            cityId: contact.cityId && contact.cityId.trim() !== '' ? contact.cityId : null,
+            localityId: contact.localityId && contact.localityId.trim() !== '' ? contact.localityId : null,
+            countryId: contact.countryId && contact.countryId.trim() !== '' ? contact.countryId : null
+          };
+          await storage.createBusinessContact(cleanContact);
         }
       }
       
