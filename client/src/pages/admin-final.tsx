@@ -85,7 +85,7 @@ export default function AdminFinal() {
   
   // Business management state
   const [showAddBusinessDialog, setShowAddBusinessDialog] = useState(false);
-  const [editingBusiness, setEditingBusiness] = useState<any>(null);
+
   
   // Location search state
   const [locationSearchTerm, setLocationSearchTerm] = useState('');
@@ -2337,28 +2337,6 @@ export default function AdminFinal() {
                           <Button 
                             size="sm" 
                             variant="ghost"
-                            onClick={async () => {
-                              try {
-                                // Fetch complete business data including categories and contacts
-                                const completeBusiness = await apiRequest("GET", `/api/admin/businesses/${business.id}`);
-                                console.log("Fetched business for editing:", completeBusiness);
-                                setEditingBusiness(completeBusiness);
-                                setShowAddBusinessDialog(true);
-                              } catch (error) {
-                                console.error("Error fetching business details:", error);
-                                toast({ 
-                                  title: "Error", 
-                                  description: "Failed to load business details",
-                                  variant: "destructive" 
-                                });
-                              }
-                            }}
-                          >
-                            <Edit className="w-4 h-4" />
-                          </Button>
-                          <Button 
-                            size="sm" 
-                            variant="ghost"
                             onClick={() => {
                               if (confirm('Are you sure you want to delete this business?')) {
                                 deleteBusinessMutation.mutate(business.id);
@@ -2462,22 +2440,17 @@ export default function AdminFinal() {
         </DialogContent>
       </Dialog>
 
-      {/* Business Add/Edit Dialog */}
+      {/* Business Add Dialog */}
       <Dialog open={showAddBusinessDialog} onOpenChange={(open) => {
         if (!open) {
           setShowAddBusinessDialog(false);
-          setEditingBusiness(null);
         }
       }}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>
-              {editingBusiness ? 'Edit Business' : 'Add New Business'}
-            </DialogTitle>
+            <DialogTitle>Add New Business</DialogTitle>
           </DialogHeader>
           <BusinessForm
-            key={editingBusiness?.id || 'new'}
-            business={editingBusiness}
             categories={categories}
             cities={cities}
             localities={localities}
@@ -2487,7 +2460,6 @@ export default function AdminFinal() {
             }}
             onCancel={() => {
               setShowAddBusinessDialog(false);
-              setEditingBusiness(null);
             }}
           />
         </DialogContent>
@@ -3245,9 +3217,8 @@ function SimpleReviewForm({
   );
 }
 
-// Business Form Component
-function BusinessForm({ business, categories, cities, localities, countries, onSave, onCancel }: {
-  business?: any;
+// Business Form Component - Create Only
+function BusinessForm({ categories, cities, localities, countries, onSave, onCancel }: {
   categories: any[];
   cities: any[];
   localities: any[];
@@ -3255,78 +3226,33 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
   onSave: (data: any) => void;
   onCancel: () => void;
 }) {
-  // Initialize form with business data or empty defaults
-  const initializeFormData = () => {
-    if (business && business.id) {
-      return {
-        id: business.id,
-        name: business.name || '',
-        profilePicUrl: business.profilePicUrl || '',
-        businessSummary: business.businessSummary || '',
-        yearOfEstablishment: business.yearOfEstablishment || new Date().getFullYear(),
-        numberOfEmployees: business.numberOfEmployees || 1,
-        gstin: business.gstin || '',
-        modeOfPayment: Array.isArray(business.modeOfPayment) ? business.modeOfPayment : [],
-        isClaimed: business.isClaimed || false,
-        isApprovedByAdmin: business.isApprovedByAdmin || false,
-        isFeaturedBusiness: business.isFeaturedBusiness || false,
-        categories: business.categories?.map((c: any) => c.categoryId || c.id) || [],
-        contacts: business.contacts && business.contacts.length > 0 ? business.contacts : [{ 
-          email: '', 
-          contactNumber: '', 
-          whatsappNumber: '', 
-          address: '', 
-          postcode: '', 
-          countryId: '',
-          cityId: '', 
-          localityId: '', 
-          isPrimary: true 
-        }]
-      };
-    }
-    return {
-      id: '',
-      name: '',
-      profilePicUrl: '',
-      businessSummary: '',
-      yearOfEstablishment: new Date().getFullYear(),
-      numberOfEmployees: 1,
-      gstin: '',
-      modeOfPayment: [],
-      isClaimed: false,
-      isApprovedByAdmin: false,
-      isFeaturedBusiness: false,
-      categories: [],
-      contacts: [{ 
-        email: '', 
-        contactNumber: '', 
-        whatsappNumber: '', 
-        address: '', 
-        postcode: '', 
-        countryId: '',
-        cityId: '', 
-        localityId: '', 
-        isPrimary: true 
-      }]
-    };
-  };
+  const [formData, setFormData] = useState({
+    name: '',
+    profilePicUrl: '',
+    businessSummary: '',
+    yearOfEstablishment: new Date().getFullYear(),
+    numberOfEmployees: 1,
+    gstin: '',
+    modeOfPayment: [],
+    isClaimed: false,
+    isApprovedByAdmin: false,
+    isFeaturedBusiness: false,
+    categories: [],
+    contacts: [{ 
+      email: '', 
+      contactNumber: '', 
+      whatsappNumber: '', 
+      address: '', 
+      postcode: '', 
+      countryId: '',
+      cityId: '', 
+      localityId: '', 
+      isPrimary: true 
+    }]
+  });
 
-  const [formData, setFormData] = useState(initializeFormData);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>(
-    business?.categories?.map((c: any) => c.categoryId || c.id) || []
-  );
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [categorySearchTerm, setCategorySearchTerm] = useState('');
-
-  // Reset form when business changes
-  React.useEffect(() => {
-    console.log("Effect triggered. Business:", business);
-    console.log("Business has id?", business?.id);
-    console.log("Business data keys:", business ? Object.keys(business) : 'no business');
-    const newFormData = initializeFormData();
-    console.log("New form data:", newFormData);
-    setFormData(newFormData);
-    setSelectedCategories(business?.categories?.map((c: any) => c.categoryId || c.id) || []);
-  }, [business?.id]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -3838,7 +3764,7 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
           Cancel
         </Button>
         <Button type="submit">
-          {business ? 'Update' : 'Create'} Business
+          Create Business
         </Button>
       </div>
     </form>
