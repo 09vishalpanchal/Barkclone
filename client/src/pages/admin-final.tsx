@@ -2341,7 +2341,7 @@ export default function AdminFinal() {
                               try {
                                 // Fetch complete business data including categories and contacts
                                 const completeBusiness = await apiRequest("GET", `/api/admin/businesses/${business.id}`);
-
+                                console.log("Fetched business for editing:", completeBusiness);
                                 setEditingBusiness(completeBusiness);
                                 setShowAddBusinessDialog(true);
                               } catch (error) {
@@ -3320,6 +3320,8 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
   // Reset form when business changes
   React.useEffect(() => {
     console.log("Effect triggered. Business:", business);
+    console.log("Business has id?", business?.id);
+    console.log("Business data keys:", business ? Object.keys(business) : 'no business');
     const newFormData = initializeFormData();
     console.log("New form data:", newFormData);
     setFormData(newFormData);
