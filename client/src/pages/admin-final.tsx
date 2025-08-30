@@ -91,11 +91,7 @@ export default function AdminFinal() {
   const [isImporting, setIsImporting] = useState(false);
   const [editingBusiness, setEditingBusiness] = useState<any>(null);
   
-  // Debug editingBusiness state changes
-  React.useEffect(() => {
-    console.log('🔧 [AdminFinal] editingBusiness state changed:', editingBusiness);
-    console.log('🔧 [AdminFinal] showAddBusinessDialog state:', showAddBusinessDialog);
-  }, [editingBusiness, showAddBusinessDialog]);
+
 
   
   // Location search state
@@ -2535,23 +2531,12 @@ Digital Marketing Agency,SEO and social media marketing experts,2021,12,29MNOPQ1
                             variant="ghost"
                             onClick={async () => {
                               try {
-                                console.log('✏️ [Edit Button] Fetching business details for ID:', business.id);
                                 const response = await apiRequest("GET", `/api/admin/businesses/${business.id}`);
-                                console.log('✏️ [Edit Button] Response object:', response);
                                 const completeBusiness = await response.json();
-                                console.log('✏️ [Edit Button] Received business data:', completeBusiness);
-                                console.log('✏️ [Edit Button] Setting editingBusiness to:', completeBusiness);
-                                
-                                // Ensure we wait for state update
                                 setEditingBusiness(completeBusiness);
-                                
-                                // Small delay to ensure state is set before opening dialog
-                                setTimeout(() => {
-                                  console.log('✏️ [Edit Button] Opening dialog after state set');
-                                  setShowAddBusinessDialog(true);
-                                }, 50);
+                                setShowAddBusinessDialog(true);
                               } catch (error) {
-                                console.error('❌ [Edit Button] Error fetching business:', error);
+                                console.error('Error fetching business:', error);
                                 toast({ 
                                   title: "Error", 
                                   description: "Failed to load business details",
@@ -2700,10 +2685,7 @@ Digital Marketing Agency,SEO and social media marketing experts,2021,12,29MNOPQ1
             }}
           />
           
-          {/* Debug editingBusiness in dialog */}
-          <div className="mt-4 p-2 bg-red-100 text-xs">
-            <strong>Dialog Debug:</strong> editingBusiness = {editingBusiness ? JSON.stringify(editingBusiness, null, 2) : 'NULL'}
-          </div>
+
         </DialogContent>
       </Dialog>
 
@@ -3593,28 +3575,13 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
     return emptyData;
   };
 
-  const [formData, setFormData] = useState(() => {
-    const initial = initializeFormData();
-    console.log('🎯 [BusinessForm] useState initialization:', initial);
-    return initial;
-  });
+  const [formData, setFormData] = useState(() => initializeFormData());
 
 
   // Reset form when business changes
   React.useEffect(() => {
-    console.log('🔄 [BusinessForm] useEffect triggered');
-    console.log('🔄 [BusinessForm] Current business:', business);
-    console.log('🔄 [BusinessForm] Business ID:', business?.id);
-    console.log('🔄 [BusinessForm] Current formData before update:', formData);
-    
     const newFormData = initializeFormData();
-    console.log('🔄 [BusinessForm] New form data to set:', newFormData);
     setFormData(newFormData);
-    
-    // Force a re-render to ensure the form updates
-    setTimeout(() => {
-      console.log('🔄 [BusinessForm] FormData after setState:', formData);
-    }, 100);
   }, [business]);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -3640,12 +3607,7 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Debug Info */}
-      <div className="bg-gray-100 p-3 rounded text-xs space-y-1">
-        <div><strong>Debug Info:</strong></div>
-        <div>Business prop: {business ? JSON.stringify(business, null, 2) : 'NULL'}</div>
-        <div>FormData: {JSON.stringify(formData, null, 2)}</div>
-      </div>
+
       
       {/* Basic Business Information */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
