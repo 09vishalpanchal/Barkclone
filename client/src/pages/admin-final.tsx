@@ -3309,8 +3309,8 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
     }));
   };
 
-  const parentCategories = categories.filter(c => c.level === 1);
-  const childCategories = categories.filter(c => c.level === 2);
+  const parentCategories = categories.filter(c => c.level === 0);
+  const childCategories = categories.filter(c => c.level === 1);
   
   // Debug logging
   console.log('Categories data:', {
