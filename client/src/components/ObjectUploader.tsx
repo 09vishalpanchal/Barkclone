@@ -84,8 +84,15 @@ export function ObjectUploader({
         throw new Error('Upload failed');
       }
 
-      // Call completion callback with the upload URL
-      onComplete?.({ uploadURL: url });
+      // Convert the upload URL to an object path that can be served by our backend
+      // Extract the object path from the Google Cloud Storage URL
+      const urlObj = new URL(url);
+      const pathParts = urlObj.pathname.split('/');
+      const objectPath = pathParts.slice(2).join('/'); // Remove bucket name
+      const displayUrl = `/objects/${objectPath}`;
+      
+      // Call completion callback with the serving URL that our backend can handle
+      onComplete?.({ uploadURL: displayUrl });
     } catch (error) {
       console.error('Upload error:', error);
       alert('Upload failed. Please try again.');
