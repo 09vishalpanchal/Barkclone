@@ -169,7 +169,7 @@ export default function AdminFinal() {
     queryKey: ["/api/admin/contact-leads"],
   });
 
-  const { data: businesses = [] } = useQuery({
+  const { data: businesses = [] } = useQuery<any[]>({
     queryKey: ["/api/admin/businesses"],
   });
 
@@ -178,13 +178,11 @@ export default function AdminFinal() {
   // Business mutations
   const saveBusinessMutation = useMutation({
     mutationFn: async (businessData: any) => {
-      const method = businessData.id ? 'PUT' : 'POST';
-      const url = businessData.id ? `/api/admin/businesses/${businessData.id}` : '/api/admin/businesses';
-      return apiRequest(url, {
-        method,
-        body: JSON.stringify(businessData),
-        headers: { 'Content-Type': 'application/json' }
-      });
+      if (businessData.id) {
+        return apiRequest(`/api/admin/businesses/${businessData.id}`, "PUT", businessData);
+      } else {
+        return apiRequest("/api/admin/businesses", "POST", businessData);
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/businesses"] });
@@ -206,9 +204,7 @@ export default function AdminFinal() {
 
   const deleteBusinessMutation = useMutation({
     mutationFn: async (businessId: string) => {
-      return apiRequest(`/api/admin/businesses/${businessId}`, {
-        method: 'DELETE'
-      });
+      return apiRequest(`/api/admin/businesses/${businessId}`, "DELETE");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/businesses"] });
@@ -3330,13 +3326,60 @@ function BusinessForm({ business, categories, cities, localities, onSave, onCanc
           </div>
 
           <div>
-            <Label htmlFor="profilePicUrl">Profile Picture URL</Label>
-            <Input
-              id="profilePicUrl"
-              value={formData.profilePicUrl}
-              onChange={(e) => setFormData({ ...formData, profilePicUrl: e.target.value })}
-              placeholder="https://example.com/logo.jpg"
-            />
+            <Label>Profile Picture</Label>
+            <div className="space-y-2">
+              {formData.profilePicUrl && (
+                <div className="flex items-center space-x-2">
+                  <img 
+                    src={formData.profilePicUrl} 
+                    alt="Profile" 
+                    className="w-12 h-12 rounded-full object-cover border"
+                  />
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setFormData({ ...formData, profilePicUrl: '' })}
+                  >
+                    Remove
+                  </Button>
+                </div>
+              )}
+              <ObjectUploader
+                maxNumberOfFiles={1}
+                maxFileSize={5 * 1024 * 1024} // 5MB
+                onGetUploadParameters={async () => {
+                  const response = await fetch('/api/objects/upload', { method: 'POST' });
+                  const data = await response.json();
+                  return {
+                    method: 'PUT' as const,
+                    url: data.uploadURL,
+                  };
+                }}
+                onComplete={(result) => {
+                  if (result.successful && result.successful.length > 0) {
+                    const uploadedFile = result.successful[0];
+                    const uploadedUrl = uploadedFile.uploadURL;
+                    // Update profile pic URL after upload
+                    fetch('/api/profile-images', {
+                      method: 'PUT',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ profileImageURL: uploadedUrl })
+                    }).then(response => response.json())
+                      .then(data => {
+                        if (data.objectPath) {
+                          setFormData({ ...formData, profilePicUrl: data.objectPath });
+                        }
+                      });
+                  }
+                }}
+              >
+                <div className="flex items-center gap-2">
+                  <Plus className="w-4 h-4" />
+                  <span>Upload Profile Picture</span>
+                </div>
+              </ObjectUploader>
+            </div>
           </div>
 
           <div>
