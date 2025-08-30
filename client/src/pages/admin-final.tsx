@@ -2338,7 +2338,7 @@ export default function AdminFinal() {
                               try {
                                 // Fetch complete business data including categories and contacts
                                 const completeBusiness = await apiRequest("GET", `/api/admin/businesses/${business.id}`);
-                                console.log("Fetched complete business data:", completeBusiness);
+
                                 setEditingBusiness(completeBusiness);
                                 setShowAddBusinessDialog(true);
                               } catch (error) {
@@ -2460,9 +2460,11 @@ export default function AdminFinal() {
       </Dialog>
 
       {/* Business Add/Edit Dialog */}
-      <Dialog open={showAddBusinessDialog} onOpenChange={() => {
-        setShowAddBusinessDialog(false);
-        setEditingBusiness(null);
+      <Dialog open={showAddBusinessDialog} onOpenChange={(open) => {
+        if (!open) {
+          setShowAddBusinessDialog(false);
+          setEditingBusiness(null);
+        }
       }}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
@@ -2471,6 +2473,7 @@ export default function AdminFinal() {
             </DialogTitle>
           </DialogHeader>
           <BusinessForm
+            key={editingBusiness?.id || 'new'}
             business={editingBusiness}
             categories={categories}
             cities={cities}
@@ -3282,7 +3285,6 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
 
   // Update form data and selectedCategories when business prop changes (for edit forms)
   React.useEffect(() => {
-    console.log("Business prop changed:", business);
     if (business) {
       const newFormData = {
         id: business.id || '',
@@ -3309,12 +3311,10 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
           isPrimary: true 
         }]
       };
-      console.log("Setting form data:", newFormData);
       setFormData(newFormData);
       
       if (business.categories) {
         const categoryIds = business.categories.map((c: any) => c.categoryId || c.id);
-        console.log("Setting selected categories:", categoryIds);
         setSelectedCategories(categoryIds);
       }
     }
