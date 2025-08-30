@@ -3536,9 +3536,7 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
 }) {
   // Initialize form with business data or empty defaults
   const initializeFormData = () => {
-    console.log('🔍 [BusinessForm] Initializing form data with business:', business);
-    console.log('🔍 [BusinessForm] Business ID exists:', !!business?.id);
-    console.log('🔍 [BusinessForm] Business name:', business?.name);
+
     
     if (business && business.id) {
       const formData = {
@@ -3552,9 +3550,19 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
         modeOfPayment: Array.isArray(business.modeOfPayment) ? business.modeOfPayment : [],
         isClaimed: !!business.isClaimed,
         isApprovedByAdmin: !!business.isApprovedByAdmin,
-        isFeaturedBusiness: !!business.isFeaturedBusiness
+        isFeaturedBusiness: !!business.isFeaturedBusiness,
+        // Contact information
+        email: business.contacts?.[0]?.email || '',
+        contactNumber: business.contacts?.[0]?.contactNumber || '',
+        whatsappNumber: business.contacts?.[0]?.whatsappNumber || '',
+        address: business.contacts?.[0]?.address || '',
+        postcode: business.contacts?.[0]?.postcode || '',
+        cityId: business.contacts?.[0]?.cityId || '',
+        localityId: business.contacts?.[0]?.localityId || '',
+        // Categories
+        selectedCategories: business.categories?.map(cat => cat.categoryId) || []
       };
-      console.log('🔍 [BusinessForm] Created form data for existing business:', formData);
+
       return formData;
     }
     
@@ -3569,9 +3577,19 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
       modeOfPayment: [],
       isClaimed: false,
       isApprovedByAdmin: false,
-      isFeaturedBusiness: false
+      isFeaturedBusiness: false,
+      // Contact information
+      email: '',
+      contactNumber: '',
+      whatsappNumber: '',
+      address: '',
+      postcode: '',
+      cityId: '',
+      localityId: '',
+      // Categories
+      selectedCategories: []
     };
-    console.log('🔍 [BusinessForm] Created empty form data:', emptyData);
+
     return emptyData;
   };
 
@@ -3587,14 +3605,61 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
+    // Validation
+    if (!formData.name) {
+      alert('Business name is required');
+      return;
+    }
+    if (!formData.email) {
+      alert('Email is required');
+      return;
+    }
+    if (!formData.contactNumber) {
+      alert('Contact number is required');
+      return;
+    }
+    if (!formData.cityId) {
+      alert('City is required');
+      return;
+    }
+    if (!formData.selectedCategories || formData.selectedCategories.length === 0) {
+      alert('Please select at least one category');
+      return;
+    }
+    
     const businessData = {
-      ...formData,
+      // Business basic info
+      id: formData.id || undefined,
+      name: formData.name,
+      profilePicUrl: formData.profilePicUrl,
+      businessSummary: formData.businessSummary,
+      yearOfEstablishment: formData.yearOfEstablishment,
+      numberOfEmployees: formData.numberOfEmployees,
+      gstin: formData.gstin,
       modeOfPayment: Array.isArray(formData.modeOfPayment) ? formData.modeOfPayment : 
-        formData.modeOfPayment ? formData.modeOfPayment.split(',').map((s: string) => s.trim()) : []
+        formData.modeOfPayment ? formData.modeOfPayment.split(',').map((s: string) => s.trim()) : [],
+      isClaimed: formData.isClaimed,
+      isApprovedByAdmin: formData.isApprovedByAdmin,
+      isFeaturedBusiness: formData.isFeaturedBusiness,
+      
+      // Contact info
+      contact: {
+        email: formData.email,
+        contactNumber: formData.contactNumber,
+        whatsappNumber: formData.whatsappNumber,
+        address: formData.address,
+        postcode: formData.postcode,
+        cityId: formData.cityId,
+        localityId: formData.localityId,
+        isPrimary: true
+      },
+      
+      // Categories
+      categories: formData.selectedCategories
     };
     
     // Remove empty id field for new businesses
-    if (!businessData.id || businessData.id === '') {
+    if (!businessData.id) {
       delete businessData.id;
     }
     
@@ -3714,6 +3779,155 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
               <Label htmlFor="isFeaturedBusiness">Featured Business</Label>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Contact Information */}
+      <div className="space-y-4">
+        <h3 className="text-lg font-semibold text-gray-900">Contact Information</h3>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="email">Email *</Label>
+            <Input
+              id="email"
+              type="email"
+              value={formData.email || ''}
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              placeholder="business@example.com"
+              required
+              data-testid="input-email"
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="contactNumber">Contact Number *</Label>
+            <Input
+              id="contactNumber"
+              value={formData.contactNumber || ''}
+              onChange={(e) => setFormData({ ...formData, contactNumber: e.target.value })}
+              placeholder="+91-9999999999"
+              required
+              data-testid="input-contact-number"
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="whatsappNumber">WhatsApp Number</Label>
+            <Input
+              id="whatsappNumber"
+              value={formData.whatsappNumber || ''}
+              onChange={(e) => setFormData({ ...formData, whatsappNumber: e.target.value })}
+              placeholder="+91-9999999999"
+              data-testid="input-whatsapp-number"
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="postcode">Postcode</Label>
+            <Input
+              id="postcode"
+              value={formData.postcode || ''}
+              onChange={(e) => setFormData({ ...formData, postcode: e.target.value })}
+              placeholder="110001"
+              data-testid="input-postcode"
+            />
+          </div>
+        </div>
+
+        <div>
+          <Label htmlFor="address">Address</Label>
+          <Textarea
+            id="address"
+            value={formData.address || ''}
+            onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+            placeholder="Business address..."
+            rows={2}
+            data-testid="textarea-address"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="cityId">City *</Label>
+            <Select 
+              value={formData.cityId || ''} 
+              onValueChange={(value) => {
+                setFormData({ ...formData, cityId: value, localityId: '' });
+              }}
+            >
+              <SelectTrigger data-testid="select-city">
+                <SelectValue placeholder="Select city" />
+              </SelectTrigger>
+              <SelectContent>
+                {cities.map(city => (
+                  <SelectItem key={city.id} value={city.id}>
+                    {city.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <Label htmlFor="localityId">Locality</Label>
+            <Select 
+              value={formData.localityId || ''} 
+              onValueChange={(value) => setFormData({ ...formData, localityId: value })}
+              disabled={!formData.cityId}
+            >
+              <SelectTrigger data-testid="select-locality">
+                <SelectValue placeholder="Select locality" />
+              </SelectTrigger>
+              <SelectContent>
+                {localities
+                  .filter(locality => locality.cityId === formData.cityId)
+                  .map(locality => (
+                    <SelectItem key={locality.id} value={locality.id}>
+                      {locality.name}
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </div>
+
+      {/* Categories */}
+      <div className="space-y-4">
+        <h3 className="text-lg font-semibold text-gray-900">Service Categories</h3>
+        
+        <div>
+          <Label>Select Categories *</Label>
+          <div className="mt-2 max-h-40 overflow-y-auto border rounded-md p-3 space-y-2">
+            {categories.map(category => (
+              <div key={category.id} className="flex items-center space-x-2">
+                <Checkbox
+                  id={`category-${category.id}`}
+                  checked={formData.selectedCategories?.includes(category.id) || false}
+                  onCheckedChange={(checked) => {
+                    const currentCategories = formData.selectedCategories || [];
+                    const newCategories = checked 
+                      ? [...currentCategories, category.id]
+                      : currentCategories.filter(id => id !== category.id);
+                    setFormData({ ...formData, selectedCategories: newCategories });
+                  }}
+                  data-testid={`checkbox-category-${category.id}`}
+                />
+                <Label htmlFor={`category-${category.id}`} className="text-sm">
+                  {category.name}
+                  {category.parentId && (
+                    <span className="text-gray-500 ml-1">
+                      ({categories.find(p => p.id === category.parentId)?.name})
+                    </span>
+                  )}
+                </Label>
+              </div>
+            ))}
+          </div>
+          {(!formData.selectedCategories || formData.selectedCategories.length === 0) && (
+            <p className="text-sm text-red-600 mt-1">Please select at least one category</p>
+          )}
         </div>
       </div>
 
