@@ -204,7 +204,7 @@ export default function AdminFinal() {
 
   const deleteBusinessMutation = useMutation({
     mutationFn: async (businessId: string) => {
-      return apiRequest(`/api/admin/businesses/${businessId}`, "DELETE");
+      return apiRequest("DELETE", `/api/admin/businesses/${businessId}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/businesses"] });
@@ -431,6 +431,9 @@ export default function AdminFinal() {
       case 'parent-categories':
       case 'child-categories':
         deleteCategoryMutation.mutate(id);
+        break;
+      case 'businesses':
+        deleteBusinessMutation.mutate(id);
         break;
     }
   };
@@ -3285,9 +3288,7 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
 
   // Update form data and selectedCategories when business prop changes (for edit forms)
   React.useEffect(() => {
-    console.log("BusinessForm useEffect triggered. Business:", business);
     if (business && business.id) {
-      console.log("Business has ID, updating form data");
       const newFormData = {
         id: business.id || '',
         name: business.name || '',
@@ -3301,7 +3302,7 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
         isApprovedByAdmin: business.isApprovedByAdmin || false,
         isFeaturedBusiness: business.isFeaturedBusiness || false,
         categories: business.categories?.map((c: any) => c.categoryId || c.id) || [],
-        contacts: business.contacts || [{ 
+        contacts: business.contacts && business.contacts.length > 0 ? business.contacts : [{ 
           email: '', 
           contactNumber: '', 
           whatsappNumber: '', 
@@ -3348,7 +3349,7 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
       });
       setSelectedCategories([]);
     }
-  }, [business?.id, business?.name, business?.categories]);
+  }, [business]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
