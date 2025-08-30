@@ -4,7 +4,7 @@ import { useCountryDetection } from "@/hooks/use-country-detection";
 import { useSEO, generateOrganizationSchema } from "@/hooks/useSEO";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import AutocompleteSearch from "@/components/autocomplete-search";
+
 import { ArrowRight, CheckCircle, Star, Users, Globe, Shield } from "lucide-react";
 
 export default function Landing() {
@@ -83,16 +83,18 @@ export default function Landing() {
               Connect with trusted local professionals for any service. Get free quotes, read reviews, and hire verified experts in your area.
             </p>
 
-            {/* Service Search */}
+            {/* Service Information */}
             <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-6">
-              <AutocompleteSearch
-                placeholder="What service do you need? (e.g., plumber, cleaner, tutor)"
-                className="h-14 text-lg"
-                data-testid="hero-service-search"
-              />
-              <p className="text-sm text-gray-500 mt-3 text-center">
-                Popular: House Cleaning, Web Design, Personal Training, Tutoring
+              <p className="text-lg text-gray-700 mb-4 text-center">
+                Popular services: House Cleaning, Web Design, Personal Training, Tutoring, Plumbing, and more
               </p>
+              <Button 
+                onClick={() => setLocation("/contact")}
+                className="w-full h-14 text-lg bg-primary hover:bg-primary/90 text-white"
+                data-testid="hero-get-quote"
+              >
+                Get Free Quotes Now
+              </Button>
             </div>
 
             {/* Country Selection */}

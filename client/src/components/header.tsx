@@ -1,8 +1,8 @@
 import { Link } from "wouter";
-import { Search } from "lucide-react";
+
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import AutocompleteSearch from "@/components/autocomplete-search";
+
 import ExploreMenu from "@/components/explore-menu";
 
 export default function Header() {
@@ -25,10 +25,7 @@ export default function Header() {
               <ExploreMenu />
             </div>
 
-            {/* Center - Search */}
-            <div className="flex-1 max-w-lg mx-8">
-              <AutocompleteSearch placeholder="Search for services..." />
-            </div>
+
 
             {/* Right side - Contact */}
             <div className="flex items-center space-x-4">
@@ -60,12 +57,9 @@ export default function Header() {
               </div>
             </Link>
 
-            {/* Mobile Menu and Search */}
+            {/* Mobile Menu */}
             <div className="flex items-center space-x-3">
               <ExploreMenu />
-              <Button variant="ghost" size="sm" data-testid="mobile-search-button">
-                <Search className="h-5 w-5" />
-              </Button>
               <Link href="/contact">
                 <Button variant="ghost" size="sm" data-testid="mobile-contact">
                   Quote
@@ -74,10 +68,7 @@ export default function Header() {
             </div>
           </div>
 
-          {/* Mobile Search Bar */}
-          <div className="pb-3">
-            <AutocompleteSearch className="w-full" placeholder="What service do you need?" />
-          </div>
+
         </div>
       </header>
     </>

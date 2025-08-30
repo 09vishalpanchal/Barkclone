@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import AutocompleteSearch from "@/components/autocomplete-search";
+
 import { 
   Search, 
   MapPin, 
@@ -161,12 +161,15 @@ export default function CountryHome() {
             Connect with trusted local service providers. Get free quotes and reviews from verified professionals in your area.
           </p>
 
-          {/* Search Bar */}
+          {/* Call to Action */}
           <div className="max-w-2xl mx-auto mb-8">
-            <AutocompleteSearch 
-              className="w-full"
-              placeholder={`What service do you need in ${countryInfo.name}?`}
-            />
+            <Button 
+              onClick={() => setLocation("/contact")}
+              className="w-full h-14 text-lg bg-primary hover:bg-primary/90 text-white"
+              data-testid="get-quote-cta"
+            >
+              Get Free Quotes Now
+            </Button>
           </div>
 
           {/* Quick Stats */}

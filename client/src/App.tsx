@@ -14,7 +14,7 @@ import TermsOfService from "@/pages/terms-of-service";
 
 import Contact from "@/pages/contact";
 
-import LocationPage from "@/pages/location";
+
 import ServiceDetailPage from "@/pages/service-detail";
 
 import AdminFinal from "@/pages/admin-final";
@@ -59,9 +59,7 @@ function Router() {
         )} />
         {/* Removed professional routes - focusing on lead generation only */}
 
-        <Route path="/location/:country/:state?/:city?" component={() => (
-          <div><Header /><LocationPage /><Footer /></div>
-        )} />
+
         
 
         
