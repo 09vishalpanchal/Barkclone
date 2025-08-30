@@ -3587,6 +3587,7 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
           whatsappNumber: contact.whatsappNumber || '',
           address: contact.address || '',
           postcode: contact.postcode || '',
+          countryId: contact.city?.countryId || '',
           cityId: contact.cityId || '',
           localityId: contact.localityId || '',
           isPrimary: contact.isPrimary || false
@@ -3618,6 +3619,7 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
         whatsappNumber: '',
         address: '',
         postcode: '',
+        countryId: '',
         cityId: '',
         localityId: '',
         isPrimary: true
@@ -3662,6 +3664,10 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
     }
     if (!primaryContact.contactNumber) {
       alert('Primary contact number is required');
+      return;
+    }
+    if (!primaryContact.countryId) {
+      alert('Primary contact country is required');
       return;
     }
     if (!primaryContact.cityId) {
@@ -3838,6 +3844,7 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
                 whatsappNumber: '',
                 address: '',
                 postcode: '',
+                countryId: '',
                 cityId: '',
                 localityId: '',
                 isPrimary: false
@@ -3988,7 +3995,31 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <Label htmlFor={`countryId-${index}`}>Country</Label>
+                <Select 
+                  value={contact.countryId || ''} 
+                  onValueChange={(value) => {
+                    const newContacts = formData.contacts.map((c, i) => 
+                      i === index ? { ...c, countryId: value, cityId: '', localityId: '' } : c
+                    );
+                    setFormData({ ...formData, contacts: newContacts });
+                  }}
+                >
+                  <SelectTrigger data-testid={`select-contact-country-${index}`}>
+                    <SelectValue placeholder="Select country" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {countries.map(country => (
+                      <SelectItem key={country.id} value={country.id}>
+                        {country.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
               <div>
                 <Label htmlFor={`cityId-${index}`}>
                   City {contact.isPrimary ? '*' : ''}
@@ -4001,16 +4032,19 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
                     );
                     setFormData({ ...formData, contacts: newContacts });
                   }}
+                  disabled={!contact.countryId}
                 >
                   <SelectTrigger data-testid={`select-contact-city-${index}`}>
                     <SelectValue placeholder="Select city" />
                   </SelectTrigger>
                   <SelectContent>
-                    {cities.map(city => (
-                      <SelectItem key={city.id} value={city.id}>
-                        {city.name}
-                      </SelectItem>
-                    ))}
+                    {cities
+                      .filter(city => city.countryId === contact.countryId)
+                      .map(city => (
+                        <SelectItem key={city.id} value={city.id}>
+                          {city.name}
+                        </SelectItem>
+                      ))}
                   </SelectContent>
                 </Select>
               </div>
