@@ -7,7 +7,7 @@ import { useLocationDetection } from "@/hooks/useLocationDetection";
 import { useQuery } from "@tanstack/react-query";
 
 export default function Home() {
-  const { selectedCity, selectedLocation, getLocationSlug } = useLocationDetection();
+  const { selectedCity, selectedLocation, getLocationSlug, getLocationDisplayName } = useLocationDetection();
   
   // Get current location info from localStorage for immediate updates
   const getCurrentLocationInfo = () => {
@@ -24,6 +24,19 @@ export default function Home() {
   
   const currentLocationInfo = getCurrentLocationInfo();
   const displayCity = currentLocationInfo?.city || selectedCity;
+  
+  // Generate location-based URL slug
+  const generateCategoryUrl = (categorySlug: string) => {
+    if (!displayCity && !selectedLocation) return '/contact';
+    
+    const locationSlug = getLocationSlug();
+    if (locationSlug) {
+      return `/${categorySlug}-in-${locationSlug}/`;
+    } else if (displayCity) {
+      return `/${categorySlug}-in-${displayCity.name.toLowerCase().replace(/\s+/g, '-')}/`;
+    }
+    return '/contact';
+  };
   
   // Fetch location-specific data based on selected city
   const { data: cityReviews = [] } = useQuery<any[]>({
@@ -98,7 +111,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-10 gap-4">
             {/* Row 1 */}
-            <Link href={displayCity ? `/${displayCity.name.toLowerCase()}/restaurants` : '/contact'}>
+            <Link href={generateCategoryUrl('restaurants')}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-orange-200 transition-colors">
                   <span className="text-2xl">🍽️</span>
@@ -107,7 +120,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={displayCity ? `/${displayCity.name.toLowerCase()}/hotels` : '/contact'}>
+            <Link href={generateCategoryUrl('hotels')}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-blue-200 transition-colors">
                   <span className="text-2xl">🏨</span>
@@ -116,7 +129,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={displayCity ? `/${displayCity.name.toLowerCase()}/beauty-spa` : '/contact'}>
+            <Link href={generateCategoryUrl('beauty-spa')}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-pink-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-pink-200 transition-colors">
                   <span className="text-2xl">💄</span>
@@ -125,7 +138,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={displayCity ? `/home-decor-in-${displayCity.name.toLowerCase().replace(/\s+/g, '-')}/` : '/contact'}>
+            <Link href={generateCategoryUrl('home-decor')}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-yellow-200 transition-colors">
                   <span className="text-2xl">🏠</span>
@@ -134,7 +147,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={displayCity ? `/wedding-planning-in-${displayCity.name.toLowerCase().replace(/\s+/g, '-')}/` : '/contact'}>
+            <Link href={generateCategoryUrl('wedding-planning')}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-purple-200 transition-colors">
                   <span className="text-2xl">💒</span>
@@ -143,7 +156,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={displayCity ? `/education-in-${displayCity.name.toLowerCase().replace(/\s+/g, '-')}/` : '/contact'}>
+            <Link href={generateCategoryUrl('education')}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-green-200 transition-colors">
                   <span className="text-2xl">🎓</span>
@@ -152,7 +165,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={displayCity ? `/${displayCity.name.toLowerCase()}/rent-hire` : '/contact'}>
+            <Link href={generateCategoryUrl('rent-hire')}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-teal-200 transition-colors">
                   <span className="text-2xl">🚗</span>
@@ -161,7 +174,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={displayCity ? `/${displayCity.name.toLowerCase()}/hospitals` : '/contact'}>
+            <Link href={generateCategoryUrl('hospitals')}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-red-200 transition-colors">
                   <span className="text-2xl">🏥</span>
@@ -170,7 +183,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={displayCity ? `/${displayCity.name.toLowerCase()}/contractors` : '/contact'}>
+            <Link href={generateCategoryUrl('contractors')}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-amber-200 transition-colors">
                   <span className="text-2xl">👷</span>
@@ -179,7 +192,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={displayCity ? `/${displayCity.name.toLowerCase()}/pet-shops` : '/contact'}>
+            <Link href={generateCategoryUrl('pet-shops')}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-indigo-200 transition-colors">
                   <span className="text-2xl">🐕</span>
@@ -189,7 +202,7 @@ export default function Home() {
             </Link>
 
             {/* Row 2 */}
-            <Link href={displayCity ? `/${displayCity.name.toLowerCase()}/hostels` : '/contact'}>
+            <Link href={generateCategoryUrl('hostels')}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-cyan-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-cyan-200 transition-colors">
                   <span className="text-2xl">🏠</span>
@@ -198,7 +211,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={displayCity ? `/${displayCity.name.toLowerCase()}/estate-agent` : '/contact'}>
+            <Link href={generateCategoryUrl('estate-agent')}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-emerald-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-emerald-200 transition-colors">
                   <span className="text-2xl">🏢</span>
@@ -207,7 +220,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={displayCity ? `/${displayCity.name.toLowerCase()}/dentists` : '/contact'}>
+            <Link href={generateCategoryUrl('dentists')}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-blue-200 transition-colors">
                   <span className="text-2xl">🦷</span>
@@ -216,7 +229,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={displayCity ? `/${displayCity.name.toLowerCase()}/gym` : '/contact'}>
+            <Link href={generateCategoryUrl('gym')}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-orange-200 transition-colors">
                   <span className="text-2xl">🏋️</span>
@@ -225,7 +238,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={displayCity ? `/${displayCity.name.toLowerCase()}/loans` : '/contact'}>
+            <Link href={generateCategoryUrl('loans')}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-green-200 transition-colors">
                   <span className="text-2xl">💰</span>
@@ -234,7 +247,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={displayCity ? `/${displayCity.name.toLowerCase()}/event-organisers` : '/contact'}>
+            <Link href={generateCategoryUrl('event-organisers')}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-purple-200 transition-colors">
                   <span className="text-2xl">🎉</span>
@@ -243,7 +256,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={displayCity ? `/${displayCity.name.toLowerCase()}/driving-schools` : '/contact'}>
+            <Link href={generateCategoryUrl('driving-schools')}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-yellow-200 transition-colors">
                   <span className="text-2xl">🚗</span>
@@ -252,7 +265,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={displayCity ? `/${displayCity.name.toLowerCase()}/packers-movers` : '/contact'}>
+            <Link href={generateCategoryUrl('packers-movers')}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-teal-200 transition-colors">
                   <span className="text-2xl">📦</span>
@@ -261,7 +274,7 @@ export default function Home() {
               </div>
             </Link>
 
-            <Link href={displayCity ? `/${displayCity.name.toLowerCase()}/courier-service` : '/contact'}>
+            <Link href={generateCategoryUrl('courier-service')}>
               <div className="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                 <div className="w-12 h-12 bg-pink-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-pink-200 transition-colors">
                   <span className="text-2xl">📮</span>
