@@ -64,23 +64,23 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <Link href="/ca" className="text-background/80 hover:text-background transition-colors" data-testid="link-browse-categories">
-                  Browse Categories
+                <Link href="/ca" className="text-background/80 hover:text-background transition-colors" data-testid="link-browse-locations">
+                  Browse Locations
                 </Link>
               </li>
             </ul>
           </div>
           
           <div>
-            <h3 className="font-semibold mb-4">Service Categories</h3>
+            <h3 className="font-semibold mb-4">Popular Services</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/ca/home-improvement" className="text-background/80 hover:text-background transition-colors" data-testid="link-home-improvement">
-                  Home Improvement
+                <Link href="/contact" className="text-background/80 hover:text-background transition-colors" data-testid="link-home-services">
+                  Home Services
                 </Link>
               </li>
               <li>
-                <Link href="/ca/business-services" className="text-background/80 hover:text-background transition-colors" data-testid="link-business-services">
+                <Link href="/contact" className="text-background/80 hover:text-background transition-colors" data-testid="link-business-services">
                   Business Services
                 </Link>
               </li>

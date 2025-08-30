@@ -116,13 +116,13 @@ export default function ServiceCategories() {
                       ))}
                     </div>
                   )}
-                  <Link href={`/ca/${category.slug}`}>
+                  <Link href="/contact">
                     <Button 
                       variant="ghost" 
                       className="text-primary hover:text-primary/80 font-medium transition-colors p-0 h-auto group-hover:gap-2"
-                      data-testid={`button-view-category-${category.slug}`}
+                      data-testid={`button-get-quote-${category.slug}`}
                     >
-                      Browse Category
+                      Get Quote
                       <ArrowRight className="ml-1 h-4 w-4 transition-all" />
                     </Button>
                   </Link>
