@@ -3525,6 +3525,8 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
 }) {
   // Initialize form with business data or empty defaults
   const initializeFormData = () => {
+    console.log('Initializing form data with business:', business);
+    
     if (business && business.id) {
       return {
         id: business.id,
@@ -3535,11 +3537,22 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
         numberOfEmployees: business.numberOfEmployees || 1,
         gstin: business.gstin || '',
         modeOfPayment: Array.isArray(business.modeOfPayment) ? business.modeOfPayment : [],
-        isClaimed: business.isClaimed || false,
-        isApprovedByAdmin: business.isApprovedByAdmin || false,
-        isFeaturedBusiness: business.isFeaturedBusiness || false,
-        categories: business.categories?.map((c: any) => c.categoryId || c.id) || [],
-        contacts: business.contacts && business.contacts.length > 0 ? business.contacts : [{ 
+        isClaimed: !!business.isClaimed,
+        isApprovedByAdmin: !!business.isApprovedByAdmin,
+        isFeaturedBusiness: !!business.isFeaturedBusiness,
+        categories: business.categories?.map((c: any) => c.categoryId || c.id || c) || [],
+        contacts: business.contacts && business.contacts.length > 0 ? business.contacts.map((contact: any) => ({
+          id: contact.id,
+          email: contact.email || '', 
+          contactNumber: contact.contactNumber || '', 
+          whatsappNumber: contact.whatsappNumber || '', 
+          address: contact.address || '', 
+          postcode: contact.postcode || '', 
+          countryId: contact.countryId || contact.city?.countryId || '',
+          cityId: contact.cityId || '', 
+          localityId: contact.localityId || '', 
+          isPrimary: !!contact.isPrimary 
+        })) : [{ 
           email: '', 
           contactNumber: '', 
           whatsappNumber: '', 
@@ -3579,17 +3592,20 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
     };
   };
 
-  const [formData, setFormData] = useState(initializeFormData);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>(
-    business?.categories?.map((c: any) => c.categoryId || c.id) || []
+  const [formData, setFormData] = useState(() => initializeFormData());
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(() => 
+    business?.categories?.map((c: any) => c.categoryId || c.id || c) || []
   );
   const [categorySearchTerm, setCategorySearchTerm] = useState('');
 
   // Reset form when business changes
   React.useEffect(() => {
+    console.log('Business changed, updating form:', business);
     const newFormData = initializeFormData();
+    console.log('New form data:', newFormData);
     setFormData(newFormData);
-    setSelectedCategories(business?.categories?.map((c: any) => c.categoryId || c.id) || []);
+    setSelectedCategories(business?.categories?.map((c: any) => c.categoryId || c.id || c) || []);
+    setCategorySearchTerm('');
   }, [business?.id]);
 
   const handleSubmit = (e: React.FormEvent) => {
