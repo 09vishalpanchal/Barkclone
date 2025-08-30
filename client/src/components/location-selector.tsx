@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import { MapPin, Search, Navigation, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { MapPin, Search, Navigation, Loader2 } from "lucide-react";
 import {
   Popover,
   PopoverContent,
@@ -56,22 +56,50 @@ export default function LocationSelector() {
     ? cities.filter(city => city.name.toLowerCase().includes(searchQuery.toLowerCase()))
     : [];
 
-  const handleCitySelect = (city: any) => {
-    // Ensure we have proper country data when selecting from search results
-    const cityWithCountry = {
-      ...city,
-      country: city.country || selectedCity?.country,
-      isActive: city.isActive ?? true,
-      createdAt: city.createdAt || new Date(),
-      updatedAt: city.updatedAt || new Date()
-    };
-    
-    selectLocation({
-      type: 'city',
-      city: cityWithCountry
-    });
-    setIsOpen(false);
-    setSearchQuery("");
+  const handleLocationSelect = (location: any) => {
+    try {
+      // Check if this is a city or locality
+      if (location.type === 'city') {
+        const cityWithCountry = {
+          ...location,
+          country: location.country || selectedCity?.country || { id: '', name: 'India', code: 'in' },
+          isActive: location.isActive ?? true,
+          createdAt: location.createdAt || new Date(),
+          updatedAt: location.updatedAt || new Date()
+        };
+        
+        selectLocation({
+          type: 'city',
+          city: cityWithCountry
+        });
+      } else if (location.type === 'locality') {
+        // For locality, we need both city and locality data
+        const cityData = location.city || {};
+        const cityWithCountry = {
+          ...cityData,
+          country: cityData.country || location.country || { id: '', name: 'India', code: 'in' },
+          isActive: cityData.isActive ?? true,
+          createdAt: cityData.createdAt || new Date(),
+          updatedAt: cityData.updatedAt || new Date()
+        };
+        
+        selectLocation({
+          type: 'locality',
+          city: cityWithCountry,
+          locality: {
+            id: location.id,
+            name: location.name,
+            cityId: cityData.id || location.cityId,
+            city: cityWithCountry
+          }
+        });
+      }
+      
+      setIsOpen(false);
+      setSearchQuery("");
+    } catch (error) {
+      console.error('Error selecting location:', error);
+    }
   };
 
   const handleDetectLocation = () => {
@@ -142,7 +170,7 @@ export default function LocationSelector() {
                   <Button
                     key={city.id}
                     variant="ghost"
-                    onClick={() => handleCitySelect(city)}
+                    onClick={() => handleLocationSelect({ ...city, type: 'city' })}
                     className="w-full justify-start text-gray-700 hover:bg-gray-50"
                     data-testid={`recent-city-${city.id}`}
                   >
@@ -171,22 +199,18 @@ export default function LocationSelector() {
                   <Button
                     key={location.id}
                     variant="ghost"
-                    onClick={() => handleCitySelect({
-                      id: location.id,
-                      name: location.name,
-                      countryId: location.country.id,
-                      country: location.country,
-                      isActive: true,
-                      createdAt: new Date(),
-                      updatedAt: new Date()
-                    })}
-                    className="w-full justify-start text-gray-700 hover:bg-gray-50"
+                    onClick={() => handleLocationSelect(location)}
+                    className="w-full justify-start text-left h-auto p-2"
                     data-testid={`search-result-${location.id}`}
                   >
-                    <MapPin className="mr-2 h-4 w-4 text-gray-400" />
-                    <div className="text-left">
-                      <div className="font-medium">{location.name}</div>
-                      <div className="text-xs text-gray-500">{location.country.name}</div>
+                    <div className="flex flex-col items-start">
+                      <span className="font-medium">{location.name}</span>
+                      <span className="text-xs text-gray-500">
+                        {location.displayName || (location.type === 'locality' ? 
+                          `${location.name}, ${location.city?.name || ''}, ${location.country?.name || 'India'}` :
+                          `${location.name}, ${location.country?.name || 'India'}`
+                        )}
+                      </span>
                     </div>
                   </Button>
                 ))
@@ -204,7 +228,7 @@ export default function LocationSelector() {
                   <Button
                     key={city.id}
                     variant="ghost"
-                    onClick={() => handleCitySelect(city)}
+                    onClick={() => handleLocationSelect({ ...city, type: 'city' })}
                     className="w-full justify-start text-gray-700 hover:bg-gray-50"
                     data-testid={`trending-city-${city.id}`}
                   >

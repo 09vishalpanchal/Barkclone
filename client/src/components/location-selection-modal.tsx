@@ -70,44 +70,49 @@ export function LocationSelectionModal({ isOpen, onLocationSelected }: LocationS
   });
 
   const handleLocationSelect = (location: any) => {
-    // Check if this is a city or locality
-    if (location.type === 'city') {
-      const cityWithCountry = {
-        ...location,
-        country: location.country || selectedCity?.country,
-        isActive: location.isActive ?? true,
-        createdAt: location.createdAt || new Date(),
-        updatedAt: location.updatedAt || new Date()
-      };
-      
-      selectLocation({
-        type: 'city',
-        city: cityWithCountry
-      });
-    } else if (location.type === 'locality') {
-      // For locality, we need both city and locality data
-      const cityWithCountry = {
-        ...location.city,
-        country: location.city.country || location.country,
-        isActive: location.city.isActive ?? true,
-        createdAt: location.city.createdAt || new Date(),
-        updatedAt: location.city.updatedAt || new Date()
-      };
-      
-      selectLocation({
-        type: 'locality',
-        city: cityWithCountry,
-        locality: {
-          id: location.id,
-          name: location.name,
-          cityId: location.city.id,
+    try {
+      // Check if this is a city or locality
+      if (location.type === 'city') {
+        const cityWithCountry = {
+          ...location,
+          country: location.country || selectedCity?.country || { id: '', name: 'India', code: 'in' },
+          isActive: location.isActive ?? true,
+          createdAt: location.createdAt || new Date(),
+          updatedAt: location.updatedAt || new Date()
+        };
+        
+        selectLocation({
+          type: 'city',
           city: cityWithCountry
-        }
-      });
+        });
+      } else if (location.type === 'locality') {
+        // For locality, we need both city and locality data
+        const cityData = location.city || {};
+        const cityWithCountry = {
+          ...cityData,
+          country: cityData.country || location.country || { id: '', name: 'India', code: 'in' },
+          isActive: cityData.isActive ?? true,
+          createdAt: cityData.createdAt || new Date(),
+          updatedAt: cityData.updatedAt || new Date()
+        };
+        
+        selectLocation({
+          type: 'locality',
+          city: cityWithCountry,
+          locality: {
+            id: location.id,
+            name: location.name,
+            cityId: cityData.id || location.cityId,
+            city: cityWithCountry
+          }
+        });
+      }
+      
+      setSearchQuery("");
+      onLocationSelected();
+    } catch (error) {
+      console.error('Error selecting location:', error);
     }
-    
-    setSearchQuery("");
-    onLocationSelected();
   };
 
   // Fallback to local filtering if no search query
