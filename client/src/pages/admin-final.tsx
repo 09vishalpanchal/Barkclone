@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -3317,23 +3317,29 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
     total: categories.length,
     parent: parentCategories.length,
     child: childCategories.length,
-    searchTerm: categorySearchTerm
+    searchTerm: categorySearchTerm,
+    sampleCategory: categories[0],
+    allCategories: categories.slice(0, 5)
   });
   
   // Filter categories based on search term
-  const filteredCategories = childCategories.filter(category => {
-    if (!categorySearchTerm) return true;
+  const filteredCategories = React.useMemo(() => {
+    if (!categorySearchTerm) {
+      return childCategories; // Show all child categories when no search term
+    }
     
     const searchLower = categorySearchTerm.toLowerCase();
-    const parent = parentCategories.find(p => p.id === category.parentId);
-    
-    const matches = (
-      category.name.toLowerCase().includes(searchLower) ||
-      (parent && parent.name.toLowerCase().includes(searchLower))
-    );
-    
-    return matches;
-  });
+    return childCategories.filter(category => {
+      const parent = parentCategories.find(p => p.id === category.parentId);
+      
+      const matches = (
+        category.name.toLowerCase().includes(searchLower) ||
+        (parent && parent.name.toLowerCase().includes(searchLower))
+      );
+      
+      return matches;
+    });
+  }, [childCategories, parentCategories, categorySearchTerm]);
   
   console.log('Filtered categories:', filteredCategories.length);
 
@@ -3518,6 +3524,11 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
 
         {/* Filtered Categories Display */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-64 overflow-y-auto border rounded-lg p-4">
+          {!categorySearchTerm && childCategories.length === 0 && (
+            <div className="text-center text-gray-500 py-4 col-span-full">
+              Loading categories...
+            </div>
+          )}
           {filteredCategories.map((category) => {
             const parent = parentCategories.find(p => p.id === category.parentId);
             return (
@@ -3540,9 +3551,14 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
               </div>
             );
           })}
-          {filteredCategories.length === 0 && categorySearchTerm && (
+          {filteredCategories.length === 0 && categorySearchTerm && childCategories.length > 0 && (
             <div className="text-center text-gray-500 py-4 col-span-full">
               No categories found matching "{categorySearchTerm}"
+            </div>
+          )}
+          {!categorySearchTerm && childCategories.length > 0 && filteredCategories.length === 0 && (
+            <div className="text-center text-gray-500 py-4 col-span-full">
+              Start typing to search categories...
             </div>
           )}
         </div>
