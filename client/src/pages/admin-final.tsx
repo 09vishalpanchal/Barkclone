@@ -2338,6 +2338,7 @@ export default function AdminFinal() {
                               try {
                                 // Fetch complete business data including categories and contacts
                                 const completeBusiness = await apiRequest("GET", `/api/admin/businesses/${business.id}`);
+                                console.log("Fetched complete business data:", completeBusiness);
                                 setEditingBusiness(completeBusiness);
                                 setShowAddBusinessDialog(true);
                               } catch (error) {
@@ -3279,10 +3280,43 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
   );
   const [categorySearchTerm, setCategorySearchTerm] = useState('');
 
-  // Update selectedCategories when business prop changes (for edit forms)
+  // Update form data and selectedCategories when business prop changes (for edit forms)
   React.useEffect(() => {
-    if (business?.categories) {
-      setSelectedCategories(business.categories.map((c: any) => c.categoryId || c.id));
+    console.log("Business prop changed:", business);
+    if (business) {
+      const newFormData = {
+        id: business.id || '',
+        name: business.name || '',
+        profilePicUrl: business.profilePicUrl || '',
+        businessSummary: business.businessSummary || '',
+        yearOfEstablishment: business.yearOfEstablishment || new Date().getFullYear(),
+        numberOfEmployees: business.numberOfEmployees || 1,
+        gstin: business.gstin || '',
+        modeOfPayment: business.modeOfPayment || [],
+        isClaimed: business.isClaimed || false,
+        isApprovedByAdmin: business.isApprovedByAdmin || false,
+        isFeaturedBusiness: business.isFeaturedBusiness || false,
+        categories: business.categories?.map((c: any) => c.categoryId || c.id) || [],
+        contacts: business.contacts || [{ 
+          email: '', 
+          contactNumber: '', 
+          whatsappNumber: '', 
+          address: '', 
+          postcode: '', 
+          countryId: '',
+          cityId: '', 
+          localityId: '', 
+          isPrimary: true 
+        }]
+      };
+      console.log("Setting form data:", newFormData);
+      setFormData(newFormData);
+      
+      if (business.categories) {
+        const categoryIds = business.categories.map((c: any) => c.categoryId || c.id);
+        console.log("Setting selected categories:", categoryIds);
+        setSelectedCategories(categoryIds);
+      }
     }
   }, [business]);
 
