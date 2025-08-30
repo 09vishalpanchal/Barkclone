@@ -3312,6 +3312,14 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
   const parentCategories = categories.filter(c => c.level === 1);
   const childCategories = categories.filter(c => c.level === 2);
   
+  // Debug logging
+  console.log('Categories data:', {
+    total: categories.length,
+    parent: parentCategories.length,
+    child: childCategories.length,
+    searchTerm: categorySearchTerm
+  });
+  
   // Filter categories based on search term
   const filteredCategories = childCategories.filter(category => {
     if (!categorySearchTerm) return true;
@@ -3319,11 +3327,15 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
     const searchLower = categorySearchTerm.toLowerCase();
     const parent = parentCategories.find(p => p.id === category.parentId);
     
-    return (
+    const matches = (
       category.name.toLowerCase().includes(searchLower) ||
       (parent && parent.name.toLowerCase().includes(searchLower))
     );
+    
+    return matches;
   });
+  
+  console.log('Filtered categories:', filteredCategories.length);
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
