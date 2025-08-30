@@ -3285,7 +3285,9 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
 
   // Update form data and selectedCategories when business prop changes (for edit forms)
   React.useEffect(() => {
-    if (business) {
+    console.log("BusinessForm useEffect triggered. Business:", business);
+    if (business && business.id) {
+      console.log("Business has ID, updating form data");
       const newFormData = {
         id: business.id || '',
         name: business.name || '',
@@ -3313,12 +3315,40 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
       };
       setFormData(newFormData);
       
-      if (business.categories) {
+      if (business.categories && business.categories.length > 0) {
         const categoryIds = business.categories.map((c: any) => c.categoryId || c.id);
         setSelectedCategories(categoryIds);
       }
+    } else if (business === null) {
+      // Reset form for new business
+      setFormData({
+        id: '',
+        name: '',
+        profilePicUrl: '',
+        businessSummary: '',
+        yearOfEstablishment: new Date().getFullYear(),
+        numberOfEmployees: 1,
+        gstin: '',
+        modeOfPayment: [],
+        isClaimed: false,
+        isApprovedByAdmin: false,
+        isFeaturedBusiness: false,
+        categories: [],
+        contacts: [{ 
+          email: '', 
+          contactNumber: '', 
+          whatsappNumber: '', 
+          address: '', 
+          postcode: '', 
+          countryId: '',
+          cityId: '', 
+          localityId: '', 
+          isPrimary: true 
+        }]
+      });
+      setSelectedCategories([]);
     }
-  }, [business]);
+  }, [business?.id, business?.name, business?.categories]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
