@@ -3261,6 +3261,7 @@ function BusinessForm({ business, categories, cities, localities, onSave, onCanc
   });
 
   const [selectedCategories, setSelectedCategories] = useState<string[]>(formData.categories);
+  const [categorySearchTerm, setCategorySearchTerm] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -3306,6 +3307,19 @@ function BusinessForm({ business, categories, cities, localities, onSave, onCanc
 
   const parentCategories = categories.filter(c => c.level === 1);
   const childCategories = categories.filter(c => c.level === 2);
+  
+  // Filter categories based on search term
+  const filteredCategories = childCategories.filter(category => {
+    if (!categorySearchTerm) return true;
+    
+    const searchLower = categorySearchTerm.toLowerCase();
+    const parent = parentCategories.find(p => p.id === category.parentId);
+    
+    return (
+      category.name.toLowerCase().includes(searchLower) ||
+      (parent && parent.name.toLowerCase().includes(searchLower))
+    );
+  });
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -3474,11 +3488,24 @@ function BusinessForm({ business, categories, cities, localities, onSave, onCanc
       {/* Categories Selection */}
       <div className="space-y-4">
         <h3 className="text-lg font-semibold text-gray-900">Service Categories</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-h-48 overflow-y-auto border rounded-lg p-4">
-          {childCategories.map((category) => {
+        
+        {/* Category Search Input */}
+        <div className="space-y-2">
+          <Label htmlFor="categorySearch">Search Categories</Label>
+          <Input
+            id="categorySearch"
+            placeholder="Type to search categories..."
+            value={categorySearchTerm}
+            onChange={(e) => setCategorySearchTerm(e.target.value)}
+          />
+        </div>
+
+        {/* Filtered Categories Display */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-64 overflow-y-auto border rounded-lg p-4">
+          {filteredCategories.map((category) => {
             const parent = parentCategories.find(p => p.id === category.parentId);
             return (
-              <div key={category.id} className="flex items-center space-x-2">
+              <div key={category.id} className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded">
                 <Checkbox
                   id={`category-${category.id}`}
                   checked={selectedCategories.includes(category.id)}
@@ -3490,15 +3517,59 @@ function BusinessForm({ business, categories, cities, localities, onSave, onCanc
                     }
                   }}
                 />
-                <Label htmlFor={`category-${category.id}`} className="text-sm">
-                  <div>{category.name}</div>
+                <Label htmlFor={`category-${category.id}`} className="text-sm flex-1 cursor-pointer">
+                  <div className="font-medium">{category.name}</div>
                   <div className="text-xs text-gray-500">{parent?.name}</div>
                 </Label>
               </div>
             );
           })}
+          {filteredCategories.length === 0 && categorySearchTerm && (
+            <div className="text-center text-gray-500 py-4 col-span-full">
+              No categories found matching "{categorySearchTerm}"
+            </div>
+          )}
         </div>
-        <p className="text-sm text-gray-600">Selected: {selectedCategories.length} categories</p>
+
+        <div className="flex items-center justify-between">
+          <p className="text-sm text-gray-600">Selected: {selectedCategories.length} categories</p>
+          {selectedCategories.length > 0 && (
+            <Button 
+              type="button" 
+              variant="outline" 
+              size="sm"
+              onClick={() => setSelectedCategories([])}
+            >
+              Clear All
+            </Button>
+          )}
+        </div>
+
+        {/* Show Selected Categories */}
+        {selectedCategories.length > 0 && (
+          <div className="space-y-2">
+            <Label className="text-sm font-medium">Selected Categories:</Label>
+            <div className="flex flex-wrap gap-2 max-h-32 overflow-y-auto p-2 border rounded-lg bg-gray-50">
+              {selectedCategories.map(categoryId => {
+                const category = childCategories.find(c => c.id === categoryId);
+                const parent = parentCategories.find(p => p.id === category?.parentId);
+                if (!category) return null;
+                
+                return (
+                  <Badge key={categoryId} variant="secondary" className="flex items-center gap-1">
+                    <span className="text-xs">
+                      {category.name} <span className="text-gray-500">({parent?.name})</span>
+                    </span>
+                    <X 
+                      className="w-3 h-3 cursor-pointer hover:text-red-500" 
+                      onClick={() => setSelectedCategories(selectedCategories.filter(id => id !== categoryId))}
+                    />
+                  </Badge>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Contact Information */}
