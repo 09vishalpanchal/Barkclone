@@ -62,8 +62,6 @@ export const serviceCategories = pgTable("service_categories", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Removed lead form fields table - using static contact form only
-
 // Leads table to store form submissions
 export const leads = pgTable("leads", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

@@ -26,15 +26,22 @@ import NotFound from "@/pages/not-found";
 function Router() {
   const { selectedCity } = useLocationDetection();
   const [showLocationModal, setShowLocationModal] = useState(false);
+  const [currentPath, setCurrentPath] = useState('');
 
-  // Show location modal if no city is selected
+  // Track current path to avoid showing modal on admin pages
   useEffect(() => {
-    if (!selectedCity) {
+    setCurrentPath(window.location.pathname);
+  }, []);
+
+  // Show location modal if no city is selected and not on admin panel
+  useEffect(() => {
+    const isAdminPage = currentPath.startsWith('/admin');
+    if (!selectedCity && !isAdminPage) {
       setShowLocationModal(true);
     } else {
       setShowLocationModal(false);
     }
-  }, [selectedCity]);
+  }, [selectedCity, currentPath]);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -44,9 +51,15 @@ function Router() {
       />
       
       <Switch>
-        {/* Admin Panel - No Header */}
-        <Route path="/admin" component={AdminFinal} />
-        <Route path="/admin/reviews" component={AdminReviews} />
+        {/* Admin Panel - No Header, No Location Modal */}
+        <Route path="/admin" component={() => {
+          setCurrentPath('/admin');
+          return <AdminFinal />;
+        }} />
+        <Route path="/admin/reviews" component={() => {
+          setCurrentPath('/admin/reviews'); 
+          return <AdminReviews />;
+        }} />
         
         {/* Static Routes - Must come before dynamic country routes */}
         <Route path="/contact" component={() => (

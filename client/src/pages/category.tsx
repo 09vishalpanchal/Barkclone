@@ -189,7 +189,7 @@ export default function Category() {
     return { categorySlug, locationSlug, locationType };
   };
   
-  const { categorySlug, locationSlug, locationType } = parseUrlParams(params.categoryAndLocation);
+  const { categorySlug, locationSlug, locationType } = parseUrlParams(params.categoryAndLocation || '');
   
   // For backward compatibility, also handle old format
   const finalCategorySlug = categorySlug || params.categorySlug || "restaurants";
