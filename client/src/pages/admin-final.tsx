@@ -95,6 +95,11 @@ export default function AdminFinal() {
   // Category search state
   const [categorySearchTerm, setCategorySearchTerm] = useState('');
   const [categorySearchResults, setCategorySearchResults] = useState<any[]>([]);
+  
+  // Local filter states
+  const [cityFilterTerm, setCityFilterTerm] = useState('');
+  const [localityFilterTerm, setLocalityFilterTerm] = useState('');
+  const [subcategoryFilterTerm, setSubcategoryFilterTerm] = useState('');
 
   // Search locations function
   const searchLocations = async (term: string) => {
@@ -119,6 +124,13 @@ export default function AdminFinal() {
       setCategorySearchResults([]);
     }
   };
+
+  // Clear filters when changing views
+  useEffect(() => {
+    setCityFilterTerm('');
+    setLocalityFilterTerm('');
+    setSubcategoryFilterTerm('');
+  }, [viewState.type]);
 
 
   const [expandedDropdown, setExpandedDropdown] = useState<string | null>(null);
@@ -894,7 +906,11 @@ export default function AdminFinal() {
   const renderCities = () => {
     const countryId = viewState.type === 'cities' ? viewState.countryId : '';
     const countryName = viewState.type === 'cities' ? viewState.countryName : '';
-    const countryCities = cities.filter(city => city.countryId === countryId);
+    const allCountryCities = cities.filter(city => city.countryId === countryId);
+    const countryCities = allCountryCities.filter(city => 
+      city.name.toLowerCase().includes(cityFilterTerm.toLowerCase()) ||
+      city.slug.toLowerCase().includes(cityFilterTerm.toLowerCase())
+    );
 
     return (
       <div className="space-y-6">
@@ -918,6 +934,33 @@ export default function AdminFinal() {
             Add City
           </Button>
         </div>
+
+        {/* City Filter */}
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center space-x-3">
+              <Search className="w-4 h-4 text-gray-500" />
+              <Input
+                placeholder="Filter cities by name or slug..."
+                value={cityFilterTerm}
+                onChange={(e) => setCityFilterTerm(e.target.value)}
+                className="max-w-sm"
+              />
+              {cityFilterTerm && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setCityFilterTerm('')}
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              )}
+              <span className="text-sm text-gray-500">
+                {countryCities.length} of {allCountryCities.length} cities
+              </span>
+            </div>
+          </CardContent>
+        </Card>
 
         <Card>
           <CardContent className="p-0">
@@ -1157,7 +1200,11 @@ export default function AdminFinal() {
 
   const renderChildCategories = () => {
     if (viewState.type !== 'child-categories') return null;
-    const childCategories = categories.filter(c => c.parentId === viewState.parentId);
+    const allChildCategories = categories.filter(c => c.parentId === viewState.parentId);
+    const childCategories = allChildCategories.filter(category => 
+      category.name.toLowerCase().includes(subcategoryFilterTerm.toLowerCase()) ||
+      category.slug.toLowerCase().includes(subcategoryFilterTerm.toLowerCase())
+    );
 
     return (
       <div className="space-y-6">
@@ -1182,6 +1229,33 @@ export default function AdminFinal() {
             Add Child Category
           </Button>
         </div>
+
+        {/* Subcategory Filter */}
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center space-x-3">
+              <Search className="w-4 h-4 text-gray-500" />
+              <Input
+                placeholder="Filter subcategories by name or slug..."
+                value={subcategoryFilterTerm}
+                onChange={(e) => setSubcategoryFilterTerm(e.target.value)}
+                className="max-w-sm"
+              />
+              {subcategoryFilterTerm && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSubcategoryFilterTerm('')}
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              )}
+              <span className="text-sm text-gray-500">
+                {childCategories.length} of {allChildCategories.length} subcategories
+              </span>
+            </div>
+          </CardContent>
+        </Card>
 
         <Card>
           <CardContent className="p-0">
@@ -2194,7 +2268,11 @@ export default function AdminFinal() {
   const renderLocalities = () => {
     const cityId = viewState.type === 'localities' ? viewState.cityId : '';
     const cityName = viewState.type === 'localities' ? viewState.cityName : '';
-    const cityLocalities = localities.filter(locality => locality.cityId === cityId);
+    const allCityLocalities = localities.filter(locality => locality.cityId === cityId);
+    const cityLocalities = allCityLocalities.filter(locality => 
+      locality.name.toLowerCase().includes(localityFilterTerm.toLowerCase()) ||
+      locality.slug.toLowerCase().includes(localityFilterTerm.toLowerCase())
+    );
 
     return (
       <div className="space-y-6">
@@ -2222,6 +2300,33 @@ export default function AdminFinal() {
             Add Locality
           </Button>
         </div>
+
+        {/* Locality Filter */}
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center space-x-3">
+              <Search className="w-4 h-4 text-gray-500" />
+              <Input
+                placeholder="Filter localities by name or slug..."
+                value={localityFilterTerm}
+                onChange={(e) => setLocalityFilterTerm(e.target.value)}
+                className="max-w-sm"
+              />
+              {localityFilterTerm && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setLocalityFilterTerm('')}
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              )}
+              <span className="text-sm text-gray-500">
+                {cityLocalities.length} of {allCityLocalities.length} localities
+              </span>
+            </div>
+          </CardContent>
+        </Card>
 
         <Card>
           <CardContent className="p-0">
