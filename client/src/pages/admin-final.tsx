@@ -3524,7 +3524,7 @@ function SimpleReviewForm({
   );
 }
 
-// Simplified Business Edit Form Component  
+// Business Edit Form Component  
 function BusinessForm({ business, categories, cities, localities, countries, onSave, onCancel }: {
   business?: any;
   categories: any[];
@@ -3534,6 +3534,34 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
   onSave: (data: any) => void;
   onCancel: () => void;
 }) {
+  // Category search state
+  const [categorySearchTerm, setCategorySearchTerm] = useState('');
+  const [categorySearchResults, setCategorySearchResults] = useState<any[]>([]);
+
+  // Search categories function
+  const searchCategories = async (term: string) => {
+    if (!term.trim()) {
+      setCategorySearchResults([]);
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/admin/categories/search?q=${encodeURIComponent(term)}`);
+      const results = await response.json();
+      setCategorySearchResults(results.slice(0, 10)); // Limit to 10 results
+    } catch (error) {
+      console.error('Error searching categories:', error);
+      setCategorySearchResults([]);
+    }
+  };
+
+  // Debounced category search
+  React.useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      searchCategories(categorySearchTerm);
+    }, 300);
+    return () => clearTimeout(timeoutId);
+  }, [categorySearchTerm]);
   // Initialize form with business data or empty defaults
   const initializeFormData = () => {
 
@@ -3796,7 +3824,7 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               placeholder="business@example.com"
               required
-              data-testid="input-email"
+              data-testid="input-contact-email"
             />
           </div>
 
@@ -3856,7 +3884,7 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
                 setFormData({ ...formData, cityId: value, localityId: '' });
               }}
             >
-              <SelectTrigger data-testid="select-city">
+              <SelectTrigger data-testid="select-contact-city">
                 <SelectValue placeholder="Select city" />
               </SelectTrigger>
               <SelectContent>
@@ -3876,7 +3904,7 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
               onValueChange={(value) => setFormData({ ...formData, localityId: value })}
               disabled={!formData.cityId}
             >
-              <SelectTrigger data-testid="select-locality">
+              <SelectTrigger data-testid="select-contact-locality">
                 <SelectValue placeholder="Select locality" />
               </SelectTrigger>
               <SelectContent>
@@ -3898,36 +3926,104 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
         <h3 className="text-lg font-semibold text-gray-900">Service Categories</h3>
         
         <div>
-          <Label>Select Categories *</Label>
-          <div className="mt-2 max-h-40 overflow-y-auto border rounded-md p-3 space-y-2">
-            {categories.map(category => (
-              <div key={category.id} className="flex items-center space-x-2">
-                <Checkbox
-                  id={`category-${category.id}`}
-                  checked={formData.selectedCategories?.includes(category.id) || false}
-                  onCheckedChange={(checked) => {
-                    const currentCategories = formData.selectedCategories || [];
-                    const newCategories = checked 
-                      ? [...currentCategories, category.id]
-                      : currentCategories.filter(id => id !== category.id);
-                    setFormData({ ...formData, selectedCategories: newCategories });
-                  }}
-                  data-testid={`checkbox-category-${category.id}`}
-                />
-                <Label htmlFor={`category-${category.id}`} className="text-sm">
-                  {category.name}
-                  {category.parentId && (
-                    <span className="text-gray-500 ml-1">
-                      ({categories.find(p => p.id === category.parentId)?.name})
-                    </span>
-                  )}
-                </Label>
+          <Label>Search and Select Categories *</Label>
+          <div className="space-y-3">
+            {/* Category Search Input */}
+            <div className="relative">
+              <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+              <Input
+                placeholder="Search categories..."
+                value={categorySearchTerm}
+                onChange={(e) => setCategorySearchTerm(e.target.value)}
+                className="pl-10"
+                data-testid="input-category-search"
+              />
+            </div>
+
+            {/* Category Search Results */}
+            {categorySearchTerm && categorySearchResults.length > 0 && (
+              <div className="border rounded-md max-h-48 overflow-y-auto">
+                <div className="p-2 bg-gray-50 border-b">
+                  <p className="text-sm font-medium text-gray-700">Search Results ({categorySearchResults.length})</p>
+                </div>
+                <div className="p-2 space-y-2">
+                  {categorySearchResults.map(category => (
+                    <div key={category.id} className="flex items-center justify-between p-2 hover:bg-gray-50 rounded">
+                      <div className="flex items-center space-x-2 flex-1">
+                        <div className="flex-1">
+                          <p className="font-medium text-sm">{category.name}</p>
+                          {category.parentName && (
+                            <p className="text-xs text-gray-500">Parent: {category.parentName}</p>
+                          )}
+                        </div>
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={formData.selectedCategories?.includes(category.id) ? "destructive" : "outline"}
+                        onClick={() => {
+                          const currentCategories = formData.selectedCategories || [];
+                          const isSelected = currentCategories.includes(category.id);
+                          const newCategories = isSelected 
+                            ? currentCategories.filter(id => id !== category.id)
+                            : [...currentCategories, category.id];
+                          setFormData({ ...formData, selectedCategories: newCategories });
+                        }}
+                        data-testid={`button-toggle-category-${category.id}`}
+                      >
+                        {formData.selectedCategories?.includes(category.id) ? 'Remove' : 'Add'}
+                      </Button>
+                    </div>
+                  ))}
+                </div>
               </div>
-            ))}
+            )}
+
+            {/* Selected Categories Display */}
+            {formData.selectedCategories && formData.selectedCategories.length > 0 && (
+              <div className="border rounded-md p-3">
+                <p className="text-sm font-medium text-gray-700 mb-2">
+                  Selected Categories ({formData.selectedCategories.length})
+                </p>
+                <div className="space-y-2">
+                  {formData.selectedCategories.map(categoryId => {
+                    const category = categories.find(c => c.id === categoryId);
+                    if (!category) return null;
+                    
+                    return (
+                      <div key={categoryId} className="flex items-center justify-between p-2 bg-blue-50 rounded">
+                        <div>
+                          <p className="font-medium text-sm">{category.name}</p>
+                          {category.parentId && (
+                            <p className="text-xs text-gray-500">
+                              Parent: {categories.find(p => p.id === category.parentId)?.name}
+                            </p>
+                          )}
+                        </div>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => {
+                            const newCategories = formData.selectedCategories.filter(id => id !== categoryId);
+                            setFormData({ ...formData, selectedCategories: newCategories });
+                          }}
+                          data-testid={`button-remove-selected-category-${categoryId}`}
+                        >
+                          Remove
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Validation Message */}
+            {(!formData.selectedCategories || formData.selectedCategories.length === 0) && (
+              <p className="text-sm text-red-600">Please select at least one category</p>
+            )}
           </div>
-          {(!formData.selectedCategories || formData.selectedCategories.length === 0) && (
-            <p className="text-sm text-red-600 mt-1">Please select at least one category</p>
-          )}
         </div>
       </div>
 
