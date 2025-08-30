@@ -3513,7 +3513,7 @@ function SimpleReviewForm({
   );
 }
 
-// Business Form Component
+// Simplified Business Edit Form Component  
 function BusinessForm({ business, categories, cities, localities, countries, onSave, onCancel }: {
   business?: any;
   categories: any[];
@@ -3539,30 +3539,7 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
         modeOfPayment: Array.isArray(business.modeOfPayment) ? business.modeOfPayment : [],
         isClaimed: !!business.isClaimed,
         isApprovedByAdmin: !!business.isApprovedByAdmin,
-        isFeaturedBusiness: !!business.isFeaturedBusiness,
-        categories: business.categories?.map((c: any) => c.categoryId || c.id || c) || [],
-        contacts: business.contacts && business.contacts.length > 0 ? business.contacts.map((contact: any) => ({
-          id: contact.id,
-          email: contact.email || '', 
-          contactNumber: contact.contactNumber || '', 
-          whatsappNumber: contact.whatsappNumber || '', 
-          address: contact.address || '', 
-          postcode: contact.postcode || '', 
-          countryId: contact.countryId || contact.city?.countryId || '',
-          cityId: contact.cityId || '', 
-          localityId: contact.localityId || '', 
-          isPrimary: !!contact.isPrimary 
-        })) : [{ 
-          email: '', 
-          contactNumber: '', 
-          whatsappNumber: '', 
-          address: '', 
-          postcode: '', 
-          countryId: '',
-          cityId: '', 
-          localityId: '', 
-          isPrimary: true 
-        }]
+        isFeaturedBusiness: !!business.isFeaturedBusiness
       };
     }
     return {
@@ -3576,27 +3553,12 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
       modeOfPayment: [],
       isClaimed: false,
       isApprovedByAdmin: false,
-      isFeaturedBusiness: false,
-      categories: [],
-      contacts: [{ 
-        email: '', 
-        contactNumber: '', 
-        whatsappNumber: '', 
-        address: '', 
-        postcode: '', 
-        countryId: '',
-        cityId: '', 
-        localityId: '', 
-        isPrimary: true 
-      }]
+      isFeaturedBusiness: false
     };
   };
 
   const [formData, setFormData] = useState(() => initializeFormData());
-  const [selectedCategories, setSelectedCategories] = useState<string[]>(() => 
-    business?.categories?.map((c: any) => c.categoryId || c.id || c) || []
-  );
-  const [categorySearchTerm, setCategorySearchTerm] = useState('');
+
 
   // Reset form when business changes
   React.useEffect(() => {
@@ -3604,8 +3566,7 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
     const newFormData = initializeFormData();
     console.log('New form data:', newFormData);
     setFormData(newFormData);
-    setSelectedCategories(business?.categories?.map((c: any) => c.categoryId || c.id || c) || []);
-    setCategorySearchTerm('');
+
   }, [business?.id]);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -3613,7 +3574,6 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
     
     const businessData = {
       ...formData,
-      categories: selectedCategories,
       modeOfPayment: Array.isArray(formData.modeOfPayment) ? formData.modeOfPayment : 
         formData.modeOfPayment ? formData.modeOfPayment.split(',').map((s: string) => s.trim()) : []
     };
@@ -3626,62 +3586,7 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
     onSave(businessData);
   };
 
-  const addContact = () => {
-    setFormData(prev => ({
-      ...prev,
-      contacts: [...prev.contacts, {
-        email: '',
-        contactNumber: '',
-        whatsappNumber: '',
-        address: '',
-        postcode: '',
-        countryId: '',
-        cityId: '',
-        localityId: '',
-        isPrimary: false
-      }]
-    }));
-  };
 
-  const removeContact = (index: number) => {
-    setFormData(prev => ({
-      ...prev,
-      contacts: prev.contacts.filter((_: any, i: number) => i !== index)
-    }));
-  };
-
-  const updateContact = (index: number, field: string, value: any) => {
-    setFormData(prev => ({
-      ...prev,
-      contacts: prev.contacts.map((contact: any, i: number) => 
-        i === index ? { ...contact, [field]: value } : contact
-      )
-    }));
-  };
-
-  const parentCategories = categories.filter(c => c.level === 0);
-  const childCategories = categories.filter(c => c.level === 1);
-  
-  // Categories are now loading properly
-  
-  // Filter categories based on search term
-  const filteredCategories = React.useMemo(() => {
-    if (!categorySearchTerm || categorySearchTerm.trim().length === 0) {
-      return []; // Show no categories until user starts typing
-    }
-    
-    const searchLower = categorySearchTerm.toLowerCase();
-    return childCategories.filter(category => {
-      const parent = parentCategories.find(p => p.id === category.parentId);
-      
-      const matches = (
-        category.name.toLowerCase().includes(searchLower) ||
-        (parent && parent.name.toLowerCase().includes(searchLower))
-      );
-      
-      return matches;
-    });
-  }, [childCategories, parentCategories, categorySearchTerm]);
   
 
 
@@ -3702,63 +3607,6 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
               required
               data-testid="input-business-name"
             />
-          </div>
-
-          <div>
-            <Label>Profile Picture</Label>
-            <div className="space-y-2">
-              {formData.profilePicUrl && (
-                <div className="flex items-center space-x-2">
-                  <img 
-                    src={formData.profilePicUrl} 
-                    alt="Profile" 
-                    className="w-12 h-12 rounded-full object-cover border"
-                  />
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => setFormData({ ...formData, profilePicUrl: '' })}
-                  >
-                    Remove
-                  </Button>
-                </div>
-              )}
-              <ObjectUploader
-                maxNumberOfFiles={1}
-                maxFileSize={5 * 1024 * 1024} // 5MB
-                onGetUploadParameters={async () => {
-                  const response = await fetch('/api/objects/upload', { method: 'POST' });
-                  const data = await response.json();
-                  return {
-                    method: 'PUT' as const,
-                    url: data.uploadURL,
-                  };
-                }}
-                onComplete={(result) => {
-                  if (result.successful && result.successful.length > 0) {
-                    const uploadedFile = result.successful[0];
-                    const uploadedUrl = uploadedFile.uploadURL;
-                    // Update profile pic URL after upload
-                    fetch('/api/profile-images', {
-                      method: 'PUT',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ profileImageURL: uploadedUrl })
-                    }).then(response => response.json())
-                      .then(data => {
-                        if (data.objectPath) {
-                          setFormData({ ...formData, profilePicUrl: data.objectPath });
-                        }
-                      });
-                  }
-                }}
-              >
-                <div className="flex items-center gap-2">
-                  <Plus className="w-4 h-4" />
-                  <span>Upload Profile Picture</span>
-                </div>
-              </ObjectUploader>
-            </div>
           </div>
 
           <div>
