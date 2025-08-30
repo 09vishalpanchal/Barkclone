@@ -588,18 +588,29 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getBusiness(id: string): Promise<any> {
+    console.log('🗄️ [Storage] getBusiness called with ID:', id);
     const [business] = await db.select().from(businesses).where(eq(businesses.id, id));
-    if (!business) return undefined;
+    console.log('🗄️ [Storage] Database returned business:', business);
+    
+    if (!business) {
+      console.log('🗄️ [Storage] No business found, returning undefined');
+      return undefined;
+    }
 
     // Get categories and contacts
+    console.log('🗄️ [Storage] Fetching categories and contacts...');
     const categories = await this.getBusinessCategories(id);
     const contacts = await this.getBusinessContacts(id);
+    console.log('🗄️ [Storage] Categories:', categories);
+    console.log('🗄️ [Storage] Contacts:', contacts);
 
-    return {
+    const result = {
       ...business,
       categories,
       contacts
     };
+    console.log('🗄️ [Storage] Final result to return:', result);
+    return result;
   }
 
   async createBusiness(business: any): Promise<any> {

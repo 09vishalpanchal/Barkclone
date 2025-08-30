@@ -1071,10 +1071,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/admin/businesses/:id", async (req, res) => {
     try {
+      console.log('🔍 [API] Fetching business with ID:', req.params.id);
       const business = await storage.getBusiness(req.params.id);
+      console.log('🔍 [API] Storage returned business:', business);
       if (!business) {
+        console.log('🔍 [API] Business not found');
         return res.status(404).json({ error: "Business not found" });
       }
+      console.log('🔍 [API] Sending business response:', business);
       res.json(business);
     } catch (error) {
       console.error("Error fetching business:", error);
