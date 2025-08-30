@@ -2536,7 +2536,9 @@ Digital Marketing Agency,SEO and social media marketing experts,2021,12,29MNOPQ1
                             onClick={async () => {
                               try {
                                 console.log('✏️ [Edit Button] Fetching business details for ID:', business.id);
-                                const completeBusiness = await apiRequest("GET", `/api/admin/businesses/${business.id}`);
+                                const response = await apiRequest("GET", `/api/admin/businesses/${business.id}`);
+                                console.log('✏️ [Edit Button] Response object:', response);
+                                const completeBusiness = await response.json();
                                 console.log('✏️ [Edit Button] Received business data:', completeBusiness);
                                 console.log('✏️ [Edit Button] Setting editingBusiness to:', completeBusiness);
                                 
