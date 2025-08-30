@@ -2660,9 +2660,12 @@ Digital Marketing Agency,SEO and social media marketing experts,2021,12,29MNOPQ1
           setEditingBusiness(null);
         }
       }}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto" aria-describedby="business-form-description">
           <DialogHeader>
             <DialogTitle>{editingBusiness ? 'Edit Business' : 'Add New Business'}</DialogTitle>
+            <p id="business-form-description" className="sr-only">
+              Form to {editingBusiness ? 'edit existing' : 'add new'} business information including name, summary, and other details.
+            </p>
           </DialogHeader>
           <BusinessForm
             key={editingBusiness?.id || 'new'}
@@ -3605,6 +3608,13 @@ function BusinessForm({ business, categories, cities, localities, countries, onS
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {/* Debug Info */}
+      {business?.id && (
+        <div className="bg-gray-100 p-3 rounded text-xs">
+          <strong>Debug Info:</strong> Business ID: {business.id}, Name: {business.name || 'NO NAME'}, FormData Name: {formData.name || 'NO FORM NAME'}
+        </div>
+      )}
+      
       {/* Basic Business Information */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-4">
