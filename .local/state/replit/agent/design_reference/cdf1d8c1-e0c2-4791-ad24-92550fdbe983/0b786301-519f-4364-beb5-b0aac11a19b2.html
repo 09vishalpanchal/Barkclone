@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bark Clone - Find Professional Services</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    popover: {
+                        DEFAULT: "var(--popover)",
+                        foreground: "var(--popover-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                    chart: {
+                        "1": "var(--chart-1)",
+                        "2": "var(--chart-2)",
+                        "3": "var(--chart-3)",
+                        "4": "var(--chart-4)",
+                        "5": "var(--chart-5)",
+                    }
+                },
+                fontFamily: {
+                    sans: ["Inter", "sans-serif"],
+                }
+            }
+        }
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --background: hsl(210 20% 98%);
+            --foreground: hsl(222 84% 4.9%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(222 84% 4.9%);
+            --popover: hsl(0 0% 100%);
+            --popover-foreground: hsl(222 84% 4.9%);
+            --primary: hsl(184 91% 17%);
+            --primary-foreground: hsl(210 40% 98%);
+            --secondary: hsl(14 100% 60%);
+            --secondary-foreground: hsl(0 0% 100%);
+            --muted: hsl(210 40% 96%);
+            --muted-foreground: hsl(215 20% 45%);
+            --accent: hsl(210 78% 60%);
+            --accent-foreground: hsl(210 40% 98%);
+            --destructive: hsl(0 84% 60%);
+            --destructive-foreground: hsl(210 40% 98%);
+            --border: hsl(214 32% 91%);
+            --input: hsl(214 32% 91%);
+            --ring: hsl(184 91% 17%);
+            --radius: 0.75rem;
+            --chart-1: hsl(184 91% 17%);
+            --chart-2: hsl(14 100% 60%);
+            --chart-3: hsl(210 78% 60%);
+            --chart-4: hsl(43 74% 66%);
+            --chart-5: hsl(27 87% 67%);
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(135deg, hsl(184 91% 17%) 0%, hsl(210 78% 60%) 100%);
+        }
+        
+        .service-card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .service-card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-background font-sans">
+    <!-- @COMPONENT: Navigation [responsive header with logo and navigation] -->
+    <nav class="bg-card shadow-sm border-b border-border sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <i class="fas fa-paw text-primary text-2xl mr-2"></i>
+                        <span class="text-xl font-bold text-foreground">BarkClone</span>
+                    </div>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#" class="text-muted-foreground hover:text-foreground transition-colors">For Professionals</a>
+                    <a href="#" class="text-muted-foreground hover:text-foreground transition-colors">How It Works</a>
+                    <a href="#" class="text-muted-foreground hover:text-foreground transition-colors">Help</a>
+                    <button class="text-primary hover:text-primary/80 transition-colors font-medium">Log In</button>
+                    <button class="bg-secondary hover:bg-secondary/90 text-secondary-foreground px-4 py-2 rounded-md transition-colors font-medium">
+                        Sign Up
+                    </button>
+                </div>
+                
+                <div class="md:hidden flex items-center">
+                    <button class="text-muted-foreground hover:text-foreground">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <!-- @END_COMPONENT: Navigation -->
+
+    <!-- @COMPONENT: HeroSection [main hero with search functionality] -->
+    <section class="hero-gradient text-primary-foreground py-16 md:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-4xl md:text-6xl font-bold mb-6 leading-tight">
+                    Find the best <br class="hidden md:block"/>
+                    <span class="text-accent">professionals</span> in the US
+                </h1>
+                <p class="text-xl md:text-2xl mb-8 text-primary-foreground/90">
+                    Get free quotes within minutes
+                </p>
+                
+                <!-- Search Bar -->
+                <div class="max-w-2xl mx-auto bg-card rounded-lg shadow-lg p-2">
+                    <div class="flex flex-col md:flex-row gap-2">
+                        <div class="flex-1 relative">
+                            <i class="fas fa-search absolute left-3 top-3 text-muted-foreground"></i>
+                            <input type="text" placeholder="What service do you need?" 
+                                   class="w-full pl-10 pr-4 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary text-foreground">
+                        </div>
+                        <div class="flex-1 relative">
+                            <i class="fas fa-location-dot absolute left-3 top-3 text-muted-foreground"></i>
+                            <input type="text" placeholder="Enter your location" 
+                                   class="w-full pl-10 pr-4 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary text-foreground">
+                        </div>
+                        <button class="bg-secondary hover:bg-secondary/90 text-secondary-foreground px-6 py-2 rounded-md font-medium transition-colors">
+                            Search
+                        </button>
+                    </div>
+                </div>
+                
+                <p class="mt-4 text-sm text-primary-foreground/80">
+                    Popular: <span class="font-medium">House Cleaning, Web Design, Personal Trainers</span>
+                </p>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: HeroSection -->
+
+    <!-- @COMPONENT: PopularServices [carousel of popular service categories] -->
+    <section class="py-12 bg-muted/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-foreground mb-2">Popular Services</h2>
+                <p class="text-muted-foreground">Browse our most requested professional services</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                <!-- A panoramic view of a modern fitness studio with equipment and natural lighting -->
+                <div class="service-card-hover bg-card rounded-lg p-4 text-center cursor-pointer shadow-sm">
+                    <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200" 
+                         alt="Personal Training" class="w-full h-24 object-cover rounded-md mb-3">
+                    <h3 class="font-medium text-foreground text-sm">Personal Trainers</h3>
+                </div>
+                
+                <!-- A bright, clean modern kitchen with professional cleaning supplies visible -->
+                <div class="service-card-hover bg-card rounded-lg p-4 text-center cursor-pointer shadow-sm">
+                    <img src="https://pixabay.com/get/ga9960cdefa92e95ab7093d089ec046d3a99698b3bfaf9da7f71c6df54c8f6aab5a7267aa3d3ed451a4a9e6d561ff48f2bfc50338e794b4d58ab8166ed1132f8c_1280.jpg" 
+                         alt="House Cleaning" class="w-full h-24 object-cover rounded-md mb-3">
+                    <h3 class="font-medium text-foreground text-sm">House Cleaning</h3>
+                </div>
+                
+                <!-- A modern office workspace with computer displaying web design work -->
+                <div class="service-card-hover bg-card rounded-lg p-4 text-center cursor-pointer shadow-sm">
+                    <img src="https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200" 
+                         alt="Web Design" class="w-full h-24 object-cover rounded-md mb-3">
+                    <h3 class="font-medium text-foreground text-sm">Web Design</h3>
+                </div>
+                
+                <!-- A beautiful garden with well-maintained landscaping and flowers -->
+                <div class="service-card-hover bg-card rounded-lg p-4 text-center cursor-pointer shadow-sm">
+                    <img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200" 
+                         alt="Gardening" class="w-full h-24 object-cover rounded-md mb-3">
+                    <h3 class="font-medium text-foreground text-sm">Gardening</h3>
+                </div>
+                
+                <!-- A professional accountant working with financial documents and calculator -->
+                <div class="service-card-hover bg-card rounded-lg p-4 text-center cursor-pointer shadow-sm">
+                    <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200" 
+                         alt="Accounting" class="w-full h-24 object-cover rounded-md mb-3">
+                    <h3 class="font-medium text-foreground text-sm">Accounting</h3>
+                </div>
+                
+                <!-- A peaceful therapy session room with comfortable seating -->
+                <div class="service-card-hover bg-card rounded-lg p-4 text-center cursor-pointer shadow-sm">
+                    <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200" 
+                         alt="Counseling" class="w-full h-24 object-cover rounded-md mb-3">
+                    <h3 class="font-medium text-foreground text-sm">Counseling</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: PopularServices -->
+
+    <!-- @COMPONENT: ServiceCategories [main service category grid] -->
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-foreground mb-4">Discover Professional Services</h2>
+                <p class="text-muted-foreground text-lg">Browse by category to find the perfect professional for your needs</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="service-card-hover bg-card rounded-lg shadow-sm border border-border p-6 cursor-pointer">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-home text-primary text-2xl mr-3"></i>
+                        <h3 class="text-xl font-semibold text-foreground">Home & Garden</h3>
+                    </div>
+                    <p class="text-muted-foreground mb-4">House cleaning, gardening, painting, and home improvement services</p>
+                    <div class="grid grid-cols-3 gap-2 mb-4">
+                        <!-- A professional cleaner organizing a modern living room -->
+                        <img src="https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=100" 
+                             alt="House Cleaning" class="w-full h-16 object-cover rounded">
+                        <!-- A landscaper working in a beautiful residential garden -->
+                        <img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=100" 
+                             alt="Gardening" class="w-full h-16 object-cover rounded">
+                        <!-- A painter working on interior wall with professional equipment -->
+                        <img src="https://images.unsplash.com/photo-1562259949-e8e7689d7828?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=100" 
+                             alt="Painting" class="w-full h-16 object-cover rounded">
+                    </div>
+                    <button class="text-primary hover:text-primary/80 font-medium transition-colors">
+                        View All Services <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+                
+                <div class="service-card-hover bg-card rounded-lg shadow-sm border border-border p-6 cursor-pointer">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-heart-pulse text-primary text-2xl mr-3"></i>
+                        <h3 class="text-xl font-semibold text-foreground">Health & Wellbeing</h3>
+                    </div>
+                    <p class="text-muted-foreground mb-4">Personal training, massage therapy, counseling, and wellness services</p>
+                    <div class="grid grid-cols-3 gap-2 mb-4">
+                        <!-- A personal trainer working with a client in a modern gym -->
+                        <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=100" 
+                             alt="Personal Training" class="w-full h-16 object-cover rounded">
+                        <!-- A professional massage therapy session in a spa setting -->
+                        <img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=100" 
+                             alt="Massage Therapy" class="w-full h-16 object-cover rounded">
+                        <!-- A counselor's office with comfortable seating and calming environment -->
+                        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=100" 
+                             alt="Counseling" class="w-full h-16 object-cover rounded">
+                    </div>
+                    <button class="text-primary hover:text-primary/80 font-medium transition-colors">
+                        View All Services <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+                
+                <div class="service-card-hover bg-card rounded-lg shadow-sm border border-border p-6 cursor-pointer">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-heart text-primary text-2xl mr-3"></i>
+                        <h3 class="text-xl font-semibold text-foreground">Weddings & Events</h3>
+                    </div>
+                    <p class="text-muted-foreground mb-4">Wedding photography, DJs, catering, and event planning services</p>
+                    <div class="grid grid-cols-3 gap-2 mb-4">
+                        <!-- A wedding photographer capturing a beautiful outdoor ceremony -->
+                        <img src="https://images.unsplash.com/photo-1606800052052-a08af7148866?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=100" 
+                             alt="Wedding Photography" class="w-full h-16 object-cover rounded">
+                        <!-- A DJ performing at an elegant event with lighting -->
+                        <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=100" 
+                             alt="DJ Services" class="w-full h-16 object-cover rounded">
+                        <!-- An elegant catered event setup with beautiful presentation -->
+                        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=100" 
+                             alt="Catering" class="w-full h-16 object-cover rounded">
+                    </div>
+                    <button class="text-primary hover:text-primary/80 font-medium transition-colors">
+                        View All Services <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+                
+                <div class="service-card-hover bg-card rounded-lg shadow-sm border border-border p-6 cursor-pointer">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-briefcase text-primary text-2xl mr-3"></i>
+                        <h3 class="text-xl font-semibold text-foreground">Business Services</h3>
+                    </div>
+                    <p class="text-muted-foreground mb-4">Web design, accounting, marketing, and business consulting services</p>
+                    <div class="grid grid-cols-3 gap-2 mb-4">
+                        <!-- A web designer working on a modern website interface -->
+                        <img src="https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=100" 
+                             alt="Web Design" class="w-full h-16 object-cover rounded">
+                        <!-- A professional accountant analyzing financial data -->
+                        <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=100" 
+                             alt="Accounting" class="w-full h-16 object-cover rounded">
+                        <!-- A marketing professional presenting social media strategy -->
+                        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=100" 
+                             alt="Marketing" class="w-full h-16 object-cover rounded">
+                    </div>
+                    <button class="text-primary hover:text-primary/80 font-medium transition-colors">
+                        View All Services <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+                
+                <div class="service-card-hover bg-card rounded-lg shadow-sm border border-border p-6 cursor-pointer">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-graduation-cap text-primary text-2xl mr-3"></i>
+                        <h3 class="text-xl font-semibold text-foreground">Lessons & Training</h3>
+                    </div>
+                    <p class="text-muted-foreground mb-4">Music lessons, language tutoring, skills training, and education services</p>
+                    <div class="grid grid-cols-3 gap-2 mb-4">
+                        <!-- A music instructor teaching piano to a student -->
+                        <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=100" 
+                             alt="Music Lessons" class="w-full h-16 object-cover rounded">
+                        <!-- A language tutor conducting an online lesson -->
+                        <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=100" 
+                             alt="Language Tutoring" class="w-full h-16 object-cover rounded">
+                        <!-- A professional development workshop in progress -->
+                        <img src="https://images.unsplash.com/photo-1560472354-b33ff0c44a43?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=100" 
+                             alt="Skills Training" class="w-full h-16 object-cover rounded">
+                    </div>
+                    <button class="text-primary hover:text-primary/80 font-medium transition-colors">
+                        View All Services <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+                
+                <div class="service-card-hover bg-card rounded-lg shadow-sm border border-border p-6 cursor-pointer">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-ellipsis-h text-primary text-2xl mr-3"></i>
+                        <h3 class="text-xl font-semibold text-foreground">Other Services</h3>
+                    </div>
+                    <p class="text-muted-foreground mb-4">Pet services, transportation, legal advice, and specialized services</p>
+                    <div class="grid grid-cols-3 gap-2 mb-4">
+                        <!-- A professional dog trainer working with a happy pet -->
+                        <img src="https://images.unsplash.com/photo-1601758228041-f3b2795255f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=100" 
+                             alt="Pet Services" class="w-full h-16 object-cover rounded">
+                        <!-- A professional chauffeur with luxury vehicle service -->
+                        <img src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=100" 
+                             alt="Transportation" class="w-full h-16 object-cover rounded">
+                        <!-- A legal professional consulting with client in office -->
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=100" 
+                             alt="Legal Services" class="w-full h-16 object-cover rounded">
+                    </div>
+                    <button class="text-primary hover:text-primary/80 font-medium transition-colors">
+                        View All Services <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: ServiceCategories -->
+
+    <!-- @COMPONENT: FeaturedProfessionals [showcase of top-rated professionals] -->
+    <section class="py-16 bg-muted/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-foreground mb-4">Featured Professionals</h2>
+                <p class="text-muted-foreground text-lg">Connect with top-rated professionals in your area</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Professional Profile Card 1 -->
+                <div class="bg-card rounded-lg shadow-sm border border-border p-6 service-card-hover cursor-pointer">
+                    <!-- A professional personal trainer in fitness attire in a modern gym -->
+                    <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200" 
+                         alt="Sarah Johnson - Personal Trainer" class="w-20 h-20 rounded-full mx-auto mb-4 object-cover">
+                    <div class="text-center">
+                        <h3 class="font-semibold text-foreground mb-1" data-mock="true">Sarah Johnson</h3>
+                        <p class="text-sm text-muted-foreground mb-2" data-mock="true">Personal Trainer</p>
+                        <div class="flex justify-center items-center mb-2">
+                            <div class="flex text-yellow-500">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <span class="ml-2 text-sm text-muted-foreground" data-mock="true">4.9 (127)</span>
+                        </div>
+                        <p class="text-sm text-muted-foreground mb-3" data-mock="true">New York, NY</p>
+                        <div class="flex items-center justify-center text-xs text-primary mb-3">
+                            <i class="fas fa-check-circle mr-1"></i>
+                            <span>Verified Professional</span>
+                        </div>
+                        <button class="w-full bg-secondary hover:bg-secondary/90 text-secondary-foreground py-2 rounded-md text-sm font-medium transition-colors">
+                            Get Quote
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Professional Profile Card 2 -->
+                <div class="bg-card rounded-lg shadow-sm border border-border p-6 service-card-hover cursor-pointer">
+                    <!-- A professional house cleaner in uniform with cleaning supplies -->
+                    <img src="https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200" 
+                         alt="Michael Chen - House Cleaning" class="w-20 h-20 rounded-full mx-auto mb-4 object-cover">
+                    <div class="text-center">
+                        <h3 class="font-semibold text-foreground mb-1" data-mock="true">Michael Chen</h3>
+                        <p class="text-sm text-muted-foreground mb-2" data-mock="true">House Cleaning Service</p>
+                        <div class="flex justify-center items-center mb-2">
+                            <div class="flex text-yellow-500">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <span class="ml-2 text-sm text-muted-foreground" data-mock="true">4.8 (203)</span>
+                        </div>
+                        <p class="text-sm text-muted-foreground mb-3" data-mock="true">Los Angeles, CA</p>
+                        <div class="flex items-center justify-center text-xs text-primary mb-3">
+                            <i class="fas fa-check-circle mr-1"></i>
+                            <span>Verified Professional</span>
+                        </div>
+                        <button class="w-full bg-secondary hover:bg-secondary/90 text-secondary-foreground py-2 rounded-md text-sm font-medium transition-colors">
+                            Get Quote
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Professional Profile Card 3 -->
+                <div class="bg-card rounded-lg shadow-sm border border-border p-6 service-card-hover cursor-pointer">
+                    <!-- A professional web designer working on computer in modern office -->
+                    <img src="https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200" 
+                         alt="Emily Rodriguez - Web Designer" class="w-20 h-20 rounded-full mx-auto mb-4 object-cover">
+                    <div class="text-center">
+                        <h3 class="font-semibold text-foreground mb-1" data-mock="true">Emily Rodriguez</h3>
+                        <p class="text-sm text-muted-foreground mb-2" data-mock="true">Web Designer</p>
+                        <div class="flex justify-center items-center mb-2">
+                            <div class="flex text-yellow-500">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <span class="ml-2 text-sm text-muted-foreground" data-mock="true">5.0 (89)</span>
+                        </div>
+                        <p class="text-sm text-muted-foreground mb-3" data-mock="true">Chicago, IL</p>
+                        <div class="flex items-center justify-center text-xs text-primary mb-3">
+                            <i class="fas fa-check-circle mr-1"></i>
+                            <span>Verified Professional</span>
+                        </div>
+                        <button class="w-full bg-secondary hover:bg-secondary/90 text-secondary-foreground py-2 rounded-md text-sm font-medium transition-colors">
+                            Get Quote
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Professional Profile Card 4 -->
+                <div class="bg-card rounded-lg shadow-sm border border-border p-6 service-card-hover cursor-pointer">
+                    <!-- A professional landscaper working in a beautiful garden -->
+                    <img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200" 
+                         alt="David Thompson - Landscaper" class="w-20 h-20 rounded-full mx-auto mb-4 object-cover">
+                    <div class="text-center">
+                        <h3 class="font-semibold text-foreground mb-1" data-mock="true">David Thompson</h3>
+                        <p class="text-sm text-muted-foreground mb-2" data-mock="true">Landscaper & Gardener</p>
+                        <div class="flex justify-center items-center mb-2">
+                            <div class="flex text-yellow-500">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <span class="ml-2 text-sm text-muted-foreground" data-mock="true">4.7 (156)</span>
+                        </div>
+                        <p class="text-sm text-muted-foreground mb-3" data-mock="true">Miami, FL</p>
+                        <div class="flex items-center justify-center text-xs text-primary mb-3">
+                            <i class="fas fa-check-circle mr-1"></i>
+                            <span>Verified Professional</span>
+                        </div>
+                        <button class="w-full bg-secondary hover:bg-secondary/90 text-secondary-foreground py-2 rounded-md text-sm font-medium transition-colors">
+                            Get Quote
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: FeaturedProfessionals -->
+
+    <!-- @COMPONENT: HowItWorks [process explanation section] -->
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-foreground mb-4">How It Works</h2>
+                <p class="text-muted-foreground text-lg">Get connected with the right professional in 3 simple steps</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-2xl font-bold text-primary-foreground">1</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-foreground mb-3">Tell us what you need</h3>
+                    <p class="text-muted-foreground">Describe your project and we'll find the right professionals for you</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-2xl font-bold text-primary-foreground">2</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-foreground mb-3">Get free quotes</h3>
+                    <p class="text-muted-foreground">Receive multiple quotes from qualified professionals within minutes</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-2xl font-bold text-primary-foreground">3</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-foreground mb-3">Choose your pro</h3>
+                    <p class="text-muted-foreground">Compare profiles, reviews, and prices to hire the perfect professional</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: HowItWorks -->
+
+    <!-- @COMPONENT: Testimonials [customer review carousel] -->
+    <section class="py-16 bg-muted/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-foreground mb-4">What Our Customers Say</h2>
+                <p class="text-muted-foreground text-lg">Real reviews from satisfied customers</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-card rounded-lg shadow-sm border border-border p-6">
+                    <div class="flex text-yellow-500 mb-3">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-foreground mb-4" data-mock="true">"I have used BarkClone twice now for two completely different services and I've had a fantastic experience both times!"</p>
+                    <div class="flex items-center">
+                        <!-- A smiling professional woman in business attire -->
+                        <img src="https://pixabay.com/get/gf69779b1c7dc721871ab9d4742755d457ae89e8bb20166beca31481c4db87d94971e2a068922ab3a2e09fc17536cc5c8f852a4bb623d08829f77a58ecc4ea2cb_1280.jpg" 
+                             alt="Jayne - Customer" class="w-10 h-10 rounded-full mr-3 object-cover">
+                        <div>
+                            <p class="font-medium text-foreground" data-mock="true">Jayne</p>
+                            <p class="text-sm text-muted-foreground" data-mock="true">Customer</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-card rounded-lg shadow-sm border border-border p-6">
+                    <div class="flex text-yellow-500 mb-3">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-foreground mb-4" data-mock="true">"One of the most honest experiences I've had on the web, ever! I recommend BarkClone for searching for business professionals."</p>
+                    <div class="flex items-center">
+                        <!-- A professional businessman in suit smiling -->
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100" 
+                             alt="Barend - Customer" class="w-10 h-10 rounded-full mr-3 object-cover">
+                        <div>
+                            <p class="font-medium text-foreground" data-mock="true">Barend</p>
+                            <p class="text-sm text-muted-foreground" data-mock="true">Customer</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-card rounded-lg shadow-sm border border-border p-6">
+                    <div class="flex text-yellow-500 mb-3">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-foreground mb-4" data-mock="true">"Excellent service. They responded much faster than I had anticipated and I was left with a wide range of offers. Brilliant work!"</p>
+                    <div class="flex items-center">
+                        <!-- A friendly woman with a warm smile -->
+                        <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100" 
+                             alt="Sunny - Customer" class="w-10 h-10 rounded-full mr-3 object-cover">
+                        <div>
+                            <p class="font-medium text-foreground" data-mock="true">Sunny</p>
+                            <p class="text-sm text-muted-foreground" data-mock="true">Customer</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Testimonials -->
+
+    <!-- @COMPONENT: ProfessionalCTA [call to action for professionals to join] -->
+    <section class="py-16 hero-gradient text-primary-foreground">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-3xl font-bold mb-4">Are You a Professional?</h2>
+            <p class="text-xl mb-8 text-primary-foreground/90">
+                Join thousands of professionals growing their business with BarkClone
+            </p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="text-center">
+                    <i class="fas fa-users text-3xl mb-3"></i>
+                    <h3 class="font-semibold mb-2">180,000+ Professionals</h3>
+                    <p class="text-sm text-primary-foreground/80">Join a thriving community</p>
+                </div>
+                <div class="text-center">
+                    <i class="fas fa-handshake text-3xl mb-3"></i>
+                    <h3 class="font-semibold mb-2">7.3M+ Connections</h3>
+                    <p class="text-sm text-primary-foreground/80">Made annually on our platform</p>
+                </div>
+                <div class="text-center">
+                    <i class="fas fa-globe text-3xl mb-3"></i>
+                    <h3 class="font-semibold mb-2">11 Global Markets</h3>
+                    <p class="text-sm text-primary-foreground/80">Expand your reach worldwide</p>
+                </div>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <button class="bg-secondary hover:bg-secondary/90 text-secondary-foreground px-8 py-3 rounded-md font-medium transition-colors">
+                    Join as a Professional
+                </button>
+                <button class="border border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary px-8 py-3 rounded-md font-medium transition-colors">
+                    Learn More
+                </button>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: ProfessionalCTA -->
+
+    <!-- @COMPONENT: Footer [comprehensive site footer] -->
+    <footer class="bg-foreground text-background py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-paw text-2xl mr-2"></i>
+                        <span class="text-xl font-bold">BarkClone</span>
+                    </div>
+                    <p class="text-background/80 mb-4">
+                        Connecting customers with the best local professionals across all service categories.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-background/80 hover:text-background transition-colors">
+                            <i class="fab fa-facebook text-xl"></i>
+                        </a>
+                        <a href="#" class="text-background/80 hover:text-background transition-colors">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="text-background/80 hover:text-background transition-colors">
+                            <i class="fab fa-instagram text-xl"></i>
+                        </a>
+                        <a href="#" class="text-background/80 hover:text-background transition-colors">
+                            <i class="fab fa-linkedin text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="font-semibold mb-4">For Customers</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-background/80 hover:text-background transition-colors">How it works</a></li>
+                        <li><a href="#" class="text-background/80 hover:text-background transition-colors">Browse services</a></li>
+                        <li><a href="#" class="text-background/80 hover:text-background transition-colors">Get quotes</a></li>
+                        <li><a href="#" class="text-background/80 hover:text-background transition-colors">Customer reviews</a></li>
+                        <li><a href="#" class="text-background/80 hover:text-background transition-colors">Help Center</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-semibold mb-4">For Professionals</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-background/80 hover:text-background transition-colors">Join as a Pro</a></li>
+                        <li><a href="#" class="text-background/80 hover:text-background transition-colors">Pricing</a></li>
+                        <li><a href="#" class="text-background/80 hover:text-background transition-colors">Success stories</a></li>
+                        <li><a href="#" class="text-background/80 hover:text-background transition-colors">Professional resources</a></li>
+                        <li><a href="#" class="text-background/80 hover:text-background transition-colors">Pro support</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-semibold mb-4">Company</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-background/80 hover:text-background transition-colors">About us</a></li>
+                        <li><a href="#" class="text-background/80 hover:text-background transition-colors">Careers</a></li>
+                        <li><a href="#" class="text-background/80 hover:text-background transition-colors">Press</a></li>
+                        <li><a href="#" class="text-background/80 hover:text-background transition-colors">Contact</a></li>
+                        <li><a href="#" class="text-background/80 hover:text-background transition-colors">Privacy policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-background/20 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-background/60 text-sm">
+                    © 2025 BarkClone. All rights reserved.
+                </p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="#" class="text-background/60 hover:text-background text-sm transition-colors">Terms of Service</a>
+                    <a href="#" class="text-background/60 hover:text-background text-sm transition-colors">Privacy Policy</a>
+                    <a href="#" class="text-background/60 hover:text-background text-sm transition-colors">Cookie Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <script>
+        (function() {
+            // TODO: Implement search functionality
+            const searchButton = document.querySelector('button[type="button"]');
+            if (searchButton) {
+                searchButton.addEventListener('click', function() {
+                    // TODO: Implement search logic with service and location parameters
+                    console.log('Search functionality to be implemented');
+                });
+            }
+            
+            // TODO: Implement professional matching system
+            const getQuoteButtons = document.querySelectorAll('button');
+            getQuoteButtons.forEach(button => {
+                if (button.textContent.includes('Get Quote')) {
+                    button.addEventListener('click', function() {
+                        // TODO: Implement quote request system
+                        console.log('Quote request functionality to be implemented');
+                    });
+                }
+            });
+            
+            // TODO: Implement mobile menu toggle
+            const mobileMenuButton = document.querySelector('.md\\:hidden button');
+            if (mobileMenuButton) {
+                mobileMenuButton.addEventListener('click', function() {
+                    // TODO: Toggle mobile menu visibility
+                    console.log('Mobile menu toggle to be implemented');
+                });
+            }
+        })();
+    </script>
+</body>
+</html>
